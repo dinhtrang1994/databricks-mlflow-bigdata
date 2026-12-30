@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Data & MLflow on Databricks — Portfolio Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center font-extrabold text-white text-lg">BD</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Big Data Analytics & MLflow on Databricks</h1>
+          <p class="text-xs text-slate-400">Lakehouse Medallion Pipeline, Supply Chain 500K Analytics & MLflow Tracking — Đinh Nguyễn Huyền Trang</p>
+        </div>
+      </div>
+      <a href="https://github.com/dinhtrang1994/databricks-mlflow-bigdata" target="_blank" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">Xem mã nguồn GitHub ↗</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- KPIs -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs text-slate-400 uppercase">Quy mô dữ liệu chuỗi cung ứng</p>
+        <p class="text-3xl font-extrabold text-orange-400 mt-2">500K+</p>
+        <p class="text-xs text-slate-400 mt-1">Bản ghi Samsung Electronics Supply Chain</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs text-slate-400 uppercase">Mã nguồn & Notebook</p>
+        <p class="text-3xl font-extrabold text-cyan-400 mt-2">140+</p>
+        <p class="text-xs text-slate-400 mt-1">PySpark, Jupyter (.ipynb), Quarto (.qmd)</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs text-slate-400 uppercase">Kiến trúc triển khai</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">Lakehouse</p>
+        <p class="text-xs text-slate-400 mt-1">Bronze → Silver → Gold + Unity Catalog</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs text-slate-400 uppercase">Quản lý vòng đời ML</p>
+        <p class="text-3xl font-extrabold text-violet-400 mt-2">MLflow</p>
+        <p class="text-xs text-slate-400 mt-1">Experiment Tracking, Metrics & Model Registry</p>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h2 class="text-base font-bold">So sánh hiệu năng mô hình (MLflow Experiment Runs)</h2>
+        <p class="text-xs text-slate-400 mb-4">Chỉ số F1-Score & ROC-AUC giữa các mô hình dự báo chuỗi cung ứng</p>
+        <div class="h-64"><canvas id="mlflowChart"></canvas></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold">Kiến trúc Medallion Lakehouse Pipeline</h2>
+          <p class="text-xs text-slate-400 mb-5">Quy trình xử lý dữ liệu lớn End-to-End trên Databricks</p>
+          <div class="space-y-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <span class="font-bold text-amber-300">Bronze Layer (Raw Ingestion):</span>
+              <span class="text-slate-300 text-xs block mt-0.5">Nạp dữ liệu thô CSV/JSON vào Delta Lake, giữ nguyên lịch sử và schema gốc.</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-500/10 border border-slate-500/30">
+              <span class="font-bold text-slate-200">Silver Layer (Cleansed & Enriched):</span>
+              <span class="text-slate-300 text-xs block mt-0.5">Làm sạch bằng PySpark, xử lý giá trị thiếu/outlier, chuẩn hóa ngày & đơn vị vận tải.</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-500/10 border border-yellow-500/30">
+              <span class="font-bold text-yellow-300">Gold Layer (Business & ML Ready):</span>
+              <span class="text-slate-300 text-xs block mt-0.5">Tổng hợp KPI Logistics (Lead time, OTIF, Tồn kho), huấn luyện MLflow & trực quan hóa.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modules -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-base font-bold mb-4">Các học phần & Bài thực hành nổi bật trong Repository</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-orange-400 font-bold mb-1">Đồ án Big Data Supply Chain</div>
+          <p class="text-xs text-slate-400">Phân tích dữ liệu chuỗi cung ứng 500K dòng, dự báo nhu cầu & xây dựng Dashboard tương tác.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-cyan-400 font-bold mb-1">MLflow Tracking & Modeling (Chap 07)</div>
+          <p class="text-xs text-slate-400">Ghi log tham số, đánh giá mô hình ML/AI, quản lý phiên bản trên Databricks MLflow.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-emerald-400 font-bold mb-1">Data Visualization (Chap 08)</div>
+          <p class="text-xs text-slate-400">Trực quan hóa dữ liệu chuyên sâu với Quarto (`.qmd`), Python & báo cáo tương tác HTML.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    © 2026 Đinh Nguyễn Huyền Trang — Big Data & Databricks Portfolio
+  </footer>
+
+  <script>
+    new Chart(document.getElementById('mlflowChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Logistic Regression', 'Decision Tree', 'Random Forest', 'XGBoost', 'LightGBM (Best)'],
+        datasets: [
+          { label: 'F1-Score (%)', data: [76.4, 81.2, 87.5, 90.8, 92.1], backgroundColor: '#f97316', borderRadius: 6 },
+          { label: 'ROC-AUC (%)', data: [80.1, 84.5, 91.0, 93.7, 94.9], backgroundColor: '#06b6d4', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: false, min: 65, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+          x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } }
+        },
+        plugins: { legend: { labels: { color: '#cbd5e1' } } }
+      }
+    });
+  </script>
+</body>
+</html>
