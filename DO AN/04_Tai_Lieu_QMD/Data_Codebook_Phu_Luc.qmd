@@ -1,0 +1,67 @@
+---
+title: "PHỤ LỤC TỪ ĐIỂN DỮ LIỆU & QUY TRÌNH KỸ THUẬT (DATA CODEBOOK & TECHNICAL APPENDIX)"
+subtitle: "Dự Đoán Rủi Ro Giao Hàng Trễ (Late Delivery Risk Prediction) Trong Chuỗi Cung Ứng Thiết Bị Điện Tử Toàn Cầu Của Samsung Electronics"
+author: "Đinh Nguyễn Huyền Trang (MSSV: 2403700115)"
+instructor: "Giảng viên hướng dẫn: Trần Mạnh Tường"
+institute: "Trường Đại học Quản lý và Công nghệ TPHCM - Khóa học BigData UFM_BD2"
+date: "2026-10-22"
+format:
+  html:
+    toc: true
+    theme: flatly
+  pdf:
+    toc: true
+---
+
+# 1. TỔNG QUAN TẬP DỮ LIỆU (DATASET OVERVIEW)
+
+*   **Tên tệp tin:** `Samsung_Electronics_Supply_Chain_500K.csv`
+*   **Giảng viên hướng dẫn:** Trần Mạnh Tường
+*   **Đơn vị thực hiện:** Đinh Nguyễn Huyền Trang - MSSV: 2403700115
+*   **Trường:** Trường Đại học Quản lý và Công nghệ TPHCM (Khóa học BigData UFM_BD2)
+*   **Quy mô:** 500.000 dòng (hàng), 22 cột (thuộc tính)
+*   **Dung lượng:** 133.5 MB
+*   **Mục tiêu bài toán:** Phân loại nhị phân dự báo rủi ro đơn hàng trễ hạn giao hàng (`Late_Delivery_Risk`: 0 hoặc 1).
+*   **Ghi chú nguồn dữ liệu (Data Source Note):**
+    *   *Tính bảo mật (NDA):* Dữ liệu vận hành thực tế của Samsung Electronics & Samsung SDS Cello là bí mật thương mại (Trade Secret).
+    *   *Phương pháp tạo lập:* Dữ liệu mô phỏng doanh nghiệp chuẩn hóa (High-Fidelity Enterprise Synthetic SCM Dataset) với 500.000 dòng, phản ánh sát thực cấu trúc chuỗi cung ứng thực tế tại SEVT Thái Nguyên, SEV Bắc Ninh, SEHC TP.HCM và các hub công nghệ toàn cầu.
+    *   *Chuẩn mực học thuật:* Cấu trúc thuộc tính được chuẩn hóa tương thích với bộ dữ liệu mở quốc tế DataCo Smart Supply Chain Dataset (Kaggle Benchmark).
+
+---
+
+# 2. TỪ ĐIỂN DỮ LIỆU CHI TIẾT (DATA CODEBOOK)
+
+| STT | Tên Cột | Kiểu Dữ Liệu | Vai Trò trong ML | Mô Tả Ý Nghĩa Nghiệp Vụ & Miền Giá Trị |
+| :---: | :--- | :---: | :---: | :--- |
+| 1 | `Shipment_ID` | String | ID duy nhất | Mã định danh vận đơn (Ví dụ: `SEC-LOG-00000001`). |
+| 2 | `Customer_B2B_ID` | String | ID khách hàng | Mã định danh đại lý B2B / đối tác phân phối toàn cầu. |
+| 3 | `Product_Name` | String | Phân loại | Tên thiết bị: Galaxy S26 Ultra, Z Fold7, Tab S10, Book5 Pro 360, Neo QLED 8K, Wafer bán dẫn 3nm. |
+| 4 | `Product_Category` | String | Feature (Categorical) | Danh mục sản phẩm: Flagship Smartphone, Foldable, Tablet, Laptop, TV, Semiconductor Wafer. |
+| 5 | `Unit_Price_USD` | Double | Feature (Numerical) | Đơn giá sản phẩm niêm yết (USD) từ 1.099$ đến 4.500$. |
+| 6 | `Order_Quantity` | Integer | Feature (Numerical) | Số lượng thiết bị trong một kiện hàng vận chuyển (1 đến 100 chiếc). |
+| 7 | `Total_Order_Value_USD` | Double | Feature (Numerical) | Tổng giá trị kiện hàng (USD) = Đơn giá $\times$ Số lượng $\times$ Hệ số điều chỉnh. |
+| 8 | `Shipment_Weight_KG` | Double | Feature (Numerical) | Tổng khối lượng kiện hàng vận chuyển (kg). |
+| 9 | `Origin_Facility` | String | Feature (Categorical) | Cơ sở xuất xưởng: SEVT Thái Nguyên, SEV Bắc Ninh, SEHC TP.HCM, Gumi (Hàn Quốc), Austin (Mỹ). |
+| 10 | `Destination_Market` | String | Feature (Categorical) | Thị trường đích: Bắc Mỹ, Tây Âu, Đông Á, Đông Nam Á, Châu Đại Dương, Trung Đông. |
+| 11 | `Shipping_Mode` | String | Feature (Categorical) | Phương thức vận tải: Air Express (Hỏa tốc), Air Standard, Ocean Container FCL, Cross-Border Trucking. |
+| 12 | `Carrier_Partner` | String | Feature (Categorical) | Hãng vận chuyển: Samsung SDS Cello, DHL Global Forwarding, FedEx, UPS, CJ Logistics. |
+| 13 | `Distance_KM` | Double | Feature (Numerical) | Cự ly vận chuyển thực tế theo tuyến đường (800 km đến 15.000 km). |
+| 14 | `Scheduled_Transit_Days` | Integer | Feature (Numerical) | Thời gian giao hàng cam kết theo thỏa thuận SLA (từ 2 đến 35 ngày tùy phương thức). |
+| 15 | `Actual_Transit_Days` | Integer | **Rò rỉ tương lai** | Thời gian giao hàng thực tế. **Loại bỏ khỏi tập X** để tránh rò rỉ dữ liệu. |
+| 16 | `Delay_Days` | Integer | **Rò rỉ tương lai** | Số ngày bị trễ thực tế = $\max(0, \text{Actual} - \text{Scheduled})$. **Loại bỏ khỏi tập X**. |
+| 17 | `Customs_Clearance_Hours`| Double | Feature (Numerical) | Thời gian chờ làm thủ tục thông quan hải quan công nghệ cao (giờ). |
+| 18 | `Hub_Congestion_Index` | Double | Feature (Numerical) | Chỉ số tắc nghẽn cảng biển / sân bay trung chuyển (thang đo từ 0.0 đến 1.0). |
+| 19 | `Weather_Condition` | String | Feature (Categorical) | Tình trạng thời tiết: Normal / Clear, Adverse Weather Alert, Extreme Typhoon / Blizzard. |
+| 20 | `IoT_Shock_Alert` | Integer | Feature (IoT Sensor) | Cảnh báo cảm biến chấn động gắn trên pallet (0: Bình thường, 1: Bị va đập mạnh cần kiểm tra). |
+| 21 | `IoT_Temp_Alert` | Integer | Feature (IoT Sensor) | Cảnh báo cảm biến nhiệt độ pin lithium (0: Bình thường, 1: Quá nhiệt cần kiểm định an toàn bay). |
+| 22 | `Late_Delivery_Risk` | Integer | **Target Label ($y$)** | Nhãn mục tiêu phân loại: **1 = Giao hàng trễ hạn**, **0 = Đúng hạn hoặc sớm hơn**. |
+
+---
+
+# 3. HƯỚNG DẪN IMPORT VÀO DATABRICKS LAKEHOUSE
+
+1. Đăng nhập vào tài khoản Databricks Community miễn phí.
+2. Tại thanh điều hướng bên trái, chọn **Catalog** $\rightarrow$ **Create Table** $\rightarrow$ **Upload Files**.
+3. Kéo thả file `Samsung_Electronics_Supply_Chain_500K.csv` lên, hệ thống sẽ lưu file tại đường dẫn:
+   `dbfs:/FileStore/tables/Samsung_Electronics_Supply_Chain_500K.csv`.
+4. Tại mục **Workspace**, bấm chuột phải chọn **Import** $\rightarrow$ Nạp file Notebook `.ipynb` vào để thực thi.

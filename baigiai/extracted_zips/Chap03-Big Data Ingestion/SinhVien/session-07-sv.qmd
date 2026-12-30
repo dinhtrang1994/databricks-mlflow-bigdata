@@ -1,0 +1,188 @@
+---
+title: "Buổi 07 — Nhập dữ liệu trên Public Cloud (AWS Glue & Azure Data Factory) & Kiến trúc Lakehouse (Sinh viên)"
+subtitle: "Big Data Ingestion"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 2) Giải thích được sự phát triển từ kiến trúc Data Warehouse truyền thống lên Data Lake rồi tiến tới Data Lakehouse bằng các ví dụ thực tế.
+2. (CLO 2) Trình bày được cấu trúc và vai trò của định dạng bảng mở (Open Table Formats) như Apache Iceberg và Delta Lake trong hồ dữ liệu Lakehouse.
+3. (CLO 2) Phân tích được vai trò và cách thiết lập các dịch vụ đám mây AWS Glue (Glue Data Catalog, Crawler, Glue Jobs) để thu thập và xử lý dữ liệu.
+4. (CLO 2) Phân tích được các thành phần cốt lõi của Azure Data Factory (ADF) như Linked Services, Datasets, Pipelines, Activities và Mapping Data Flows.
+5. (CLO 2) Đề xuất được giải pháp lựa chọn kiến trúc Ingestion phù hợp trên Cloud dựa trên yêu cầu kinh tế, quy mô dữ liệu và chi phí vận hành.
+
+**Thời gian tự học ước tính:** ~5 giờ
+
+**Hình thức kiểm tra trên lớp:** Thảo luận nhóm giải quyết mini-case study về thiết kế hệ thống nạp dữ liệu đám mây (AWS vs. Azure) + Trắc nghiệm nhanh (Quiz) về các khái niệm nền tảng của Lakehouse (Iceberg/Delta Lake).
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Public Cloud Ingestion & Lakehouse
+├── Kiến thức phụ trợ: Khái niệm Cloud storage & ACID Database  ⭐
+├── Kiến trúc Lakehouse  ⭐⭐⭐
+│   ├── Tiến trình: Data Warehouse -> Data Lake -> Data Lakehouse  ⭐⭐⭐
+│   ├── Khái niệm Open Table Formats (Apache Iceberg & Delta Lake)  ⭐⭐⭐
+│   └── Vai trò của Data Ingestion trong kỷ nguyên AI  ⭐⭐
+├── Nạp dữ liệu trên hạ tầng AWS  ⭐⭐⭐
+│   ├── Amazon S3 (Best Practices cho Ingestion)  ⭐⭐
+│   ├── AWS Glue Data Catalog & Crawler  ⭐⭐⭐
+│   └── Xây dựng ETL Jobs bằng AWS Glue Studio  ⭐⭐⭐
+└── Nạp dữ liệu trên hạ tầng Azure  ⭐⭐⭐
+    ├── Azure Data Factory (ADF) Overview  ⭐⭐⭐
+    ├── Linked Services & Datasets  ⭐⭐⭐
+    ├── Pipeline & Activities  ⭐⭐⭐
+    └── Mapping Data Flows (Low-code ETL)  ⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy tự nghiên cứu tuần tự theo các bước dưới đây cùng trợ lý AI để nắm vững kiến trúc.
+
+---
+
+**CHỦ ĐỀ 1: Tiến trình lên Lakehouse & Định dạng bảng mở (Delta Lake / Iceberg)** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *What is a Data Lakehouse?* (link ở Phần 4).
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích sự khác biệt giữa Data Warehouse (nhà kho lưu trữ chứa toàn bộ hàng hóa được sắp xếp ngăn nắp, phân loại chặt chẽ), Data Lake (hồ chứa tự nhiên khổng lồ gom mọi thứ nước bùn cát thô vào một chỗ) và Data Lakehouse (tổng kho hiện đại vừa lưu được khối lượng khổng lồ dạng thô vừa có máy lọc tự động để phân loại lấy ngay) cho một sinh viên Kinh tế dễ hiểu."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao các định dạng bảng mở (Open Table Formats) như Apache Iceberg và Delta Lake lại là nền tảng cốt lõi để biến một Data Lake thông thường thành Lakehouse? Chúng giúp mang các đặc tính ACID Transactions (tính nhất quán của giao dịch dữ liệu) và Time Travel (truy vấn ngược lịch sử dữ liệu) lên các file dạng Parquet/CSV như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Cho tôi biết cách các doanh nghiệp fintech hoặc TMĐT lớn ở Việt Nam (VD: MoMo, Tiki) ứng dụng Delta Lake/Lakehouse trong việc xây dựng báo cáo BI (Business Intelligence) và huấn luyện mô hình học máy gợi ý sản phẩm."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Điểm yếu và chi phí ngầm khi xây dựng Lakehouse là gì? Hãy chỉ ra tình huống cụ thể nào trong doanh nghiệp mà việc tự triển khai Delta Lake/Iceberg lại gây lãng phí nguồn lực và chi phí vận hành hơn so với việc mua một giải pháp Data Warehouse đám mây trọn gói (như BigQuery hay Snowflake)."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Đóng vai là Giám đốc Dữ liệu (CDO). Hãy đưa ra một tình huống ngắn về một startup TMĐT đang tăng trưởng nhanh bị quá tải báo cáo doanh thu trên database SQL truyền thống và ĐỐ TÔI nên lựa chọn nâng cấp lên Cloud Data Warehouse hay xây dựng Lakehouse. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+**CHỦ ĐỀ 2: AWS Glue & Azure Data Factory (ADF) — Cloud Ingestion & ETL** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *AWS Glue Masterclass / Azure Data Factory Tutorial* (link ở Phần 4).
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích vai trò của AWS Glue Crawlers và Glue Catalog như một thủ thư tự động đi rà quét mọi cuốn sách trong thư viện (S3) rồi điền thông tin mô tả vào danh mục sách (Metadata Catalog) để người dùng dễ tìm kiếm. Đồng thời giải thích Azure Data Factory (ADF) giống như một tổng đài điều phối xe tải vận chuyển dữ liệu tự động giữa các điểm khác nhau."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao các doanh nghiệp lại chọn các công cụ ETL đám mây serverless như AWS Glue hay Azure Data Factory thay vì tự dựng các script Python chạy cron job trên server EC2/Virtual Machine? Lợi ích của việc tự động co giãn tài nguyên (serverless scalability) và giám sát tập trung là gì?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy mô tả kịch bản một công ty bán lẻ Việt Nam sử dụng Azure Data Factory để lấy dữ liệu từ hệ thống ERP đặt ở server nội bộ (On-premises) thông qua Self-hosted Integration Runtime để đồng bộ lên kho dữ liệu đám mây Azure Synapse."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Điểm yếu chí mạng về mặt chi phí của AWS Glue (DPU hour) và Azure Data Factory (DIU hour) là gì? Hãy chỉ ra 1 lỗi thiết kế cấu hình pipeline hoặc Crawler khiến hóa đơn chi phí điện toán đám mây của doanh nghiệp bị đội lên gấp 10 lần một cách không đáng có."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Đóng vai chuyên gia Cloud Solution Architect, hãy đưa ra một tình huống doanh nghiệp cần nạp dữ liệu từ hàng ngàn tệp tin nhỏ dạng JSON đổ về liên tục vào S3 hàng giờ. Hãy ĐỐ TÔI thiết kế phương án nạp và tối ưu hóa chi phí điện toán đám mây bằng AWS Glue. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**Kiến trúc Lakehouse:**
+
+- [https://www.youtube.com/watch?v=F0v5tqY56Q4](https://www.youtube.com/watch?v=F0v5tqY56Q4) — What is a Data Lakehouse? (IBM Technology).
+- [https://www.youtube.com/watch?v=1Fep4kZlhQA](https://www.youtube.com/watch?v=1Fep4kZlhQA) — Apache Iceberg vs Delta Lake vs Apache Hudi.
+
+**Công cụ AWS Glue:**
+
+- [https://www.youtube.com/watch?v=yW6bco_NlhY](https://www.youtube.com/watch?v=yW6bco_NlhY) — AWS Glue Masterclass for Beginners.
+
+**Công cụ Azure Data Factory:**
+
+- [https://www.youtube.com/watch?v=EgLYJ38Rinrh](https://www.youtube.com/watch?v=EgLYJ38Rinrh) — Azure Data Factory Full Course.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép các prompt sau đây để trao đổi cùng AI và lưu lại nội dung:
+
+**Prompt 1 — Phân tích tình huống áp dụng:**
+
+> "Tôi đang làm việc tại một công ty tài chính tiêu dùng ở Việt Nam. Chúng tôi muốn nạp 10TB dữ liệu lịch sử thanh toán từ Azure Blob Storage vào một định dạng bảng để phục vụ phân tích. Hãy đóng vai chuyên gia dữ liệu so sánh xem chúng tôi nên chọn Apache Iceberg hay Delta Lake cho dự án này, chỉ rõ các tiêu chí lựa chọn liên quan đến tính tương thích của công cụ tính toán (Spark/Flink/Trino) và kỹ năng nhân sự."
+
+**Prompt 2 — Thiết kế luồng dữ liệu đám mây (Cloud Ingestion Architecture):**
+
+> "Hãy phác thảo bằng mã giả hoặc sơ đồ chữ (text diagram) một luồng nạp dữ liệu tự động trên AWS: Dữ liệu giao dịch gốc đổ vào S3 bucket dưới dạng CSV thô $\rightarrow$ AWS Glue Crawler tự động quét schema $\rightarrow$ AWS Glue ETL Job (sử dụng PySpark) chuyển đổi kiểu dữ liệu và ghi vào S3 đích dưới dạng Delta Lake. Nêu rõ cách thức trigger tự động luồng này mỗi khi có file mới xuất hiện trong S3 thô."
+
+**Prompt 3 — Thách thức rủi ro chi phí:**
+
+> "Tôi nghe nói nếu để AWS Glue Crawler chạy quét toàn bộ S3 chứa hàng triệu file nhỏ hàng giờ sẽ cực kỳ tốn kém. Hãy đóng vai giám đốc tài chính công nghệ (FinOps) giải thích tại sao rủi ro này xảy ra và đề xuất 3 giải pháp kỹ thuật cụ thể (ví dụ: partition pruning, s3 event triggers) để giảm thiểu chi phí quét dữ liệu này."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Hãy chuẩn bị câu trả lời cho các câu hỏi dưới đây trước khi lên lớp:
+
+1. Phân biệt sự khác nhau giữa Data Lake và Data Lakehouse. Tính năng "Time Travel" (quay ngược thời gian) giúp ích gì cho các chuyên gia kiểm toán tài chính khi cần đối chiếu dữ liệu quá khứ? *(R/U)*
+2. Giải thích vai trò của Linked Service và Dataset trong Azure Data Factory. Chúng tương tự như thành phần nào trong kết nối cơ sở dữ liệu truyền thống? *(R/U)*
+3. Giả sử dữ liệu nguồn trong S3 của bạn được phân chia theo cấu trúc thư mục: `s3://my-bucket/year=2026/month=06/day=07/`. Hãy giải thích cách AWS Glue Crawler tận dụng cấu trúc này để tối ưu hóa việc định dạng phân vùng (Partitioning) trong Data Catalog. *(Ap)*
+4. Vẽ sơ đồ luồng dữ liệu (Data Flow Diagram) thể hiện một pipeline ADF đọc dữ liệu từ On-premises MySQL database, nạp vào Azure Data Lake Gen2 dạng Raw, sau đó chạy một Activity Mapping Data Flow để làm sạch dữ liệu và ghi vào Delta Lake. *(Ap)*
+5. Trong kỷ nguyên AI, tại sao việc nạp dữ liệu (Data Ingestion) vào Lakehouse chất lượng cao lại đóng vai trò quyết định đến hiệu năng của các mô hình học máy (Machine Learning) và AI tạo sinh (Generative AI)? Điều gì xảy ra nếu dữ liệu nạp bị sai lệch schema hoặc trùng lặp? *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Viết câu trả lời ngắn gọn cho các câu hỏi ở Phần 6.
+- **Hội thoại cùng AI**: Chụp ảnh màn hình kết quả hội thoại với AI ở Phần 5.
+- **Ghi chép tình huống thực tế**: Tìm kiếm và đọc qua tài liệu về cách Databricks hoặc Snowflake quản lý dữ liệu Ingestion và ghi lại 3 điểm tâm đắc nhất của bạn.
+- **Nộp bài**: Nộp báo cáo tự học lên hệ thống trước buổi học 24 tiếng.

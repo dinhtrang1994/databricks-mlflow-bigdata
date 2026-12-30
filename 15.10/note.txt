@@ -1,0 +1,6 @@
+- hệ số tương quan tuyến tính
+mối quan hệ lỏng lẻo (gần =0) hay chặt chẽ (gần = 1)
+tương quan đồng biến hay nghịch biến
+- cách bỏ bớt feature dựa trên hệ số tương quan
+- max depth
+- thuật toán vét cạn

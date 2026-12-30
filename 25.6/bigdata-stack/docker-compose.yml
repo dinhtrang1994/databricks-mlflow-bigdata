@@ -1,0 +1,180 @@
+version: '3.8'
+
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    restart: always
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    volumes:
+      - namenode_data:/hadoop/dfs/name
+    environment:
+      - CLUSTER_NAME=test
+    env_file:
+      - ./hadoop.env
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    restart: always
+    ports:
+      - "9864:9864"
+    volumes:
+      - datanode_data:/hadoop/dfs/data
+    env_file:
+      - ./hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870
+    depends_on:
+      - namenode
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  resourcemanager:
+    image: bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8
+    container_name: resourcemanager
+    restart: always
+    ports:
+      - "8088:8088"
+    env_file:
+      - ./hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870 datanode:9864
+    depends_on:
+      - namenode
+      - datanode
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  nodemanager:
+    image: bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8
+    container_name: nodemanager
+    restart: always
+    ports:
+      - "8042:8042"
+    env_file:
+      - ./hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870 datanode:9864 resourcemanager:8088
+    depends_on:
+      - namenode
+      - datanode
+      - resourcemanager
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  spark-master:
+    image: bitnamilegacy/spark:3.3.0
+    container_name: spark-master
+    restart: always
+    ports:
+      - "8082:8080"
+      - "7077:7077"
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  spark-worker:
+    image: bitnamilegacy/spark:3.3.0
+    container_name: spark-worker
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+    depends_on:
+      - spark-master
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  postgres-metastore:
+    image: postgres:13
+    container_name: postgres-metastore
+    restart: always
+    environment:
+      - POSTGRES_USER=hive
+      - POSTGRES_PASSWORD=hive
+      - POSTGRES_DB=metastore_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  hive-metastore:
+    image: bde2020/hive:2.3.2-postgresql-metastore
+    container_name: hive-metastore
+    restart: always
+    ports:
+      - "9083:9083"
+    environment:
+      - DB_DRIVER=org.postgresql.Driver
+      - DB_URL=jdbc:postgresql://postgres-metastore:5432/metastore_db
+      - DB_USER=hive
+      - DB_PASS=hive
+    depends_on:
+      - postgres-metastore
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  hive-server:
+    image: bde2020/hive:2.3.2-postgresql-metastore
+    container_name: hive-server
+    restart: always
+    ports:
+      - "10000:10000"
+      - "10002:10002"
+    environment:
+      - HIVE_CORE_CONF_fs_defaultFS=hdfs://namenode:9000
+      - HIVE_SITE_CONF_hive_metastore_uris=thrift://hive-metastore:9083
+    command: /opt/hive/bin/hiveserver2
+    depends_on:
+      - namenode
+      - hive-metastore
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  presto-coordinator:
+    image: prestodb/presto:latest
+    container_name: presto-coordinator
+    restart: always
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./presto/catalog/hive.properties:/opt/presto-server/etc/catalog/hive.properties
+    depends_on:
+      - hive-metastore
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+
+volumes:
+  namenode_data:
+  datanode_data:
+  postgres_data:

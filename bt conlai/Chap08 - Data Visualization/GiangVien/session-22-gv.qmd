@@ -1,0 +1,160 @@
+---
+title: "Buổi 22 — Nền tảng trực quan hóa dữ liệu kinh doanh & Giao diện phân tích Big Data | Kế hoạch Giảng viên"
+subtitle: "Big Data Analytics & AI — Chương trình Samsung Innovation Campus (SIC)"
+author: "Giảng viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# Buổi 22: Nền tảng trực quan hóa dữ liệu kinh doanh & Giao diện phân tích Big Data
+## Kế hoạch Giảng viên
+
+> **Cấu trúc buổi học (180 phút):**
+> `Định hướng & Giải đáp (~40 phút)` $\to$ `Thảo luận Mini-Case & Thực hành Docker Hue/Jupyter (~80 phút)` $\to$ `Kiểm tra Quiz & Vấn đáp phản biện (~60 phút)`
+
+---
+
+## 1. Chuẩn bị trước buổi học
+
+### Đọc bài nộp của SV
+
+- [ ] Kiểm tra báo cáo tự học của SV trên hệ thống LMS (đặc biệt câu trả lời cho câu hỏi 3 và 5 ở Phần 6 về việc chọn biểu đồ và Zero-baseline).
+- [ ] Ghi nhận các hiểu nhầm phổ biến: Nhầm lẫn giữa biểu đồ cột (Bar chart - so sánh rời rạc) và biểu đồ phân phối (Histogram - tần số liên tục); lạm dụng biểu đồ tròn (Pie chart) cho dữ liệu nhiều hơn 5 danh mục; chưa hiểu vì sao Hue cần lệnh `INVALIDATE METADATA`.
+- [ ] Lập danh sách các SV có câu trả lời xuất sắc hoặc có câu trả lời còn mơ hồ để gọi vấn đáp ngẫu nhiên.
+
+### Chuẩn bị nội dung định hướng
+
+- [ ] Chuẩn bị **6–8 slide** tóm tắt:
+  - Bản chất của trực quan hóa dữ liệu: Giảm tải nhận thức (Cognitive Load) cho người ra quyết định.
+  - Sơ đồ cây quyết định lựa chọn biểu đồ (The Right Visualizations: Comparison, Composition, Distribution, Relationship).
+  - Các ví dụ thực tế về "Biểu đồ ngụy tạo" (Misleading Charts: Truncated Axis, 3D Distortion, Inconsistent Scales).
+  - Vị thế của các công cụ trên Gartner Magic Quadrant for Analytics and BI Platforms.
+  - Kiến trúc phân tầng: Hadoop HDFS $\to$ Hive/Impala Engine $\to$ Hue/Jupyter Presentation Layer.
+
+### Chuẩn bị kiểm tra & Môi trường thực hành
+
+- [ ] Khởi động cụm Docker chứa Apache Hue và Jupyter Notebook để sẵn sàng hỗ trợ SV demo trên lớp.
+- [ ] Bộ câu hỏi trắc nghiệm nhanh trên Quizizz/Kahoot gồm 10 câu về nhận diện lỗi trực quan hóa và thao tác cơ bản trên Hue/Jupyter.
+- [ ] File dữ liệu thực hành mẫu: `ecommerce_sales_sample.csv` (đã nạp sẵn vào HDFS).
+
+---
+
+## 2. CLOs buổi này
+
+| CLO | Nội dung | Mức Bloom | SV phải chứng minh được |
+| :--- | :--- | :--- | :--- |
+| **CLO 1** | Nguyên lý trực quan hóa, lựa chọn đúng dạng biểu đồ và nhận diện biểu đồ ngụy tạo. | Understand / Apply / Analyze | Chọn đúng dạng đồ thị cho 5 loại quan hệ dữ liệu kinh tế; giải thích rõ vì sao biểu đồ tròn và 3D gây nhiễu nhận thức; phát hiện được lỗi cố ý bóp méo trục tọa độ. |
+| **CLO 2** | Sử dụng thành thạo giao diện Hue và Jupyter Notebook để truy vấn và trực quan hóa dữ liệu lớn. | Apply / Analyze | Thao tác được trên Hue Query Editor (chọn Hive/Impala, viết lệnh SELECT, xem schema); giải thích được lý do cần `INVALIDATE METADATA`; phân biệt được Code Cell và Markdown Cell trong Jupyter. |
+
+---
+
+## 3. Kế hoạch chi tiết trên lớp (180 phút)
+
+---
+
+### Giai đoạn 1 — Định hướng & Giải đáp (40 phút)
+*GV chủ động — SV lắng nghe và trao đổi*
+
+**1. Giải đáp nhanh hiểu lầm cốt lõi (15 phút)**
+
+- **Hiểu lầm 1: "Biểu đồ càng nhiều màu sắc và có hiệu ứng 3D thì càng chuyên nghiệp".**
+  - *GV phân tích:* Hiệu ứng 3D làm sai lệch góc nhìn hình học của não bộ. Lát cắt nhỏ ở phía trước trông có vẻ to hơn lát cắt lớn ở phía sau. Trong kinh doanh, biểu đồ xuất sắc là biểu đồ truyền tải thông điệp nhanh nhất trong vòng 5 giây với lượng "mực in không cần thiết" (Data-to-Ink Ratio) thấp nhất.
+- **Hiểu lầm 2: "Hue và Jupyter là những hệ quản trị cơ sở dữ liệu mới".**
+  - *GV phân tích:* Hue và Jupyter hoàn toàn không lưu trữ hay xử lý dữ liệu. Chúng chỉ là "bộ mặt" (giao diện tương tác Client/GUI). Dữ liệu vẫn nằm ở HDFS, việc tính toán phân tán vẫn do cụm Hive/Impala/Spark bên dưới đảm nhiệm.
+
+**2. Tổng kết cây quyết định chọn biểu đồ kinh doanh (25 phút)**
+
+- Trình bày trực quan 4 tình huống nghiệp vụ kinh tế điển hình:
+  - So sánh các danh mục độc lập $\to$ Bar Chart / Column Chart (luôn có gốc tọa độ 0).
+  - Xu hướng liên tục theo thời gian $\to$ Line Chart / Area Chart.
+  - Phân tích cơ cấu cấu thành $\to$ 100% Stacked Bar Chart / Treemap (thay thế cho Pie Chart).
+  - Tương quan giữa hai chỉ số kinh tế $\to$ Scatter Plot (Biểu đồ phân tán) kết hợp đường xu hướng Trendline.
+
+---
+
+### Giai đoạn 2 — Thảo luận Mini-Case & Thực hành Docker Hue/Jupyter (80 phút)
+*SV làm việc nhóm — GV quan sát và phản biện*
+
+**Nhiệm vụ 1: Phản biện bài toán "Báo cáo doanh số quý của Giám đốc Marketing" (35 phút)**
+
+- **Bối cảnh:** Giám đốc Marketing trình bày báo cáo lên Hội đồng Quản trị bằng một biểu đồ tròn 12 lát cắt và một biểu đồ cột có trục $Y$ bắt đầu từ 80% để chứng minh doanh số tăng đột phá.
+- **Nhiệm vụ nhóm (4–5 SV):**
+  1. Chỉ ra 3 lỗi sai nghiêm trọng về mặt trực quan hóa dữ liệu trong báo cáo trên.
+  2. Vẽ lại bằng tay trên giấy A4/bảng trắng phương án thiết kế trực quan hóa chuẩn mực (dùng biểu đồ nào, bố cục ra sao để làm nổi bật KPI thực tế).
+  3. Cử đại diện 1 nhóm lên bảng thuyết trình giải pháp trong 3 phút.
+
+**Nhiệm vụ 2: Thực hành tương tác trên giao diện Docker Hue & Jupyter (45 phút)**
+
+- **Nhiệm vụ trên Apache Hue:**
+  - Đăng nhập giao diện Hue tại `localhost:8888`.
+  - Mở Query Editor $\to$ Hive: Viết câu lệnh truy vấn tổng doanh thu và số lượng đơn hàng theo từng vùng miền từ bảng `ecommerce_orders`.
+  - Chuyển sang Query Editor $\to$ Impala: Chạy lại câu lệnh trên và so sánh tốc độ trả về kết quả (độ trễ vài giây của Hive so với vài mili-giây của Impala).
+  - Thử nghiệm tính năng biểu đồ có sẵn của Hue (Built-in Bar Chart) để hiển thị kết quả.
+- **Nhiệm vụ trên Jupyter Notebook:**
+  - Khởi tạo notebook mới, tạo 1 Markdown cell tóm tắt ý nghĩa nghiệp vụ và 1 Code cell sử dụng thư viện `matplotlib` hoặc `pandas` vẽ biểu đồ cột doanh số.
+
+---
+
+### Giai đoạn 3 — Kiểm tra & Vấn đáp phản biện (60 phút)
+*Đánh giá năng lực độc lập của Sinh viên*
+
+**1. Quiz trắc nghiệm nhanh trên hệ thống (15 phút)**
+- 10 câu trắc nghiệm kiểm tra khả năng nhận diện dạng biểu đồ chuẩn và các phím tắt cốt lõi của Jupyter Notebook.
+
+**2. Vấn đáp cá nhân ngẫu nhiên & Phản biện tình huống (45 phút)**
+- GV gọi ngẫu nhiên 6–8 SV, mỗi SV trả lời 1 câu hỏi sâu từ Ngân hàng câu hỏi mục 4.
+
+---
+
+## 4. Ngân hàng câu hỏi vấn đáp sâu & Phản biện
+
+### Câu hỏi 1 (Trực quan hóa & Tâm lý học thị giác)
+> *"Tại sao khi vẽ biểu đồ cột (Bar chart), trục tung bắt buộc phải bắt đầu từ số 0, nhưng khi vẽ biểu đồ đường (Line chart) theo dõi tỷ giá USD/VND trong 30 ngày, người ta lại thường cắt ngắn trục tung bắt đầu từ 24.000 thay vì từ 0?"*
+
+- **Tiêu chuẩn câu trả lời Đạt:** Giải thích được rằng ở biểu đồ cột, não bộ con người so sánh độ cao/chiều dài của cột; nếu cắt trục tung, tỷ lệ chiều dài giữa các cột sẽ sai lệch hoàn toàn so với tỷ lệ số liệu thực tế. Ngược lại, biểu đồ đường tập trung thể hiện độ dốc (Slope) và hướng biến động của xu hướng theo thời gian; nếu để từ 0, đường biến động tỷ giá (vốn chỉ dao động 1–2%) sẽ trở thành một đường thẳng nằm ngang phẳng lì, làm mất đi khả năng nhận diện biến động thị trường.
+- **Chưa đạt:** Chỉ trả lời chung chung là "do quy ước" hoặc "vẽ cho đẹp mắt".
+
+### Câu hỏi 2 (Kiến trúc Big Data & Apache Hue)
+> *"Khi kỹ sư dữ liệu nạp một bảng dữ liệu mới vào Hive thông qua lệnh HDFS từ dòng lệnh bên ngoài, tại sao người dùng mở Impala Query Editor trên giao diện Hue lại chưa nhìn thấy bảng đó và phải gõ lệnh `INVALIDATE METADATA`? Cơ chế hoạt động của lệnh này là gì?"*
+
+- **Tiêu chuẩn câu trả lời Đạt:** Nêu rõ Impala duy trì một bộ nhớ đệm siêu dữ liệu (Metadata Cache) tại Catalog Service của riêng nó để tăng tốc độ truy vấn thời gian thực. Khi có thay đổi ngoài luồng từ Hive/HDFS, Impala chưa tự động cập nhật được. Lệnh `INVALIDATE METADATA` buộc Impala xóa bộ nhớ đệm cũ và đồng bộ lại cấu trúc bảng mới nhất từ Hive Metastore.
+- **Chưa đạt:** Trả lời là lệnh dùng để "xóa dữ liệu bị lỗi" hoặc không giải thích được vai trò của bộ nhớ đệm metadata.
+
+### Câu hỏi 3 (Thực hành Jupyter Notebook)
+> *"Cơ chế Out-of-order Execution (thực thi không theo thứ tự tuyến tính) trong Jupyter Notebook mang lại lợi ích gì cho việc khám phá dữ liệu, và nó tiềm ẩn rủi ro sai sót tai hại nào cho một báo cáo phân tích kinh doanh?"*
+
+- **Tiêu chuẩn câu trả lời Đạt:** Lợi ích: Cho phép người phân tích linh hoạt thử nghiệm, sửa đổi một hàm hoặc tinh chỉnh một bước làm sạch mà không phải mất thời gian chạy lại các bước nạp dữ liệu nặng nề phía trước. Rủi ro: Trạng thái bộ nhớ của biến số (Kernel state) phụ thuộc vào thứ tự người dùng bấm nút Run chứ không phụ thuộc vào thứ tự trên trang giấy. Nếu chạy cell biến đổi dữ liệu nhiều lần hoặc chạy ngược từ dưới lên trên, kết quả tính toán cuối cùng sẽ bị sai lệch mà người đọc khi xem lướt qua code từ trên xuống dưới không thể tái lập (reproduce) được.
+- **Chưa đạt:** Không nêu được khái niệm trạng thái Kernel và tính không tái lập được (reproducibility).
+
+---
+
+## 5. Hướng dẫn giải bài tập thực hành & Tiêu chuẩn đánh giá
+
+### Bảng phân loại biểu đồ chuẩn cho 5 bài toán ở Phần 5
+
+1. *Theo dõi tăng trưởng doanh số hàng ngày trong tháng:* **Line Chart** (hoặc Area Chart). Tránh dùng Bar Chart nếu có quá nhiều ngày (30 ngày liên tục gây chật chội).
+2. *So sánh thị phần 5 đối thủ cạnh tranh:* **Bar Chart** (thanh ngang) hoặc **100% Stacked Bar**. Tuyệt đối tránh dùng 3D Pie Chart.
+3. *Phân phối độ tuổi 10.000 khách hàng:* **Histogram** (chia bin độ tuổi 5 năm một khoảng) hoặc **Box Plot**. Không dùng biểu đồ đường nối các cá nhân riêng lẻ.
+4. *Tương quan chiết khấu và lợi nhuận ròng:* **Scatter Plot** (trục $X$ là Chiết khấu %, trục $Y$ là Lợi nhuận ròng).
+5. *Tỷ trọng đóng góp của 3 miền:* **Donut Chart** (chỉ vì có ít hơn 4 danh mục và chênh lệch rõ ràng) hoặc **Treemap**.
+
+---
+
+## 6. Tổng kết & Giao nhiệm vụ buổi tiếp theo
+
+- **Tổng kết buổi 22:** Nhấn mạnh thông điệp: "Biểu đồ sinh ra là để người xem hiểu dữ liệu nhanh hơn, không phải để khoe kỹ thuật đồ họa". Nắm vững vai trò của Hue và Jupyter như những công cụ hỗ trợ giao tiếp với dữ liệu lớn.
+- **Giao nhiệm vụ buổi 23:**
+  1. Đọc trước file `session-23-sv.qmd` về hệ thống Business Intelligence và Microsoft Power BI.
+  2. Xem video bài giảng về Power BI Architecture và cài đặt phần mềm Power BI Desktop trên máy tính cá nhân.
+  3. Hoàn thành bài tập tự học trước 22:00 ngày hôm trước buổi học.

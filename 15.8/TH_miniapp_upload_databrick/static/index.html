@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Audio Auto-Uploader MiniApp</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Glow Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Databricks Audio Uploader</h1>
+                    <p class="subtitle">Hệ thống đồng bộ & tự động đẩy âm thanh lên Databricks Volume</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div id="connection-badge" class="badge badge-checking">
+                    <span class="pulse-dot"></span>
+                    <span id="conn-text">Đang kiểm tra kết nối...</span>
+                </div>
+                <button id="btn-quick-test" class="btn btn-secondary btn-sm" title="Kiểm tra kết nối tới Databricks">
+                    <i class="fa-solid fa-rotate"></i> Test Kết Nối
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI SUMMARY CARDS -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                    <i class="fa-solid fa-music"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-title">Tổng file âm thanh</span>
+                    <span id="kpi-total-files" class="kpi-value">0</span>
+                    <span id="kpi-total-size" class="kpi-sub">0.00 MB</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-title">Đã đồng bộ lên Volume</span>
+                    <span id="kpi-uploaded-files" class="kpi-value">0</span>
+                    <span class="kpi-sub text-success">Đã lưu trữ an toàn</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-amber">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-title">Chờ tải lên</span>
+                    <span id="kpi-pending-files" class="kpi-value">0</span>
+                    <span class="kpi-sub text-warning">Chưa đồng bộ</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-purple">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-title">Tự động chạy (Auto-Sync)</span>
+                    <div class="sync-toggle-wrap">
+                        <label class="switch">
+                            <input type="checkbox" id="auto-sync-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span id="auto-sync-status-text" class="sync-status-label">Đang tắt</span>
+                    </div>
+                    <span id="kpi-last-sync" class="kpi-sub">Chưa có lịch sử</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACTIVE UPLOAD PROGRESS BANNER (Hiện khi đang upload) -->
+        <div id="upload-banner" class="upload-banner hidden">
+            <div class="banner-header">
+                <div class="banner-title">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>Đang tải lên: <strong id="uploading-file-name">file.mp3</strong></span>
+                </div>
+                <span id="upload-progress-number" class="banner-pct">0%</span>
+            </div>
+            <div class="progress-bar-track">
+                <div id="upload-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- MAIN TABS CONTAINER -->
+        <main class="main-card">
+            <nav class="tabs-nav">
+                <button class="tab-btn active" data-tab="tab-files">
+                    <i class="fa-solid fa-folder-open"></i> Quản Lý File & Tải Lên
+                </button>
+                <button class="tab-btn" data-tab="tab-config">
+                    <i class="fa-solid fa-sliders"></i> Cấu Hình Databricks
+                </button>
+                <button class="tab-btn" data-tab="tab-logs">
+                    <i class="fa-solid fa-list-check"></i> Lịch Sử & Nhật Ký
+                </button>
+                <button class="tab-btn" data-tab="tab-guide">
+                    <i class="fa-solid fa-book-open"></i> Hướng Dẫn Sử Dụng
+                </button>
+            </nav>
+
+            <!-- TAB 1: FILES & UPLOAD -->
+            <div id="tab-files" class="tab-content active">
+                <div class="action-toolbar">
+                    <div class="folder-path-display">
+                        <i class="fa-solid fa-folder"></i>
+                        <span id="current-folder-display">Đang tải thư mục...</span>
+                    </div>
+                    <div class="toolbar-buttons">
+                        <button id="btn-refresh-files" class="btn btn-secondary">
+                            <i class="fa-solid fa-arrows-rotate"></i> Quét Lại
+                        </button>
+                        <button id="btn-upload-all" class="btn btn-primary">
+                            <i class="fa-solid fa-bolt"></i> Upload Tất Cả File Chờ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Table -->
+                <div class="table-container">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Loại</th>
+                                <th>Tên File Âm Thanh</th>
+                                <th>Dung Lượng</th>
+                                <th>Thời Gian Sửa</th>
+                                <th>Trạng Thái</th>
+                                <th>Đích Đến (Databricks Volume)</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="files-table-body">
+                            <tr>
+                                <td colspan="7" class="text-center py-4">Đang quét thư mục...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: CONFIGURATION -->
+            <div id="tab-config" class="tab-content">
+                <form id="config-form" class="config-grid">
+                    <div class="form-group full-width">
+                        <label><i class="fa-solid fa-server"></i> Databricks Workspace Host URL</label>
+                        <input type="text" id="cfg-host" placeholder="https://dbc-xxxx.cloud.databricks.com" required>
+                        <small class="help-text">Đường dẫn trang chủ workspace Databricks của bạn</small>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label><i class="fa-solid fa-key"></i> Personal Access Token (PAT)</label>
+                        <div class="input-password-wrapper">
+                            <input type="password" id="cfg-token" placeholder="dapi..." required>
+                            <button type="button" id="btn-toggle-token" class="btn-icon" title="Ẩn/Hiện Token">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <small class="help-text">Token tạo từ Settings > Developer > Access tokens</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-folder-tree"></i> Thư Mục Quét File Cục Bộ (Local Folder)</label>
+                        <input type="text" id="cfg-local-folder" placeholder="D:\Ai\BD2\..." required>
+                        <small class="help-text">Đường dẫn folder trên máy chứa các file âm thanh</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-database"></i> Đường Dẫn Databricks Volume</label>
+                        <input type="text" id="cfg-volume-path" placeholder="/Volumes/audio/default/audio_files" required>
+                        <small class="help-text">Vị trí lưu trữ file trên Databricks Unity Catalog Volume</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-filter"></i> Định Dạng File Hỗ Trợ (Phân tách bằng dấu phẩy)</label>
+                        <input type="text" id="cfg-extensions" placeholder=".mp3, .wav, .m4a, .flac, .ogg, .aac" required>
+                        <small class="help-text">Các đuôi file âm thanh cần tự động nhận diện</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-clock"></i> Chu Kỳ Tự Động Quét Đồng Bộ (Phút)</label>
+                        <input type="number" id="cfg-interval" min="1" max="1440" value="60" required>
+                        <small class="help-text">Tần suất tự động quét khi bật chế độ Auto-Sync</small>
+                    </div>
+
+                    <div class="form-actions full-width">
+                        <button type="button" id="btn-test-config" class="btn btn-secondary">
+                            <i class="fa-solid fa-plug"></i> Thử Nghiệm Kết Nối
+                        </button>
+                        <button type="submit" id="btn-save-config" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 3: LOGS & HISTORY -->
+            <div id="tab-logs" class="tab-content">
+                <div class="logs-layout">
+                    <!-- History Section -->
+                    <div class="logs-column">
+                        <div class="section-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Lịch Sử File Đã Đồng Bộ</h3>
+                            <button id="btn-clear-history" class="btn btn-sm btn-outline-danger">
+                                <i class="fa-solid fa-trash"></i> Xóa Lịch Sử
+                            </button>
+                        </div>
+                        <div class="history-list-box" id="history-container">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Live Terminal Logs Section -->
+                    <div class="logs-column">
+                        <div class="section-header">
+                            <h3><i class="fa-solid fa-terminal"></i> Nhật Ký Hệ Thống Thời Gian Thực</h3>
+                            <div class="log-actions">
+                                <button id="btn-copy-logs" class="btn btn-sm btn-secondary" title="Sao chép toàn bộ nhật ký">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                                <button id="btn-clear-logs" class="btn btn-sm btn-outline-danger" title="Xóa nhật ký">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="terminal-box" id="terminal-logs">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: USER GUIDE -->
+            <div id="tab-guide" class="tab-content">
+                <div class="guide-content">
+                    <div class="guide-card">
+                        <h3><i class="fa-solid fa-key text-amber"></i> Cách lấy Personal Access Token trên Databricks</h3>
+                        <ol class="step-list">
+                            <li>Đăng nhập vào workspace Databricks của bạn (ví dụ: <code>https://dbc-7229f336-5d30.cloud.databricks.com</code>).</li>
+                            <li>Bấm vào <strong>Tên/Avatar tài khoản</strong> ở góc trên bên phải &rarr; Chọn <strong>Settings</strong>.</li>
+                            <li>Vào mục <strong>Developer</strong> &rarr; Chọn <strong>Access tokens</strong>.</li>
+                            <li>Bấm nút <strong>Generate new token</strong>, đặt tên <code>Audio Uploader</code> và chọn số ngày hiệu lực.</li>
+                            <li><strong>Copy Token</strong> (dạng <code>dapi...</code>) và dán vào tab <strong>Cấu Hình Databricks</strong> trong MiniApp này.</li>
+                        </ol>
+                    </div>
+
+                    <div class="guide-card">
+                        <h3><i class="fa-solid fa-microchip text-blue"></i> Cấu trúc lưu trữ Databricks Volume</h3>
+                        <p>Các file âm thanh sau khi tải lên sẽ nằm trực tiếp trong Unity Catalog Volume:</p>
+                        <div class="code-snippet">
+                            <code>/Volumes/audio/default/audio_files/&lt;ten_file_am_thanh&gt;.mp3</code>
+                        </div>
+                        <p>Bạn có thể dễ dàng truy vấn hoặc load dữ liệu trong Databricks Notebook bằng PySpark:</p>
+                        <div class="code-snippet">
+                            <code>import os<br>files = os.listdir('/Volumes/audio/default/audio_files')<br>print(files)</code>
+                        </div>
+                    </div>
+
+                    <div class="guide-card">
+                        <h3><i class="fa-solid fa-calendar-check text-green"></i> Chạy tự động 24/7 với Windows Task Scheduler</h3>
+                        <p>Bạn có 2 cách để ứng dụng tự động chạy định kỳ mỗi ngày:</p>
+                        <ul class="step-list">
+                            <li><strong>Cách 1 (Nhanh nhất):</strong> Click đúp vào file <code>setup_windows_scheduler.bat</code> trong thư mục app để tự động đăng ký tác vụ chạy lúc 2:00 AM mỗi ngày.</li>
+                            <li><strong>Cách 2 (Trên giao diện Web):</strong> Bật cần gạt <strong>Auto-Sync</strong> ở góc trên màn hình này, ứng dụng sẽ chạy ngầm và tự động quét theo chu kỳ bạn cấu hình.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>Databricks Audio Auto-Uploader MiniApp &bull; Phiên bản 1.0.0 &bull; Chạy cục bộ bảo mật 100%</p>
+        </footer>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>

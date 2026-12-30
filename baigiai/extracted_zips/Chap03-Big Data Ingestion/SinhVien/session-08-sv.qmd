@@ -1,0 +1,220 @@
+---
+title: "Buổi 08 — Pipeline xử lý dữ liệu low-code bằng Apache NiFi (Sinh viên)"
+subtitle: "Big Data Ingestion"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 1) Trình bày được kiến trúc cơ bản và các khái niệm cốt lõi của Apache NiFi (FlowFile, Processor, Connection, FlowFile Repository).
+2. (CLO 1) Thiết kế được một luồng dữ liệu (Data Flow) hoàn chỉnh trên giao diện NiFi Canvas bao gồm việc kéo thả, cấu hình thuộc tính Processor và thiết lập các mối quan hệ (Relationships/Connections).
+3. (CLO 1) Vận dụng được cơ chế điều tiết tải Back Pressure để bảo vệ tài nguyên hệ thống khi lưu lượng dữ liệu đột biến.
+4. (CLO 1) Nhóm các thành phần luồng phức tạp thành các Process Groups để tối ưu hóa việc quản lý và áp dụng Parameter Contexts để cấu hình tham số động.
+5. (CLO 1) Thực hành triển khai Apache NiFi trên môi trường Docker, kết nối thành công với cụm Hadoop HDFS để lưu trữ tệp tin.
+
+**Thời gian tự học ước tính:** ~5.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Vấn đáp cá nhân và kiểm tra thực hành trực tiếp: SV mở giao diện NiFi Canvas chạy trên Docker cá nhân, trình bày và giải thích luồng dữ liệu, cấu hình Back Pressure và cách xuất/nhập luồng bằng Templates.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Pipeline dữ liệu với Apache NiFi
+├── Kiến thức phụ trợ: Khái niệm Hướng sự kiện (Event-driven) & File Buffer  ⭐
+├── Kiến trúc & Khái niệm nền tảng NiFi  ⭐⭐⭐
+│   ├── Khái niệm FlowFile (Attributes & Content)  ⭐⭐⭐
+│   ├── Processor (Bộ xử lý chuyên biệt)  ⭐⭐⭐
+│   ├── Connection & Queue (Bộ đệm hàng đợi)  ⭐⭐⭐
+│   └── Cơ chế Data Provenance (Truy vết dữ liệu)  ⭐⭐
+├── Sử dụng giao diện NiFi Canvas  ⭐⭐
+│   ├── Thanh công cụ & Navigation  ⭐⭐
+│   └── Cấu hình Processor & Connection  ⭐⭐⭐
+├── Xây dựng luồng dữ liệu nâng cao  ⭐⭐⭐
+│   ├── Quản lý tải với Back Pressure  ⭐⭐⭐
+│   ├── Tổ chức luồng bằng Process Groups  ⭐⭐⭐
+│   ├── Sử dụng Parameter Contexts  ⭐⭐
+│   └── Quản lý & Tái sử dụng Templates  ⭐⭐⭐
+└── Tích hợp NiFi với Hệ sinh thái Hadoop  ⭐⭐⭐
+    ├── Cấu hình kết nối HDFS (PutHDFS)  ⭐⭐⭐
+    └── Sự khác biệt NiFi 1.x vs 2.x  ⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy thực hiện nghiên cứu tuần tự các chủ đề dưới đây cùng trợ lý AI.
+
+---
+
+**CHỦ ĐỀ 1: Khái niệm cốt lõi FlowFile, Processor, Connection & Back Pressure** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Apache NiFi Tutorial for Beginners | Intellipaat* (link ở Phần 4).
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích cách hoạt động của Apache NiFi bằng ẩn dụ về một bưu điện tự động: FlowFile là các phong bì thư (chứa nội dung thư bên trong và thông tin ghi ngoài bì thư là Attribute), Processor là các nhân viên bưu điện làm nhiệm vụ cụ thể (như đóng dấu, phân loại, dịch nội dung), Connection là các khay đựng thư trung gian giữa các bàn làm việc, và Back Pressure chính là giới hạn tối đa thư được chứa trong mỗi khay để nhân viên phía trước dừng tay lại tránh làm quá tải khay đựng. Giải thích đơn giản cho sinh viên Kinh tế."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao Apache NiFi lại được coi là công cụ Low-code/No-code mạnh mẽ cho việc nạp dữ liệu (Data Ingestion)? Bản chất thiết kế Event-driven (hướng sự kiện) và Flow-based Programming của NiFi mang lại lợi thế gì so với việc viết code ETL bằng Python Spark truyền thống?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Cho tôi 2 ví dụ thực tế về các doanh nghiệp lớn ở Việt Nam dùng NiFi. Ví dụ: Cách một công ty viễn thông hoặc chuỗi cửa hàng bán lẻ dùng NiFi để tự động thu gom các file log thanh toán từ hàng ngàn thiết bị POS đổ về một cách ổn định mà không bị mất mát dữ liệu."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Điểm yếu chí mạng của Apache NiFi là gì? Tại sao người ta nói NiFi chỉ mạnh về nạp và trung chuyển dữ liệu (Data routing/distribution) chứ KHÔNG PHÙ HỢP cho các tác vụ tính toán, biến đổi dữ liệu nặng (Heavy Data Transformations)? Điều gì xảy ra với hiệu năng của cụm NiFi nếu sinh viên cố tình viết các luồng xử lý Spark phức tạp ngay trong NiFi?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Đóng vai là Kỹ sư trưởng hệ thống dữ liệu. Đưa ra cho tôi một tình huống ngắn về sự cố một luồng dữ liệu NiFi bị tràn đĩa cứng (Disk Full) do tốc độ đọc dữ liệu nguồn nhanh gấp 10 lần tốc độ ghi của hệ thống đích. ĐỐ TÔI cách cấu hình Back Pressure (ngưỡng số lượng FlowFile hoặc dung lượng) để chặn đứng sự cố này mà không làm mất mát dữ liệu. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+**CHỦ ĐỀ 2: Tổ chức luồng nâng cao & Tích hợp Hadoop HDFS** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích vai trò của Process Group trong Apache NiFi bằng ẩn dụ về các phòng ban chuyên môn hóa trong một công ty: Thay vì để tất cả nhân viên ngồi chung một phòng lớn hỗn loạn (Canvas phẳng), ta chia thành các phòng ban chuyên biệt (Process Group) liên kết với nhau qua các cửa ngõ giao nhận tài liệu (Input Port & Output Port)."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao khi triển khai NiFi cho các môi trường khác nhau (như Development, Staging, Production), ta lại cần đến Parameter Contexts? Làm cách nào tính năng này giúp tách biệt cấu hình tham số hệ thống (như IP server, mật khẩu database) ra khỏi logic thiết kế của luồng dữ liệu?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy mô tả kịch bản tích hợp NiFi với Hadoop HDFS: Làm thế nào Processor `PutHDFS` nhận cấu hình từ các file `core-site.xml` và `hdfs-site.xml` của cụm Hadoop để ghi dữ liệu từ API bên ngoài trực tiếp vào phân vùng lưu trữ phân tán?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Khi làm việc với các hệ thống phân tán như HDFS qua NiFi, lỗi 'Small Files Problem' (nhiều tệp tin siêu nhỏ gây quá tải NameNode) xảy ra như thế nào nếu dùng lệnh PutHDFS liên tục? Nhóm Processor nào (như MergeContent) bắt buộc phải được đặt trước PutHDFS để xử lý điểm mù này? Giải thích cơ chế gom lô (batching) của nó."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy đóng vai một chuyên gia bảo mật dữ liệu. Đố tôi chỉ ra sự khác biệt lớn về bảo mật và quản lý giao diện giữa phiên bản Apache NiFi 1.x truyền thống và Apache NiFi 2.x mới nhất (liên quan đến cơ chế tự động mã hóa thông tin xác thực nhạy cảm và bảo mật HTTPS mặc định). Chờ tôi trả lời rồi nhận xét."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**Kiến thức & Giao diện Apache NiFi:**
+
+- [https://www.youtube.com/watch?v=JcE-3T2HkY0](https://www.youtube.com/watch?v=JcE-3T2HkY0) — Apache NiFi ETL Tutorial for Beginners.
+- [https://nifi.apache.org/docs.html](https://nifi.apache.org/docs.html) — Tài liệu hướng dẫn sử dụng chính thức Apache NiFi (Dùng để xem hướng dẫn cấu hình từng Processor).
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép các prompt sau đây để thảo luận cùng AI:
+
+**Prompt 1 — Áp dụng thực tế (Thiết kế luồng):**
+
+> "Tôi muốn xây dựng một luồng dữ liệu trong NiFi: Tải file dữ liệu bán hàng CSV từ một URL hàng giờ (dùng GetHTTP hoặc InvokeHTTP) $\rightarrow$ Kiểm tra nội dung file (dùng RouteOnAttribute hoặc RouteOnContent) xem có dòng nào lỗi trống ID không $\rightarrow$ Ghi các file hợp lệ vào thư mục cục bộ của máy tính. Hãy hướng dẫn tôi từng bước cấu hình thuộc tính của các Processor tương ứng."
+
+**Prompt 2 — Thiết kế kiến trúc chống nghẽn (Back Pressure):**
+
+> "Mỗi giây hệ thống của tôi nhận 5000 log giao dịch qua API, nhưng database đích chỉ lưu được tối đa 500 dòng/giây. Hãy viết hướng dẫn chi tiết cách cấu hình ngưỡng Back Pressure trong Connection nối giữa Processor nhận API và Processor ghi DB trong NiFi. Nêu rõ hậu quả đối với Client gửi dữ liệu khi ngưỡng Back Pressure bị kích hoạt."
+
+**Prompt 3 — Phản biện về việc lạm dụng NiFi làm sạch dữ liệu:**
+
+> "Hãy đóng vai là một kỹ sư dữ liệu cao cấp khó tính. Hãy phản biện tôi khi tôi cố gắng thực hiện các thao tác tách cột, chuẩn hóa tên khách hàng viết hoa, và join dữ liệu từ 3 bảng SQL khác nhau trực tiếp trên NiFi bằng các Processor như ReplaceText và JoltTransform. Hãy chứng minh việc làm này sẽ gây thảm họa hiệu năng (CPU/RAM) cho cụm NiFi và khuyên tôi nên dùng công cụ nào khác phù hợp hơn ở giai đoạn sau."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Hãy chuẩn bị câu trả lời cho các câu hỏi sau:
+
+1. FlowFile trong Apache NiFi gồm hai phần là Attributes và Content. Phần nào chứa siêu dữ liệu (metadata) dạng khóa-giá trị, và tại sao việc xử lý định tuyến (routing) dựa trên Attributes lại nhanh hơn nhiều so với thao tác trực tiếp trên Content? *(R/U)*
+2. Giải thích cơ chế hoạt động của Back Pressure trong Connection của NiFi. Có các ngưỡng kích hoạt nào (Object Threshold, Size Threshold)? *(R/U)*
+3. Bạn được giao nhiệm vụ xây dựng luồng nạp log của máy chủ web lên HDFS. Trước khi đẩy vào Processor `PutHDFS`, bạn cấu hình Processor `MergeContent` với các tham số gì để tránh tình trạng tạo ra hàng triệu file nhỏ (Small Files) làm nghẽn NameNode của Hadoop? *(Ap)*
+4. Vẽ sơ đồ luồng Canvas NiFi (dùng các hộp biểu diễn Processor và đường mũi tên nối Connection có nhãn Relationship): Nhận dữ liệu thời tiết qua API $\rightarrow$ Giải nén file Zip $\rightarrow$ Tách riêng dữ liệu của khu vực 'Hanoi' $\rightarrow$ Ghi vào HDFS. *(Ap)*
+5. Tính năng 'Data Provenance' của Apache NiFi giúp ích gì khi hệ thống gặp lỗi nạp dữ liệu? Hãy đưa ra một tình huống thực tế trong kinh doanh mà việc truy vết lịch sử đường đi của FlowFile giúp phát hiện ra lỗi hệ thống nguồn gửi dữ liệu sai lệch. *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Viết câu trả lời ngắn gọn cho các câu hỏi ở Phần 6.
+- **Hội thoại cùng AI**: Chụp ảnh màn hình kết quả hội thoại với AI ở Phần 5.
+- **Thực hành chuẩn bị Lab**: Hãy chạy file Docker Compose bên dưới và chụp lại màn hình giao diện NiFi UI (truy cập tại `http://localhost:8443` hoặc `http://localhost:8080` tùy phiên bản cấu hình).
+
+---
+
+# Hướng dẫn thực hành Lab (Khởi động Apache NiFi trên Docker)
+
+Hãy sử dụng cấu hình Docker Compose dưới đây để khởi động một container Apache NiFi 2.x để chuẩn bị cho buổi học trên lớp.
+
+### Bước 1: Tạo tệp `docker-compose.yml`
+
+```yaml
+version: '3'
+services:
+  nifi-sandbox:
+    image: apache/nifi:2.0.0-M2
+    container_name: nifi_sandbox
+    ports:
+      - "8443:8443"
+    environment:
+      - SINGLE_USER_CREDENTIALS_USERNAME=admin
+      - SINGLE_USER_CREDENTIALS_PASSWORD=bigdata_secret_nifi
+```
+
+### Bước 2: Khởi động container
+
+Chạy lệnh trong terminal của bạn:
+```bash
+docker compose up -d
+```
+
+Chờ khoảng 1-2 phút cho container khởi động hoàn toàn. Sau đó, mở trình duyệt web và truy cập địa chỉ:
+`https://localhost:8443/nifi`
+
+> **Lưu ý quan trọng cho NiFi 2.x:**
+> NiFi 2.x mặc định sử dụng giao thức bảo mật HTTPS. Trình duyệt của bạn có thể sẽ cảnh báo "Kết nối không an toàn" (do chứng chỉ SSL tự ký). Hãy bấm vào nút **Advanced** (Nâng cao) và chọn **Proceed to localhost** (Tiếp tục truy cập) để mở giao diện đăng nhập.
+> Sử dụng tài khoản đăng nhập đã khai báo trong file compose:
+> - Username: `admin`
+> - Password: `bigdata_secret_nifi`
+
+Chụp ảnh màn hình giao diện NiFi Canvas trắng sau khi đăng nhập thành công để đưa vào báo cáo tự học của bạn.

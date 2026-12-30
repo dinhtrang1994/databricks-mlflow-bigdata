@@ -1,0 +1,158 @@
+---
+title: "Buổi 19 — Machine Learning trên Đám mây & Cấu trúc Dữ liệu Phân tán Spark MLlib | Kế hoạch Giảng viên"
+subtitle: "Big Data Modeling and AI"
+author: "Giảng viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# BUỔI 19: MACHINE LEARNING TRÊN ĐÁM MÂY & CẤU TRÚC DỮ LIỆU PHÂN TÁN SPARK MLLIB
+## 📋 Kế hoạch Giảng viên
+
+> **Cấu trúc buổi học (180 phút):**
+> `Định hướng & Demo Cloud AI (~40 phút)` $\to$ `Thảo luận So sánh Trade-off Kiến trúc (~80 phút)` $\to$ `Vấn đáp Cấu trúc Dữ liệu Phân tán (~60 phút)`
+
+---
+
+## 1. Chuẩn bị trước buổi học
+
+### Đọc bài nộp của SV
+
+- [ ] Kiểm tra báo cáo tự học của SV nộp trực tuyến (kết quả bài tập viết Sparse Vector ở Phần 6 và bài phân tích rủi ro Cloud ở Phần 5).
+- [ ] Ghi nhận các hiểu nhầm phổ biến: Nhầm lẫn giữa Vector phân tán và Ma trận phân tán; chưa hiểu rõ tại sao Spark MLlib lại cần tới 4 loại Ma trận phân tán khác nhau (`RowMatrix`, `IndexedRowMatrix`, `CoordinateMatrix`, `BlockMatrix`).
+- [ ] Lên danh sách các nhóm sinh viên để điều phối thảo luận bài toán TCO (Total Cost of Ownership) giữa Cloud AI và Self-hosted Spark.
+
+### Chuẩn bị nội dung định hướng
+
+- [ ] Chuẩn bị **5–7 slide** tóm tắt:
+  - Bức tranh toàn cảnh MLOps: Từ thu thập dữ liệu thô, gán nhãn, đóng gói pipeline đến triển khai endpoint tự động mở rộng (Auto-scaling).
+  - So sánh trực quan AWS SageMaker vs. Azure Machine Learning Studio vs. Apache Spark.
+  - Sơ đồ trực quan về cấu trúc bộ nhớ: Dense Vector (mảng liên tục) vs. Sparse Vector (chỉ số + giá trị).
+  - 4 mô hình Ma trận phân tán và cách phân bổ dữ liệu trên các Spark Worker nodes.
+
+### Chuẩn bị kiểm tra
+
+- [ ] Bảng kịch bản so sánh chi phí cho bài toán doanh nghiệp: "Triển khai hệ thống AI thẩm định bồi thường bảo hiểm tại Việt Nam".
+- [ ] Bảng bài tập vấn đáp nhanh: Yêu cầu sinh viên viết cấu trúc Sparse Vector trên bảng và chọn loại Ma trận phân tán phù hợp cho các kịch bản thực tế.
+
+---
+
+## 2. CLOs buổi này
+
+| CLO | Nội dung | Mức Bloom | SV phải chứng minh được |
+| :--- | :--- | :--- | :--- |
+| **CLO 2** | So sánh các nền tảng MLOps Cloud và lựa chọn dịch vụ phù hợp với bài toán kinh doanh. | Analyze / Evaluate | Phân tích được bảng chi phí TCO; Nhận diện được rủi ro bảo mật dữ liệu PII và Vendor lock-in khi dùng Cloud ML. |
+| **CLO 3** | Giải thích và sử dụng được các cấu trúc dữ liệu phân tán trong Spark MLlib. | Understand / Apply | Viết và đọc hiểu được cấu trúc Dense/Sparse Vector, `LabeledPoint`; Lựa chọn đúng loại Ma trận phân tán (`CoordinateMatrix` vs. `IndexedRowMatrix`). |
+
+---
+
+## 3. Kế hoạch chi tiết trên lớp (180 phút)
+
+---
+
+### ⏱️ GIAI ĐOẠN 1 — Định hướng & Demo Cloud AI (40 phút)
+*GV chủ động — SV lắng nghe và quan sát*
+
+**1. Giải đáp nhanh hiểu lầm cốt lõi (15 phút)**
+
+- **Hiểu lầm 1: "Lên Cloud lúc nào cũng rẻ hơn tự dựng máy chủ".**
+  - *GV phân tích:* Cloud chỉ rẻ khi tải công việc có tính chất đột biến hoặc doanh nghiệp đang trong giai đoạn thử nghiệm (MVP). Khi tải công việc ổn định ở quy mô hàng chục Terabytes chạy 24/7, chi phí thuê máy chủ chuyên dụng (GPU/High-memory compute) và chi phí mạng (Data Egress) trên Cloud có thể cao gấp 3–5 lần so với việc đầu tư cụm máy chủ nội bộ (On-premise Private Cloud).
+- **Hiểu lầm 2: "Spark MLlib chỉ xử lý được bảng tính thông thường".**
+  - *GV phân tích:* Dữ liệu lớn trong AI thường là dữ liệu ma trận thưa thớt (Sparse). Spark MLlib được thiết kế với các cấu trúc vector/ma trận đặc thù giúp tiết kiệm hàng trăm Gigabytes RAM khi tính toán song song.
+
+**2. Demo nhanh giao diện Cloud AI & Cú pháp PySpark Vector (25 phút)**
+
+- **Demo 1:** Chiếu nhanh giao diện AWS SageMaker Studio / Azure ML Studio để SV thấy luồng tạo Pipeline tự động kéo-thả (Low-code) và quản trị Compute Instance.
+- **Demo 2:** Mở Jupyter Notebook trên Docker Spark, thực thi đoạn code tạo `DenseVector`, `SparseVector` và so sánh kích thước bộ nhớ tiêu thụ:
+  ```python
+  from pyspark.ml.linalg import Vectors
+  dense_v = Vectors.dense([0.0, 0.0, 5.0, 0.0, 10.0])
+  sparse_v = Vectors.sparse(5, [2, 4], [5.0, 10.0])
+  print("Dense:", dense_v)
+  print("Sparse:", sparse_v)
+  ```
+
+---
+
+### ⏱️ GIAI ĐOẠN 2 — Thảo luận So sánh Trade-off Kiến trúc (80 phút)
+*SV làm việc nhóm — GV định hướng và phản biện*
+
+**Tình huống thảo luận:**
+*Một chuỗi bán lẻ điện máy tại Việt Nam với 300 siêu thị đang cân nhắc 2 giải pháp công nghệ để xây dựng hệ thống AI dự báo nhu cầu tồn kho và gợi ý sản phẩm:*
+
+- **Phương án 1 (Cloud Managed Service):** Thuê toàn bộ AWS SageMaker (sử dụng Data Wrangler, AutoML và SageMaker Endpoints).
+- **Phương án 2 (Open Source Spark Platform):** Tự dựng một cụm máy chủ vật lý gồm 5 máy chủ cài đặt Hadoop YARN + Apache Spark trên phòng máy nội bộ của doanh nghiệp.
+
+- **Phân nhóm:** Chia lớp thành 6 nhóm (3 nhóm bảo vệ Phương án 1, 3 nhóm bảo vệ Phương án 2).
+- **Nhiệm vụ các nhóm:**
+  1. Tính toán và lập luận chi phí trong 3 năm đầu (bao gồm chi phí bản quyền, chi phí phần cứng, chi phí kỹ sư vận hành DevOps).
+  2. Phân tích bài toán an toàn dữ liệu và tuân thủ pháp luật (Luật An ninh mạng & Nghị định 13 bảo vệ dữ liệu cá nhân tại Việt Nam).
+  3. Phân tích tốc độ cập nhật mô hình khi doanh nghiệp tung ra các chương trình khuyến mãi chớp nhoáng (Flash sale).
+- **Tranh biện:** Cho 2 nhóm đối lập tranh biện trực tiếp trong 20 phút cuối của giai đoạn này.
+
+---
+
+### ⏱️ GIAI ĐOẠN 3 — Vấn đáp Cấu trúc Dữ liệu Phân tán (60 phút)
+*Kiểm tra năng lực độc lập của Sinh viên*
+
+**1. Kiểm tra viết cấu trúc dữ liệu trên bảng (25 phút)**
+
+- GV gọi ngẫu nhiên 3 sinh viên lên bảng viết cú pháp PySpark để khởi tạo:
+  - Sinh viên 1: Khởi tạo một `SparseVector` biểu diễn túi từ (Bag-of-Words) của một bài đánh giá khách hàng.
+  - Sinh viên 2: Khởi tạo một đối tượng `LabeledPoint` cho bài toán dự báo khách hàng rời bỏ dịch vụ viễn thông.
+  - Sinh viên 3: Vẽ sơ đồ lưu trữ của một `CoordinateMatrix` gồm 4 điểm tương tác (User 1001, Item 50, Rating 4.5).
+
+**2. Vấn đáp chuyên sâu (35 phút)**
+
+- GV đặt các câu hỏi vấn đáp cho cả lớp (xem Mục 4).
+
+---
+
+## 4. Bộ câu hỏi vấn đáp sâu & Tiêu chí đánh giá
+
+### Câu hỏi vấn đáp của Giảng viên
+
+1. **Câu hỏi về CoordinateMatrix vs. IndexedRowMatrix:**
+   > *"Trong bài toán Lọc cộng tác (Collaborative Filtering) của sàn Shopee với 50 triệu người mua và 10 triệu sản phẩm, trung bình mỗi người mua chỉ đánh giá 5 sản phẩm. Tại sao ta bắt buộc phải dùng CoordinateMatrix thay vì IndexedRowMatrix để lưu trữ ma trận này?"*
+
+   - *Đáp án kỳ vọng:* Vì ma trận cực kỳ thưa (độ thưa trên 99.99%). Nếu dùng IndexedRowMatrix, mỗi dòng vẫn phải lưu một vector có độ dài 10 triệu cột (kể cả sparse vector thì việc quản lý hàng chục triệu hàng vẫn rất cồng kềnh). CoordinateMatrix chỉ lưu các bộ ba `(User_ID, Item_ID, Rating)` cho các ô thực sự có dữ liệu, giúp phân tán nhẹ nhàng trên cụm RDD mà không phụ thuộc vào kích thước chiều cột.
+
+2. **Câu hỏi về Vendor Lock-in trên Cloud:**
+   > *"Nếu doanh nghiệp sử dụng các thuật toán tích hợp sẵn độc quyền của SageMaker (SageMaker Built-in Algorithms như DeepAR hay BlazingText), rủi ro lớn nhất khi doanh nghiệp muốn chuyển dịch sang nhà cung cấp khác (như Azure hay Google Cloud) là gì?"*
+
+   - *Đáp án kỳ vọng:* Các thuật toán này bị đóng gói theo định dạng độc quyền của AWS; mô hình sau khi huấn luyện không thể xuất sang môi trường khác một cách dễ dàng. Doanh nghiệp buộc phải viết lại toàn bộ pipeline tiền xử lý và huấn luyện lại từ đầu, gây lãng phí lớn về thời gian và chi phí chuyển đổi.
+
+3. **Câu hỏi về Cấu trúc LabeledPoint:**
+   > *"Tại sao trong Spark MLlib, nhãn mục tiêu (Label) trong LabeledPoint bắt buộc phải là kiểu số thực (Double), trong khi nhãn thực tế của doanh nghiệp thường là chuỗi văn bản (như 'Gian lận' / 'Hợp lệ' hoặc 'Mua' / 'Không mua')? Ta phải dùng công cụ gì để xử lý việc này trước khi đưa vào LabeledPoint?"*
+
+   - *Đáp án kỳ vọng:* Thuật toán toán học chỉ tính toán trên số thực. Do đó, ta phải sử dụng công cụ biến đổi đặc trưng `StringIndexer` để ánh xạ các nhãn chuỗi văn bản thành các số nguyên biểu diễn dạng Double (ví dụ: 'Gian lận' $\to$ 1.0, 'Hợp lệ' $\to$ 0.0).
+
+---
+
+## 5. Các sai lầm phổ biến của sinh viên và cách chữa
+
+1. **Sai lầm:** Nhầm lẫn mảng chỉ số (Indices) trong Sparse Vector: Sinh viên nghĩ rằng mảng indices lưu giá trị dữ liệu, dẫn đến viết nhầm thứ tự các tham số khi khởi tạo `Vectors.sparse(size, indices, values)`.
+   - *Cách chữa:* Nhắc lại rõ ràng: `size` là tổng độ dài không gian vector; `indices` là danh sách các vị trí có giá trị khác 0 (bắt đầu từ 0); `values` là danh sách các giá trị tương ứng tại các vị trí đó.
+2. **Sai lầm:** Đánh đồng dịch vụ AI dựng sẵn (Pre-trained APIs như Azure Cognitive Services) với việc xây dựng mô hình Machine Learning tùy biến.
+   - *Cách chữa:* Phân biệt: Pre-trained APIs giống như "thuê ngoài dịch vụ tổng đài/nhận diện khuôn mặt" chung chung; còn Spark MLlib giúp doanh nghiệp giải quyết các bài toán đặc thù của chính mình (như dự báo doanh thu nội bộ, hành vi mua sắm riêng biệt của khách hàng doanh nghiệp).
+
+---
+
+## 6. Tổng kết & Giao nhiệm vụ buổi tới
+
+- **Tóm lược buổi 19:** Hiểu rõ bức tranh công nghệ: Nắm vững hạ tầng MLOps trên Cloud và thành thạo các cấu trúc dữ liệu vector/ma trận phân tán là điều kiện tiên quyết để xây dựng các Pipeline học máy quy mô lớn.
+- **Giao nhiệm vụ Buổi 20:**
+  1. Đọc trước file `session-20-sv.qmd`.
+  2. Tìm hiểu cơ chế Pipeline trong Spark MLlib: `Transformer`, `Estimator`, `PipelineModel`.
+  3. Chuẩn bị môi trường Docker Spark để thực hành xây dựng mô hình Phân loại (Churn Prediction) và Hồi quy doanh số.

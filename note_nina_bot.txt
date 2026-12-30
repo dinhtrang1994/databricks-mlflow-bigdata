@@ -1,0 +1,11 @@
+- VPS chứa hệ thống
+- Provider (AI để xử lý)
+	- API key của các nền tảng
+	- Xài gói subscription cố định hàng tháng
+- Cài phần mềm desktop (xài chat GPT) => cho phép nâng cấp miễn phí nếu chưa nâng cấp
+	- Codex của Open AI
+- đk tk plus
+codex
+đăng nhập
+chat : cài open claw
+	 

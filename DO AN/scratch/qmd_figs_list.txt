@@ -1,0 +1,7 @@
+Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất trực tiếp từ Databricks -> images/databricks_chart_cell_20.png
+Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hạn trích xuất từ Databricks -> images/databricks_chart_cell_18.png
+Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng AI (Tab 1: Live Simulator) -> images/dashboard_tab1_ai_prediction.png
+Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2) -> images/dashboard_tab2_gold_table.png
+Hình 4.4: Sổ Theo dõi Vận đơn Vận hành Cục bộ và Cơ chế Giải cứu Đơn trễ (Tab 3) -> images/dashboard_tab3_local_tracker.png
+Hình 4.5: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA) -> images/dashboard_tab4_analytics_charts.png
+Hình 4.6: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5) -> images/dashboard_tab5_strategies.png

@@ -1,0 +1,25 @@
+=== KIỂM TRA LỖI CHÍNH TẢ & DẤU CÂU TRONG MARKDOWN ===
+Line 43: Thiếu khoảng trắng sau dấu câu: ['s.i'] -> *   **Đường dẫn Databricks Notebook:** File thực thi chính thức `Do_An_BigData_Late_Delivery_Databri
+Line 118: Thiếu khoảng trắng sau dấu câu: ['P.H'] -> Ngành công nghiệp sản xuất và xuất khẩu thiết bị điện tử công nghệ cao giữ vai trò "huyết mạch" tron
+Line 143: Thiếu khoảng trắng sau dấu câu: ['K.c'] -> *   **Phương pháp luận xây dựng dữ liệu (Enterprise Simulation Methodology):** Để giải quyết bài toá
+Line 144: Thiếu khoảng trắng sau dấu câu: ['P.H'] -> *   **Cơ sở thực tiễn và tính chân thực cao:** Tập dữ liệu phản ánh chính xác cấu trúc mạng lưới chu
+Line 187: Thiếu khoảng trắng sau dấu câu: ['K.c'] -> raw_csv_path = "dbfs:/FileStore/tables/Samsung_Electronics_Supply_Chain_500K.csv"
+Line 188: Thiếu khoảng trắng sau dấu câu: ['k.r', 'd.f'] -> df_raw = spark.read.format("csv") \
+Line 195: Thiếu khoảng trắng sau dấu câu: ['w.w', 'e.f'] -> df_raw.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(bronze_
+Line 249: Thiếu khoảng trắng sau dấu câu: ['P.H'] -> | **SEHC TP.HCM (VN)** | North America (Mỹ & Canada) | 23.966 | **70,15%** | **Hạng 1** |
+Line 250: Thiếu khoảng trắng sau dấu câu: ['P.H'] -> | SEHC TP.HCM (VN) | Western Europe (Đức, Pháp, Anh) | 20.785 | **61,39%** | **Hạng 2** |
+Line 251: Thiếu khoảng trắng sau dấu câu: ['P.H'] -> | SEHC TP.HCM (VN) | Southeast Asia (Nội vùng ASEAN) | 9.056 | 38,98% | Hạng 6 |
+Line 324: Thiếu khoảng trắng sau dấu câu: ['n.p'] -> ![Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)](images/dashboar
+Line 328: Thiếu khoảng trắng sau dấu câu: ['e.p'] -> ![Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)](images/da
+Line 332: Thiếu khoảng trắng sau dấu câu: ['r.p'] -> ![Hình 4.4: Sổ Theo dõi Vận đơn Vận hành Cục bộ và Cơ chế Giải cứu Đơn trễ (Tab 3)](images/dashboard
+Line 336: Thiếu khoảng trắng sau dấu câu: ['s.p'] -> ![Hình 4.5: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark S
+Line 340: Thiếu khoảng trắng sau dấu câu: ['s.p'] -> ![Hình 4.6: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)](images/dashboard_tab5
+Line 368: Thiếu khoảng trắng sau dấu câu: ['t.p'] -> *   **Bộ môn & Giảng viên:** Thầy Trần Mạnh Tường, *Tài liệu hướng dẫn Đồ án Cuối khóa Dữ liệu lớn (
+Line 371: Thiếu khoảng trắng sau dấu câu: ['s.i', 's.i', 's.h', 's.h'] -> *   **File Databricks Notebook thực thi hoàn chỉnh:** [Do_An_BigData_Late_Delivery_Databricks.ipynb]
+Line 372: Thiếu khoảng trắng sau dấu câu: ['y.q', 'y.q', 'c.q', 'c.q'] -> *   **Tài liệu Quarto nộp bài & Từ điển dữ liệu:** [Do_An_BigData_Late_Delivery.qmd](file:///d:/Ai/B
+Line 373: Thiếu khoảng trắng sau dấu câu: ['Y.d', 'Y.d'] -> *   **Báo cáo Word chính thức:** [BAO_CAO_DO_AN_BIGDATA_LATE_DELIVERY.docx](file:///d:/Ai/BD2/DO%20A
+
+Thống kê tần suất dùng từ:
+  'trễ hạn': 11 lần
+  'trễ hẹn': 9 lần
+  'giao trễ': 11 lần

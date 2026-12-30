@@ -1,0 +1,234 @@
+---
+title: "Buổi 09 — Nhập dữ liệu streaming thời gian thực với Apache Kafka & Flafka (Sinh viên)"
+subtitle: "Big Data Ingestion"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Giải thích được sự khác biệt giữa mô hình truyền tin truyền thống (Point-to-Point) và mô hình Pub/Sub (Publish/Subscribe) bằng ví dụ kinh doanh.
+2. (CLO 3) Trình bày được kiến trúc cốt lõi của Apache Kafka bao gồm các thành phần: Broker, Topic, Partition, Offset, Producer, Consumer và Consumer Group.
+3. (CLO 3) Giải thích được cơ chế hoạt động của ZooKeeper (hoặc KRaft) trong việc điều phối và quản trị cụm Kafka.
+4. (CLO 3) Sử dụng được các lệnh CLI để tạo Topic, chạy Producer gửi tin nhắn và Consumer nhận tin nhắn thời gian thực.
+5. (CLO 3) Phân tích được mô hình tích hợp Flafka (Flume + Kafka) để tối ưu hóa việc thu gom và phân phối dữ liệu log tốc độ cao.
+
+**Thời gian tự học ước tính:** ~5.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Vẽ sơ đồ kiến trúc phân bổ Consumer Group và luồng đi của message qua Broker + Chạy thử nghiệm gửi log từ Flume sang Kafka (Flafka) trên môi trường Docker.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Nhập dữ liệu streaming với Apache Kafka
+├── Kiến thức phụ trợ: Mô hình Pub/Sub & Cơ chế hàng đợi (Queue)  ⭐
+├── Khái niệm & Cơ chế nền tảng Kafka  ⭐⭐⭐
+│   ├── Point-to-Point vs. Publish/Subscribe  ⭐⭐⭐
+│   ├── Khái niệm Broker & Cluster  ⭐⭐⭐
+│   ├── Topic & Partition (Cơ chế chia nhỏ dữ liệu)  ⭐⭐⭐
+│   ├── Offset & Thứ tự tin nhắn (Message Order)  ⭐⭐⭐
+│   └── Cơ chế nhân bản (Replication: Leader & Follower, Ack, ISR)  ⭐⭐
+├── Kiến trúc Producer & Consumer  ⭐⭐⭐
+│   ├── Vai trò của ZooKeeper / KRaft  ⭐⭐
+│   ├── Cách hoạt động của Producer  ⭐⭐⭐
+│   ├── Cách hoạt động của Consumer & Consumer Group  ⭐⭐⭐
+│   └── Cách tăng băng thông tiêu thụ dữ liệu (Throughput)  ⭐⭐⭐
+└── Tích hợp luồng Flafka (Flume + Kafka)  ⭐⭐⭐
+    ├── Flume làm Producer cho Kafka  ⭐⭐⭐
+    └── Flume làm Consumer cho Kafka / Kafka Channel  ⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy tự học tuần tự các chủ đề cốt lõi bằng cách thực hiện chuỗi prompt 5 bước dưới đây cùng AI.
+
+---
+
+**CHỦ ĐỀ 1: Kiến trúc cốt lõi Apache Kafka (Topic, Partition, Consumer Group)** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *What is Apache Kafka?* (link ở Phần 4).
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích kiến trúc Apache Kafka bằng ẩn dụ kinh doanh: Một tòa soạn báo khổng lồ. Topic là các chuyên mục báo khác nhau (thể thao, tài chính), Partition là các thùng phân phối báo riêng biệt của chuyên mục đó để phân chia tải, Producer là các phóng viên viết bài gửi lên chuyên mục, và Consumer Group là nhóm người đọc đăng ký nhận báo. Nếu một người đọc trong nhóm đã lấy tờ báo ở thùng A, người khác cùng nhóm sẽ đọc ở thùng B để tránh trùng lặp. Giải thích cho sinh viên Kinh tế."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao Apache Kafka lại có thể xử lý hàng triệu tin nhắn mỗi giây với độ trễ cực thấp trong khi các hàng đợi tin nhắn truyền thống (như RabbitMQ, ActiveMQ) bị nghẽn? Cơ chế lưu trữ tin nhắn xuống đĩa cứng tuần tự (Sequential Log) và không tự động xóa tin nhắn ngay sau khi đọc giúp Kafka tối ưu hóa hiệu năng như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Cho tôi 2 ví dụ thực tế về các doanh nghiệp lớn ở Việt Nam dùng Kafka. Ví dụ: Cách Grab hoặc Gojek dùng Kafka để thu thập tọa độ tài xế thời gian thực và đẩy về bộ máy định giá chuyến đi tự động."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Điểm yếu và giới hạn của Apache Kafka là gì? Điều gì xảy ra nếu chúng ta thiết lập số lượng Partition của một Topic quá lớn hoặc quá nhỏ? Hãy đưa ra một tình huống cụ thể trong kinh doanh mà việc mất thứ tự tin nhắn (do dữ liệu phân bổ ngẫu nhiên vào các Partition khác nhau) gây ra hậu quả sai lệch số dư tài khoản khách hàng."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Đóng vai Kiến trúc sư dữ liệu trưởng của một hệ thống ví điện tử. Hãy đưa ra một tình huống ngắn về sự cố quá tải Consumer (Consumer Lag) khi tốc độ mua hàng ngày Black Friday tăng đột biến. ĐỐ TÔI cách tăng số lượng Partition và thêm Consumer vào Consumer Group để tăng tốc độ xử lý mà không làm gián đoạn hệ thống. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+**CHỦ ĐỀ 2: Giải pháp Flafka — Tích hợp Flume và Kafka** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích kiến trúc Flafka (Flume + Kafka) bằng một ẩn dụ đời thường: Flume giống như các công nhân dọn rác đi gom lá rụng từ khắp các ngả đường (thu thập log thô từ máy chủ web), còn Kafka là nhà máy xử lý rác trung tâm phân loại cực nhanh. Sự kết hợp này mang lại lợi ích gì cho việc quản lý rác thải đô thị?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao người ta lại kết hợp Flume và Kafka thành Flafka thay vì chỉ dùng riêng Flume hoặc riêng Kafka? Điểm mạnh của Flume trong việc cắm trực tiếp vào các file log tĩnh (`exec`, `spooldir`) kết hợp với khả năng đệm dữ liệu chịu tải khổng lồ của Kafka giải quyết bài toán gì cho doanh nghiệp?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy mô tả một kiến trúc thực tế của một doanh nghiệp thương mại điện tử: Web Server Logs $\rightarrow$ Flume Agent (đọc log) $\rightarrow$ Kafka Topic (lưu đệm streaming) $\rightarrow$ Spark Streaming (xử lý thời gian thực). Hãy giải thích vai trò của từng mắt xích."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Khi tích hợp Flume làm Producer gửi tin nhắn vào Kafka, nếu Broker Kafka đột ngột bị sập, Flume Agent sẽ phản ứng thế nào? Cơ chế ghi nhận Transaction trong Channel của Flume giúp đảm bảo dữ liệu không bị thất thoát như thế nào và điểm yếu của nó về mặt độ trễ (latency) là gì?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy đóng vai một chuyên gia tư vấn giải pháp Big Data. Đố tôi phân tích xem một doanh nghiệp viễn thông muốn thu thập dữ liệu log cuộc gọi (CDR) để tính cước thời gian thực thì nên chọn cấu hình Flume gửi trực tiếp vào Kafka (Flume as Producer) hay dùng Kafka làm Channel trung gian của Flume Agent (Kafka Channel). Giải thích ưu nhược điểm. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**Công cụ Apache Kafka (Event Streaming):**
+
+- [https://www.youtube.com/watch?v=R87354hyY2E](https://www.youtube.com/watch?v=R87354hyY2E) — Apache Kafka Crash Course | KodeKloud.
+- [https://kafka.apache.org/documentation/](https://kafka.apache.org/documentation/) — Tài liệu hướng dẫn sử dụng chính thức Apache Kafka.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép các prompt sau đây để thảo luận cùng AI:
+
+**Prompt 1 — Thực hành viết lệnh CLI:**
+
+> "Tôi đang thực hành cài đặt Kafka cục bộ trên Docker. Hãy viết cho tôi danh sách các lệnh command line (CLI) cơ bản của Kafka để thực hiện các việc sau: (1) Tạo một topic tên `ecommerce-orders` có 3 partitions và replication factor là 1, (2) Xem danh sách các topic đang tồn tại, (3) Gửi thử 3 tin nhắn chứa chuỗi JSON thông tin đơn hàng từ terminal Producer, (4) Chạy một terminal Consumer để đọc toàn bộ tin nhắn từ đầu (from-beginning)."
+
+**Prompt 2 — Thiết kế Consumer Group:**
+
+> "Tôi có một Topic `user-clicks` được cấu hình chia làm 4 Partitions. Tôi khởi chạy một Consumer Group `analytics-group` gồm có: (1) Trường hợp 1: Có 2 Consumer, (2) Trường hợp 2: Có 4 Consumer, (3) Trường hợp 3: Có 6 Consumer. Hãy đóng vai kỹ sư dữ liệu giải thích chi tiết cách Kafka phân bổ các Partition cho các Consumer trong từng trường hợp và nêu rõ trường hợp nào có Consumer bị nhàn rỗi (idle)."
+
+**Prompt 3 — Phản biện về việc bỏ ZooKeeper:**
+
+> "Hãy đóng vai một chuyên gia hệ thống. Hãy thách thức tôi giải thích tại sao cộng đồng Apache Kafka lại quyết định loại bỏ ZooKeeper và chuyển sang kiến trúc KRaft (Kafka Raft metadata mode) trong các phiên bản mới gần đây? Điểm nghẽn về hiệu năng và quản trị khi duy trì cụm ZooKeeper song song với Kafka là gì?"
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Hãy tự trả lời các câu hỏi sau để chuẩn bị cho buổi học trên lớp:
+
+1. Giải thích sự khác biệt giữa Offset và Partition trong Kafka. Tại sao Consumer trong cùng một Consumer Group không bao giờ đọc trùng Offset của nhau trên cùng một Partition? *(R/U)*
+2. Cơ chế ISR (In-Sync Replicas) trong Kafka là gì? Tham số `acks=all` của Producer giúp đảm bảo độ an toàn dữ liệu như thế nào so với `acks=0` và `acks=1`? *(R/U)*
+3. Giả sử bạn có một Topic chứa dữ liệu giao dịch tài chính. Bạn muốn đảm bảo tất cả các giao dịch của cùng một khách hàng (xác định bởi `customer_id`) phải luôn được xử lý theo đúng thứ tự thời gian. Bạn cần thiết lập thuộc tính gì khi gửi tin nhắn từ Producer để đảm bảo điều này? *(Ap)*
+4. Vẽ sơ đồ luồng dữ liệu (Data Flow) của mô hình Flafka khi sử dụng Flume làm Agent thu thập log ở web server, dùng Kafka làm bộ đệm trung gian (Kafka Channel) để lưu trữ chịu lỗi, và đẩy dữ liệu ra HDFS thông qua Flume HDFS Sink. *(Ap)*
+5. Trong môi trường kinh doanh số, tại sao các kiến trúc dữ liệu hiện đại lại dịch chuyển mạnh mẽ từ xử lý theo lô định kỳ (Batch) sang xử lý theo dòng thời gian thực (Event Streaming)? Hãy phân tích lợi ích kinh tế của việc phát hiện thẻ tín dụng bị đánh cắp ngay lập tức (Real-time) so với việc phát hiện vào cuối ngày (Batch). *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Viết câu trả lời ngắn gọn cho các câu hỏi ở Phần 6.
+- **Hội thoại cùng AI**: Chụp ảnh màn hình kết quả hội thoại với AI ở Phần 5.
+- **Thực hành chuẩn bị Lab**: Hãy chạy file Docker Compose bên dưới và chụp lại màn hình terminal khởi chạy thành công Zookeeper và Kafka Broker.
+
+---
+
+# Hướng dẫn thực hành Lab (Khởi động Kafka & ZooKeeper trên Docker)
+
+Hãy tạo thư mục học tập và chạy các lệnh dưới đây để chuẩn bị môi trường thực hành.
+
+### Bước 1: Tạo tệp `docker-compose.yml`
+
+```yaml
+version: '3'
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.3.0
+    container_name: zookeeper_sandbox
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka-broker:
+    image: confluentinc/cp-kafka:7.3.0
+    container_name: kafka_sandbox
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka-broker:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+```
+
+### Bước 2: Khởi động container
+
+Chạy lệnh trong terminal:
+```bash
+docker compose up -d
+```
+
+### Bước 3: Tạo thử Topic bằng dòng lệnh
+
+Chạy lệnh sau để tạo một Topic tên `test-topic`:
+```bash
+docker exec -it kafka_sandbox kafka-topics --create --topic test-topic --bootstrap-server localhost:9092 --partitions 1 --replication-factor 1
+```
+
+Chạy lệnh để xem danh sách các Topic:
+```bash
+docker exec -it kafka_sandbox kafka-topics --list --bootstrap-server localhost:9092
+```
+
+Chụp ảnh màn hình terminal hiển thị tên `test-topic` trong danh sách kết quả để chứng minh lab đã hoạt động thành công.

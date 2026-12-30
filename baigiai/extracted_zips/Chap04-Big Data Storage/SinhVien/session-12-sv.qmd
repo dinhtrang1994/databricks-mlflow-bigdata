@@ -1,0 +1,348 @@
+---
+title: "Buổi 12 — Cơ sở dữ liệu hướng tài liệu (MongoDB) & So sánh các mô hình NoSQL (Sinh viên)"
+subtitle: "Big Data Storage"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Giải thích được đặc điểm của mô hình cơ sở dữ liệu hướng tài liệu (Document-oriented) và cấu trúc dữ liệu JSON/BSON được sử dụng trong MongoDB.
+2. (CLO 3) Phân biệt được hai phương pháp thiết kế dữ liệu trong MongoDB: Nhúng tài liệu (Embedded Documents) và Tham chiếu tài liệu (Referenced Documents / Normalized), cùng với trade-off về hiệu năng và tính nhất quán dữ liệu của từng phương pháp.
+3. (CLO 3) Viết và giải thích được các giai đoạn trong một đường ống tổng hợp dữ liệu (Aggregation Pipeline) của MongoDB như `$match`, `$group`, `$project`, `$sort` để thực hiện các báo cáo thống kê kinh doanh.
+4. (CLO 3) Giải thích được cơ chế mở rộng quy mô theo chiều ngang của MongoDB thông qua Phân mảnh dữ liệu (Sharding) và cơ chế đảm bảo tính sẵn sàng cao thông qua Nhân bản dữ liệu (Replica Set).
+5. (CLO 3) Thực hành khởi chạy MongoDB bằng Docker, sử dụng MongoDB Shell (`mongosh`) để chèn dữ liệu bán hàng và viết các truy vấn tổng hợp doanh thu phức tạp.
+
+**Thời gian tự học ước tính:** ~5.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Demo thực hành viết câu lệnh Aggregation Pipeline trên MongoDB + Thảo luận so sánh trade-off giữa HBase, Cassandra và MongoDB cho các bài toán kinh tế thực tế.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+MongoDB & So sánh các mô hình NoSQL
+├── 1. Tổng quan về MongoDB & Mô hình hướng tài liệu  ⭐⭐⭐
+│   ├── Khái niệm Document, Collection, JSON & BSON  ⭐⭐⭐
+│   ├── Tính chất Schema-less (Lược đồ linh hoạt)  ⭐⭐
+│   └── Tư duy thiết kế: Nhúng (Embedding) vs. Tham chiếu (Referencing)  ⭐⭐⭐
+├── 2. Cơ chế vận hành & Mở rộng quy mô  ⭐⭐
+│   ├── Replica Set (Đảm bảo tính sẵn sàng cao)  ⭐⭐
+│   └── Sharding (Phân mảnh dữ liệu mở rộng chiều ngang)  ⭐⭐⭐
+├── 3. Khung tổng hợp dữ liệu (Aggregation Framework)  ⭐⭐⭐
+│   ├── Nguyên lý hoạt động của Aggregation Pipeline  ⭐⭐⭐
+│   └── Các giai đoạn phổ biến ($match, $group, $project, $sort, $unwind)  ⭐⭐⭐
+└── 4. So sánh các mô hình NoSQL (HBase, Cassandra, MongoDB)  ⭐⭐⭐
+    ├── Bản đồ so sánh ưu nhược điểm và trường hợp sử dụng  ⭐⭐⭐
+    └── Lựa chọn công nghệ lưu trữ tối ưu theo yêu cầu kinh doanh  ⭐⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo lộ trình tự học dưới đây. Với mỗi chủ đề cốt lõi, sử dụng chuỗi prompt 5 bước để tự học sâu với trợ lý AI.
+
+---
+
+**CHỦ ĐỀ 1: Nhúng (Embedding) vs Tham chiếu (Referencing) — Thiết kế dữ liệu trong MongoDB** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *MongoDB Schema Design* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích sự khác biệt giữa việc Nhúng dữ liệu (Embedding) và Tham chiếu dữ liệu (Referencing) trong MongoDB bằng một ẩn dụ kinh doanh đời thường. Ví dụ: So sánh việc in toàn bộ thông tin địa chỉ giao hàng và danh sách sản phẩm trực tiếp lên tờ hóa đơn giấy (Embedding - tự chứa mọi thứ) với việc chỉ ghi mã khách hàng lên hóa đơn rồi bắt nhân viên chạy vào tủ hồ sơ khách hàng để tra cứu tên và số điện thoại (Referencing - cần kết nối bảng). Giải thích ưu nhược điểm của từng cách đối với sinh viên kinh tế."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao MongoDB lại khuyến khích việc nhúng dữ liệu (Embedding) vào trong một tài liệu duy nhất (Single Document) thay vì tách ra nhiều bảng như SQL? Việc nhúng dữ liệu giúp tăng tốc độ đọc dữ liệu lên gấp nhiều lần nhờ giảm thiểu phép toán JOIN như thế nào? Trong trường hợp nào (ví dụ mối quan hệ 1-nhiều cực lớn như 1 sản phẩm có hàng triệu bình luận) thì việc nhúng lại trở thành thảm họa và bắt buộc phải chuyển sang dùng tham chiếu (Referencing)?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy cho tôi 2 ví dụ thực tế về thiết kế Schema trong MongoDB cho một ứng dụng giao đồ ăn tại Việt Nam (như ShopeeFood hay GrabFood): (1) Đối với thông tin giỏ hàng của một đơn hàng cụ thể, ta nên dùng Embedding hay Referencing? (2) Đối với thông tin danh mục món ăn của các nhà hàng (thay đổi liên tục và dùng chung cho nhiều nơi), ta nên thiết kế thế nào?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Giới hạn vật lý quan trọng nhất của một tài liệu (Document) trong MongoDB là gì? (Gợi ý: Giới hạn 16MB của file BSON). Điều gì sẽ xảy ra nếu ta thiết kế nhúng danh sách lịch sử tất cả các giao dịch của khách hàng vào ngay trong tài liệu của khách hàng đó sau nhiều năm hoạt động? Hãy chỉ ra rủi ro hiệu năng ghi khi kích thước tài liệu liên tục bị phình to trên đĩa cứng."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một chuyên gia thiết kế cơ sở dữ liệu MongoDB. Hãy đưa ra một yêu cầu thực tế: Thiết kế hệ thống quản lý bài đăng của một trang tin tức lớn, mỗi bài viết có thông tin tác giả, danh mục, nội dung bài viết và danh sách các thẻ (tags). Hãy ĐỐ TÔI nên nhúng phần nào và nên tham chiếu phần nào để tối ưu hóa hiệu năng đọc bài viết. Chờ tôi trả lời rồi mới nhận xét."
+
+---
+
+**CHỦ ĐỀ 2: Aggregation Framework — Đường ống xử lý dữ liệu trong MongoDB** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *MongoDB Aggregation Framework* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích cơ chế hoạt động của Aggregation Pipeline (Đường ống tổng hợp) trong MongoDB bằng một ẩn dụ kinh doanh. Ví dụ: Một dây chuyền phân loại trái cây trong nhà máy đóng gói. Đầu tiên ta lọc bỏ các quả bị hỏng ($match), sau đó bóc vỏ và cắt lát ($project), tiếp theo gom các lát quả cùng loại vào các hộp khác nhau để cân tổng khối lượng ($group), và cuối cùng xếp các hộp theo thứ tự từ nặng đến nhẹ ($sort). Giải thích rõ đầu ra của giai đoạn này là đầu vào của giai đoạn tiếp theo."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao MongoDB lại xây dựng một khung tổng hợp Aggregation Pipeline phức tạp thay vì chỉ sử dụng các câu lệnh tìm kiếm `find()` thông thường? So sánh sức mạnh của Aggregation Pipeline với các câu lệnh `GROUP BY`, `HAVING` và các hàm tính toán tổng hợp (Aggregation Functions) trong SQL truyền thống."
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy viết cho tôi một câu lệnh Aggregation Pipeline thực tế để giải quyết bài toán kinh doanh sau: Tính tổng doanh thu và số lượng đơn hàng thành công (trạng thái 'DELIVERED') của từng chi nhánh cửa hàng tại Việt Nam trong tháng 10/2026, sau đó sắp xếp các chi nhánh theo thứ tự doanh thu giảm dần và chỉ lấy ra top 3 chi nhánh cao nhất."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Giới hạn bộ nhớ mặc định của một giai đoạn (stage) trong Aggregation Pipeline là bao nhiêu? (Gợi ý: Giới hạn 100MB RAM). Điều gì xảy ra khi ta thực hiện sắp xếp ($sort) hoặc gom nhóm ($group) trên một tập dữ liệu khổng lồ hàng trăm GB mà không sử dụng chỉ mục (Index)? Làm thế nào để giải quyết giới hạn này bằng cách sử dụng thuộc tính `allowDiskUse`?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một chuyên gia phân tích dữ liệu. Hãy đưa ra một cấu trúc dữ liệu JSON đơn giản của các tài liệu đơn hàng (orders) gồm các trường: `customer_id`, `items` (dạng mảng chứa các sản phẩm đã mua), và `total_amount`. Hãy ĐỐ TÔI viết một đoạn mã Aggregation sử dụng `$unwind` để tách mảng sản phẩm ra và tính xem sản phẩm nào được mua nhiều nhất. Chờ tôi viết câu lệnh rồi nhận xét."
+
+---
+
+**CHỦ ĐỀ 3: So sánh các mô hình NoSQL — Chọn vũ khí phù hợp cho doanh nghiệp** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy giúp tôi so sánh 3 loại cơ sở dữ liệu NoSQL phổ biến: HBase, Cassandra và MongoDB bằng một phép so sánh đời thường về 3 loại phương tiện vận chuyển hàng hóa khác nhau trong doanh nghiệp logistics. Chỉ ra loại nào giống xe ben tải trọng lớn đi đường thẳng (HBase), loại nào giống đội xe máy giao hàng phân tán ngõ ngách không sợ tắc đường (Cassandra), và loại nào giống xe đa dụng linh hoạt chở được nhiều loại đồ đạc hình thù khác nhau (MongoDB)."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Hãy lập bảng so sánh chi tiết giữa HBase, Cassandra và MongoDB dựa trên các tiêu chí kỹ thuật và vận hành sau: (1) Mô hình dữ liệu (Data Model), (2) Kiến trúc hệ thống (Kiểu phân tán), (3) Khả năng ghi nhận dữ liệu (Write Performance), (4) Khả năng truy vấn (Query Capabilities), (5) Mức độ phức tạp khi vận hành duy trì hệ thống. Giải thích rõ tại sao không có cơ sở dữ liệu nào là tốt nhất cho mọi bài toán."
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Giả sử một tập đoàn bán lẻ đa ngành tại Việt Nam (như Masan hay VinGroup) đang xây dựng hệ thống công nghệ thông tin. Họ có 3 bài toán: (1) Lưu trữ thông tin giỏ hàng và danh mục hàng hóa thay đổi liên tục trên trang web thương mại điện tử, (2) Thu thập dữ liệu log hành trình xe tải giao hàng cập nhật liên tục 24/7 từ thiết bị GPS của hàng ngàn xe, (3) Lưu trữ dữ liệu lịch sử hóa đơn mua sắm tích điểm của khách hàng qua nhiều năm để chạy phân tích báo cáo định kỳ. Hãy phân tích xem họ nên chọn MongoDB, Cassandra hay HBase cho từng bài toán này và giải thích lý do."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Rủi ro lớn nhất khi doanh nghiệp lựa chọn sai công nghệ NoSQL là gì? Hãy kể một câu chuyện thực tế hoặc giả định về việc một công ty khởi nghiệp lựa chọn MongoDB để lưu trữ dữ liệu giao dịch tài chính yêu cầu tính nhất quán tuyệt đối và các mối quan hệ chéo phức tạp, sau đó gặp phải các lỗi mất mát dữ liệu hoặc hiệu năng suy giảm nghiêm trọng khi hệ thống phình to."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một Giám đốc Công nghệ (CTO). Hãy đưa ra một bài toán kinh doanh mới của công ty và yêu cầu tôi lựa chọn giải pháp lưu trữ dữ liệu phù hợp nhất giữa HBase, Cassandra, MongoDB và một RDBMS truyền thống (MySQL). Hãy thách thức sự lựa chọn của tôi bằng cách đưa ra các ràng buộc mới về mặt ngân sách, trình độ nhân sự và tiến độ dự án. Chờ tôi trả lời."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**1. Tài nguyên về MongoDB:**
+
+- [https://www.youtube.com/watch?v=ExcRbA7fy_A](https://www.youtube.com/watch?v=ExcRbA7fy_A) — MongoDB Tutorial for Beginners (Programming with Mosh). Video tuyệt vời giới thiệu từ cơ bản đến nâng cao về cấu trúc tài liệu và cách sử dụng MongoDB.
+- [https://www.mongodb.com/docs/manual/](https://www.mongodb.com/docs/manual/) — Tài liệu hướng dẫn sử dụng chính thức của MongoDB.
+
+**2. Khung tổng hợp dữ liệu (Aggregation Framework):**
+
+- [https://www.youtube.com/watch?v=Kk6Er0c7srU](https://www.youtube.com/watch?v=Kk6Er0c7srU) — MongoDB Aggregation Framework Tutorial. Hướng dẫn từng bước cách xây dựng đường ống tổng hợp dữ liệu qua các ví dụ thực tế.
+
+**3. So sánh các mô hình NoSQL:**
+
+- [https://www.youtube.com/watch?v=qI_g07C_Q5I](https://www.youtube.com/watch?v=qI_g07C_Q5I) — SQL vs NoSQL vs Wide-Column vs Document Databases. Video trực quan phân tích sự khác biệt về cấu trúc lưu trữ trên đĩa cứng và trường hợp ứng dụng tối ưu của từng loại DB.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+**Prompt 1 — Phân loại & Áp dụng (Thiết kế Schema trong MongoDB):**
+
+> "Tôi đang xây dựng một ứng dụng quản lý khóa học trực tuyến. Mỗi khóa học (`course`) có: Tiêu đề, Mô tả, Tên giảng viên, và danh sách các bài học (`lessons` - mỗi bài học gồm Tiêu đề, Link video, Thời lượng). Số lượng bài học trung bình của mỗi khóa là 15-20 bài. Hãy đóng vai kỹ sư dữ liệu tư vấn cho tôi nên thiết kế Schema theo kiểu Nhúng (nhúng danh sách bài học vào tài liệu khóa học) hay Tham chiếu (tạo 2 collection riêng biệt và liên kết bằng ID). Viết cấu trúc JSON minh họa cho thiết kế tối ưu nhất."
+
+**Prompt 2 — Thiết kế đường ống tổng hợp (Aggregation Pipeline):**
+
+> "Tôi có một collection chứa thông tin bán hàng tên là `sales` với cấu trúc mỗi document như sau: `{ _id: 1, customer_id: 'C1', items: [ { name: 'A', price: 10, qty: 2 }, { name: 'B', price: 20, qty: 1 } ], status: 'COMPLETED', sale_date: ISODate('2026-06-28T00:00:00Z') }`. Hãy viết cho tôi một câu lệnh Aggregation Pipeline hoàn chỉnh trong MongoDB để: (1) Chỉ lọc các đơn hàng có trạng thái 'COMPLETED', (2) Tính tổng tiền của mỗi đơn hàng (tính bằng cách nhân `price * qty` của từng item rồi cộng lại), (3) Gom nhóm theo `customer_id` để tính tổng số tiền mà mỗi khách hàng đã chi tiêu."
+
+**Prompt 3 — Phản biện (Sharding vs Replication):**
+
+> "Hãy đóng vai một chuyên gia hệ thống. Hãy đặt câu hỏi chất vấn tôi về sự khác biệt giữa mục tiêu của việc cấu hình 'Replica Set' (Nhân bản) và 'Sharding' (Phân mảnh) trong MongoDB. Hãy giải thích tại sao việc chỉ cấu hình Replica Set cấu gồm 3 nodes không giúp hệ thống tăng tốc độ ghi dữ liệu khi lượng giao dịch vượt quá giới hạn phần cứng của một máy chủ đơn lẻ."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. Giải thích sự khác biệt giữa định dạng dữ liệu JSON (dạng văn bản hiển thị cho người dùng) và BSON (dạng nhị phân lưu trữ trong MongoDB). Tại sao MongoDB lại sử dụng BSON để lưu trữ dữ liệu trên đĩa cứng? *(R/U)*
+2. Hãy giải thích cơ chế hoạt động của đường ống tổng hợp (Aggregation Pipeline) trong MongoDB. Các giai đoạn (stages) trong đường ống tương tác với nhau như thế nào? Nêu ý nghĩa của 3 giai đoạn: `$match`, `$group`, `$project`. *(R/U)*
+3. Giả sử bạn có một collection chứa thông tin nhân viên trong công ty. Mỗi nhân viên thuộc một phòng ban cụ thể. Hãy viết cấu trúc một câu lệnh Aggregation trong MongoDB để tính lương trung bình (`average_salary`) của từng phòng ban, và chỉ hiển thị các phòng ban có lương trung bình lớn hơn 15 triệu đồng. *(Ap)*
+4. Hãy so sánh sự khác biệt về cách mở rộng hệ thống (Scaling) giữa Apache Cassandra và MongoDB. Khi lượng dữ liệu tăng lên vượt quá khả năng lưu trữ của một máy chủ, cơ chế phân tán dữ liệu của Cassandra (sử dụng Consistent Hashing trên vòng tròn Ring) và MongoDB (sử dụng Shard Key thông qua Config Servers) hoạt động khác nhau như thế nào? *(Ap)*
+5. Một doanh nghiệp bán lẻ trực tuyến quyết định sử dụng MongoDB để lưu trữ dữ liệu danh mục sản phẩm của họ vì thuộc tính sản phẩm rất đa dạng (quần áo có size/màu, điện thoại có RAM/dung lượng). Tuy nhiên, họ lại thiết kế theo kiểu tham chiếu: Mỗi khi khách hàng xem sản phẩm, hệ thống phải thực hiện 5 phép toán `$lookup` (tương đương JOIN trong SQL) để lấy thông tin chi tiết nhà cung cấp, đánh giá, chương trình khuyến mãi, và kho hàng. Hãy đánh giá thiết kế này dưới góc độ hiệu năng. Họ nên thay đổi thiết kế như thế nào để tối ưu hóa tốc độ tải trang sản phẩm? *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Viết câu trả lời ngắn gọn cho 5 câu hỏi tự kiểm tra ở Phần 6.
+- **Nhật ký hội thoại AI**: Lưu lại nội dung trao đổi với AI từ 3 prompt thực hành ở Phần 5.
+- **Báo cáo thực hành Lab**: Làm theo hướng dẫn thực hành MongoDB bên dưới, chụp lại ảnh màn hình terminal chạy câu lệnh Aggregation hiển thị kết quả thống kê doanh thu thành công.
+
+---
+
+# Hướng dẫn thực hành Lab (Làm việc với MongoDB trên Docker)
+
+Trong phần lab này, bạn sẽ tự tay khởi chạy một máy chủ MongoDB bằng Docker, sử dụng công cụ dòng lệnh `mongosh` để tạo cơ sở dữ liệu bán hàng, chèn dữ liệu dạng tài liệu JSON và viết một đường ống tổng hợp (Aggregation Pipeline) hoàn chỉnh để phân tích doanh thu.
+
+### Bước 1: Khởi chạy MongoDB Container
+
+Tạo hoặc cập nhật file `docker-compose.yml` trong thư mục học tập của bạn (bạn có thể thêm dịch vụ này vào cùng file docker-compose của các buổi trước):
+
+```yaml
+version: '3'
+services:
+  mongodb-server:
+    image: mongo:7.0
+    container_name: mongodb_db
+    ports:
+      - "27017:27017"    # Cổng kết nối mặc định của MongoDB
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=mongo_admin
+      - MONGO_INITDB_ROOT_PASSWORD=mongo_secret_pass
+
+volumes:
+  mongodb_data:
+```
+
+Chạy lệnh để khởi động container:
+
+```bash
+docker compose up -d
+```
+
+### Bước 2: Truy cập vào MongoDB Shell (mongosh)
+
+Chạy lệnh sau để truy cập vào terminal quản trị của MongoDB:
+
+```bash
+docker exec -it mongodb_db mongosh -u mongo_admin -p mongo_secret_pass
+```
+
+Nếu kết nối thành công, màn hình sẽ hiển thị dấu nhắc lệnh: `test>` hoặc tương tự.
+
+### Bước 3: Thực hành chèn dữ liệu và truy vấn tổng hợp (Aggregation)
+
+Thực hiện tuần tự các lệnh sau trong terminal `mongosh`:
+
+1. **Tạo và chuyển sang cơ sở dữ liệu mới:**
+   ```javascript
+   use retail_db;
+   ```
+
+2. **Chèn danh sách các đơn hàng mẫu (Dữ liệu dạng tài liệu lồng nhau):**
+   ```javascript
+   db.orders.insertMany([
+     {
+       order_id: "ORD001",
+       customer: "Nguyen Van A",
+       branch: "Hanoi",
+       items: [
+         { product: "Milk", price: 2.5, quantity: 2 },
+         { product: "Bread", price: 1.5, quantity: 1 }
+       ],
+       status: "COMPLETED",
+       order_date: new Date("2026-06-28")
+     },
+     {
+       order_id: "ORD002",
+       customer: "Tran Thi B",
+       branch: "HCM",
+       items: [
+         { product: "Coffee", price: 4.0, quantity: 3 }
+       ],
+       status: "COMPLETED",
+       order_date: new Date("2026-06-28")
+     },
+     {
+       order_id: "ORD003",
+       customer: "Le Van C",
+       branch: "Hanoi",
+       items: [
+         { product: "Bread", price: 1.5, quantity: 4 },
+         { product: "Apple", price: 0.8, quantity: 5 }
+       ],
+       status: "PENDING",
+       order_date: new Date("2026-06-28")
+     },
+     {
+       order_id: "ORD004",
+       customer: "Pham Van D",
+       branch: "HCM",
+       items: [
+         { product: "Milk", price: 2.5, quantity: 10 }
+       ],
+       status: "COMPLETED",
+       order_date: new Date("2026-06-28")
+     }
+   ]);
+   ```
+
+3. **Thực hiện truy vấn cơ bản (Tìm các đơn hàng ở chi nhánh Hà Nội):**
+   ```javascript
+   db.orders.find({ branch: "Hanoi" });
+   ```
+
+4. **Thực hiện đường ống tổng hợp (Aggregation Pipeline) để tính doanh thu:**
+   Chúng ta muốn:
+   - Bước 1: Chỉ lấy các đơn hàng có trạng thái `COMPLETED` (`$match`).
+   - Bước 2: Tách mảng `items` ra thành từng tài liệu riêng lẻ để dễ tính toán (`$unwind`).
+   - Bước 3: Gom nhóm theo từng chi nhánh (`branch`), tính tổng doanh thu bằng cách cộng dồn tích của giá cả và số lượng (`$group` với `$sum` và `$multiply`).
+   - Bước 4: Sắp xếp chi nhánh có doanh thu cao nhất lên trên (`$sort`).
+
+   Chạy đoạn mã sau trong shell:
+   ```javascript
+   db.orders.aggregate([
+     { $match: { status: "COMPLETED" } },
+     { $unwind: "$items" },
+     {
+       $group: {
+         _id: "$branch",
+         total_revenue: { $sum: { $multiply: ["$items.price", "$items.quantity"] } },
+         total_items_sold: { $sum: "$items.quantity" }
+       }
+     },
+     { $sort: { total_revenue: -1 } }
+   ]);
+   ```
+
+Hãy chụp lại màn hình kết quả đầu ra hiển thị bảng doanh thu của chi nhánh **HCM** và **Hanoi** để nộp bài.
+Gõ `exit` để thoát khỏi shell.

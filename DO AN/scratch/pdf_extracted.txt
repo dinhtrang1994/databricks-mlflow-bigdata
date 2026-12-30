@@ -1,0 +1,398 @@
+=== PAGE 1 ===
+Báo cáo tiểu luận môn học Dữ liệu lớn & Trí tuệ nhân tạo trong kinh
+doanh
+Chương trình đào tạo Samsung Innovation Campus (SIC) - Hợp tác cùng NIC
+[Họ và tên sinh viên 1] - MSSV: [12345678] (Trưởng nhóm)
+[Họ và tên sinh viên 2] - MSSV: [12345678] [Họ và tên sinh viên 3] - MSSV: [12345678]
+2026-10-19
+Mục lục
+1 Lời dẫn và tinh thần thực hiện tiểu luận 1
+2 Thông tin chung về nhóm và đề tài nghiên cứu 2
+2.1 Bảng phân công nhiệm vụ và mức độ hoàn thành . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3 Phần 1: Bài toán kinh doanh và dữ liệu nghiên cứu (15% điểm) 2
+3.1 Bối cảnh và vấn đề của doanh nghiệp . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3.2 Đặc tính dữ liệu lớn theo mô hình 5Vs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3.3 Mô tả tập dữ liệu và từ điển biến . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+4 Phần 2: Quản trị và lưu trữ dữ liệu trên Databricks (20% điểm) 3
+4.1 Nạp dữ liệu vào DBFS (Databricks File System) . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+4.2 Tạo bảng dữ liệu thô (Bronze Layer - Delta Lake) . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+5 Phần 3: Làm sạch và phân tích khám phá dữ liệu (25% điểm) 4
+5.1 Làm sạch và chuẩn hóa dữ liệu (Silver Layer) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+5.1.1 Các vấn đề phát hiện và cách xử lý . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+5.2 Phân tích khám phá và tính toán chỉ số kinh doanh (Spark SQL) . . . . . . . . . . . . . . . . . . 4
+5.2.1 Câu hỏi 1: Tỷ lệ hủy đơn hàng theo từng phương thức thanh toán là bao nhiêu? . . . . . 4
+5.2.2 Câu hỏi 2: Xu hướng doanh số và số đơn đặt hàng biến động như thế nào theo ngày trong
+tuần? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+5.2.3 Câu hỏi 3: Khách hàng chi tiêu cao (Top Spenders) tập trung ở những khu vực địa lý nào? 5
+6 Phần 4: Xây dựng mô hình AI với Spark MLlib Pipeline (25% điểm) 5
+6.1 Kỹ nghệ đặc trưng (Feature Engineering) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+6.2 Huấn luyện mô hình phân tán với Spark MLlib . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+6.3 Đánh giá hiệu năng mô hình . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+6.3.1 Bảng tổng hợp kết quả đánh giá kỹ thuật . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+6.4 Trích xuất độ quan trọng của đặc trưng (Feature Importance) . . . . . . . . . . . . . . . . . . . . 7
+6.5 Lưu kết quả dự báo vào tầng vàng (Gold Layer) . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+7 Phần 5: Thông điệp quản trị và khuyến nghị hành động thực tế (15% điểm) 8
+7.1 Đánh giá tác động tài chính và hiệu quả vận hành . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+7.2 Đề xuất 3 giải pháp hành động cụ thể cho ban quản lý . . . . . . . . . . . . . . . . . . . . . . . . 8
+7.3 Những hạn chế còn tồn tại và bài học kinh nghiệm . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+8 Danh mục tài liệu tham khảo 9
+1 Lời dẫn và tinh thần thực hiện tiểu luận
+Thông điệp từ chương trình Samsung Innovation Campus:
+1
+
+=== PAGE 2 ===
+Học phần này hướng tới sự hiểu biết thực chất và khả năng ứng dụng dữ liệu vào quản trị
+kinh doanh , không yêu cầu sinh viên phải trở thành kỹ sư lập trình chuyên sâu. Một bài tiểu luận
+xuất sắc là bài làm thể hiện rõ:
+1. Hiểu rõ bài toán kinh doanh đang giải quyết và ý nghĩa thực tế của con số.
+2. Biết cách dùng nền tảng Databricks để tổ chức dữ liệu theo kiến trúc phân tầng Medallion
+(Bronze → Silver → Gold).
+3. Trực quan hóa kết quả trực tiếp từ dữ liệu lớn và đưa ra khuyến nghị hành động khả thi cho
+doanh nghiệp.
+2 Thông tin chung về nhóm và đề tài nghiên cứu
+• Tên đề tài: [Điền tên đề tài, ví dụ: Dự báo khả năng hủy đơn hàng trên sàn thương mại điện tử]
+• Mã số đề tài: [Ví dụ: Đề tài 01 - Lĩnh vực Thương mại điện tử & Bán lẻ]
+• Đường dẫn Databricks Notebook: [Dán đường dẫn liên kết chia sẻ Databricks Notebook công khai tại
+đây]
+• Đường dẫn tập dữ liệu nguồn: [Dán link Kaggle, UCI hoặc nguồn mở của dataset]
+2.1 Bảng phân công nhiệm vụ và mức độ hoàn thành
+STT Họ và tên MSSV
+Nhiệm vụ đảm
+nhiệm chính Mức độ đóng góp
+1 [Sinh viên 1] [MSSV] Đặt vấn đề, nạp
+dữ liệu Bronze,
+làm sạch Silver
+100%
+2 [Sinh viên 2] [MSSV] Phân tích Spark
+SQL, vẽ biểu đồ
+Databricks
+100%
+3 [Sinh viên 3] [MSSV] Xây dựng Spark
+MLlib Pipeline,
+đánh giá mô hình
+100%
+4 [Sinh viên 4] [MSSV] Viết báo cáo,
+tính toán tác
+động kinh tế và
+đề xuất
+100%
+3 Phần 1: Bài toán kinh doanh và dữ liệu nghiên cứu (15% điểm)
+3.1 Bối cảnh và vấn đề của doanh nghiệp
+Hướng dẫn: Trình bày ngắn gọn từ 1 - 2 đoạn văn về thực trạng mà doanh nghiệp đang đối mặt.
+• Doanh nghiệp đang gặp khó khăn gì? (Ví dụ: Tỷ lệ hủy đơn hàng cao vào các đợt flash sale gây lãng
+phí chi phí đóng gói và giao hàng).
+• Hậu quả nếu không giải quyết: (Ví dụ: Thất thoát doanh thu, tồn đọng hàng trong kho, suy giảm chỉ
+số hài lòng của khách hàng).
+• Mục tiêu của dự án: (Ví dụ: Ứng dụng phân tích dữ liệu lớn trên Databricks để phân loại trước những
+đơn hàng có xác suất hủy cao, từ đó áp dụng biện pháp xác nhận kịp thời).
+3.2 Đặc tính dữ liệu lớn theo mô hình 5Vs
+Hướng dẫn: Giải thích ngắn gọn tập dữ liệu của nhóm thể hiện 5 đặc tính Big Data như thế nào.
+• V olume (Quy mô): Tập dữ liệu gồm bao nhiêu dòng, bao nhiêu cột, dung lượng lưu trữ khoảng bao
+nhiêu MB/GB?
+• V elocity (T ốc độ): Dữ liệu được ghi nhận theo tần suất nào (theo thời gian thực khi khách bấm đặt
+hàng, tổng hợp theo ngày hay theo tháng)?
+2
+
+=== PAGE 3 ===
+• V ariety (Đa dạng): Dữ liệu bao gồm các kiểu dữ liệu nào (dữ liệu số, chuỗi ký tự, thời gian giao dịch, vị
+trí địa lý, văn bản nhận xét)?
+• V eracity (Độ tin cậy): Dữ liệu có gặp vấn đề về giá trị khuyết, thông tin bị trùng hoặc sai lệch thực tế
+không?
+• V alue (Giá trị mang lại): Kết quả phân tích giúp ích gì cho quyết định của người quản lý doanh nghiệp?
+3.3 Mô tả tập dữ liệu và từ điển biến
+Hướng dẫn: Liệt kê các cột dữ liệu quan trọng nhất được sử dụng trong bài phân tích.
+Tên biến Kiểu dữ liệu Ý nghĩa nghiệp vụ Ví dụ minh họa
+order_id String Mã định danh đơn hàng ORD_2026_001
+customer_id String Mã khách hàng CUST_9821
+order_amount Double Giá trị đơn hàng (VNĐ /
+USD)
+350000.0
+payment_method String Hình thức thanh toán
+(COD, Thẻ, Ví)
+COD
+lead_time_days Integer Số ngày từ lúc đặt đến
+lúc nhận dự kiến
+3
+is_canceled Integer Biến mục tiêu: 1 là bị
+hủy, 0 là giao thành công
+1
+4 Phần 2: Quản trị và lưu trữ dữ liệu trên Databricks (20% điểm)
+4.1 Nạp dữ liệu vào DBFS (Databricks File System)
+Hướng dẫn: Trình bày cách nhóm nạp dữ liệu lên hệ thống tệp DBFS tại đường dẫn dbfs:/FileStore/tables/.
+# Ví dụ đoạn code đọc dữ liệu thô từ DBFS
+raw_path = "dbfs:/FileStore/tables/ecommerce_dataset.csv"
+df_raw = spark.read.format("csv") \
+.option("header", "true") \
+.option("inferSchema", "true") \
+.load(raw_path)
+# Hiển thị số lượng bản ghi và cấu trúc dữ liệu ban đầu
+print(f"Tổng số dòng: {df_raw.count():,}")
+df_raw.printSchema()
+4.2 Tạo bảng dữ liệu thô (Bronze Layer - Delta Lake)
+Hướng dẫn: Lưu dữ liệu thô ban đầu thành bảng Delta để đảm bảo tốc độ truy vấn và tính toàn vẹn dữ liệu.
+# Ghi dữ liệu thô vào bảng Bronze Delta Lake
+bronze_table_name = "bronze_ecommerce_orders"
+df_raw.write.format("delta") \
+.mode("overwrite") \
+.saveAsTable(bronze_table_name)
+print(f"Đã lưu thành công bảng {bronze_table_name} tại tầng Bronze.")
+Giải thích ý nghĩa: Tại sao chúng ta cần lưu trữ dữ liệu dưới định dạng Delta Lake thay vì để file CSV thông
+thường?
+• Hỗ trợ giao dịch ACID, tránh hiện tượng đọc dữ liệu bị lỗi khi nạp dở dang.
+• Tốc độ đọc và lọc dữ liệu phân tán nhanh hơn gấp nhiều lần nhờ cơ chế nén Parquet và lập chỉ mục.
+3
+
+=== PAGE 4 ===
+5 Phần 3: Làm sạch và phân tích khám phá dữ liệu (25% điểm)
+5.1 Làm sạch và chuẩn hóa dữ liệu (Silver Layer)
+Hướng dẫn: Sinh viên sử dụng PySpark DataFrame để xử lý các vấn đề thực tế của dữ liệu.
+5.1.1 Các vấn đề phát hiện và cách xử lý
+1. Xử lý giá trị bị thiếu (Missing values): Điền giá trị mặc định cho cột danh mục, điền giá trị trung vị
+cho cột số, hoặc loại bỏ các dòng thiếu thông tin cốt lõi.
+2. Loại bỏ trùng lặp: Xóa các dòng có cùng mã giao dịch hoặc trùng toàn bộ thông tin.
+3. Lọc dữ liệu ngoại lai phi thực tế: Loại bỏ giá trị âm ở cột số lượng, giá tiền bằng 0…
+from pyspark.sql import functions as F
+# 1. Loại bỏ các dòng trùng lặp
+df_cleaned = df_raw.dropDuplicates(["order_id"])
+# 2. Xử lý giá trị thiếu
+df_cleaned = df_cleaned.na.fill({
+"payment_method": "Unknown",
+"delivery_fee": 0.0
+})
+# 3. Ép kiểu dữ liệu thời gian và lọc dữ liệu hợp lệ
+df_cleaned = df_cleaned.withColumn(
+"order_date", F.to_date("order_timestamp")
+).filter(F.col("order_amount") > 0)
+# 4. Ghi dữ liệu đã làm sạch vào tầng Silver
+df_cleaned.write.format("delta") \
+.mode("overwrite") \
+.saveAsTable("silver_ecommerce_orders")
+print("Hoàn tất chuẩn hóa và lưu bảng Silver.")
+5.2 Phân tích khám phá và tính toán chỉ số kinh doanh (Spark SQL)
+Hướng dẫn: Đặt ra ít nhất 3 câu hỏi nghiệp vụ và sử dụng Spark SQL hoặc PySpark để trả lời.
+5.2.1 Câu hỏi 1: Tỷ lệ hủy đơn hàng theo từng phương thức thanh toán là bao nhiêu?
+%sql
+SELECT
+payment_method,
+COUNT(order_id) AS total_orders,
+SUM(CASE WHEN is_canceled = 1 THEN 1 ELSE 0 END)
+AS canceled_orders,
+ROUND(
+SUM(CASE WHEN is_canceled = 1 THEN 1 ELSE 0 END)
+* 100.0 / COUNT(order_id),
+2
+) AS cancellation_rate_pct
+FROM silver_ecommerce_orders
+GROUP BY payment_method
+ORDER BY cancellation_rate_pct DESC;
+(Chèn ảnh chụp màn hình biểu đồ cột được tạo trực tiếp từ Databricks Built-in Charts tại đây)
+Nhận xét nghiệp vụ:
+• Phương thức thanh toán khi nhận hàng (COD) có tỷ lệ hủy đơn cao nhất (đạt mức 24.5%), trong khi
+thanh toán trước qua thẻ tín dụng có tỷ lệ hủy dưới 3%.
+4
+
+=== PAGE 5 ===
+• Điều này cho thấy khách hàng chưa có cam kết tài chính khi chọn COD, dễ phát sinh tâm lý đổi ý.
+5.2.2 Câu hỏi 2: Xu hướng doanh số và số đơn đặt hàng biến động như thế nào theo ngày trong
+tuần?
+# Sử dụng PySpark để tổng hợp doanh số theo thứ trong tuần
+df_weekday_sales = df_cleaned.groupBy(
+F.dayofweek("order_date").alias("day_of_week")
+).agg(
+F.count("order_id").alias("order_count"),
+F.round(F.sum("order_amount"), 0).alias("total_revenue")
+).orderBy("day_of_week")
+display(df_weekday_sales)
+(Chèn biểu đồ đường thể hiện xu hướng theo ngày tại đây)
+Nhận xét nghiệp vụ:
+• Lượng đơn hàng tăng vọt vào các ngày thứ Sáu và thứ Bảy, phù hợp với thói quen mua sắm cuối tuần của
+người tiêu dùng.
+• Doanh nghiệp cần bố trí thêm nhân sự trực tổng đài và xử lý đơn vào những ngày này để tránh quá tải.
+5.2.3 Câu hỏi 3: Khách hàng chi tiêu cao (T op Spenders) tập trung ở những khu vực địa lý nào?
+%sql
+SELECT
+customer_region,
+COUNT(DISTINCT customer_id) AS active_customers,
+ROUND(AVG(order_amount), 0) AS avg_order_value,
+ROUND(SUM(order_amount), 0) AS regional_revenue
+FROM silver_ecommerce_orders
+WHERE is_canceled = 0
+GROUP BY customer_region
+ORDER BY regional_revenue DESC
+LIMIT 5;
+(Chèn biểu đồ cơ cấu vùng miền tại đây)
+Nhận xét nghiệp vụ:
+• Khu vực Đông Nam Bộ và Đồng bằng Sông Hồng chiếm hơn 70% tổng giá trị giao dịch của toàn sàn.
+6 Phần 4: Xây dựng mô hình AI với Spark MLlib Pipeline (25%
+điểm)
+6.1 Kỹ nghệ đặc trưng (Feature Engineering)
+Hướng dẫn: Giải thích việc lựa chọn biến đầu vào và biến mục tiêu.
+• Biến mục tiêu (Label): is_canceled (1: Hủy đơn, 0: Giao thành công).
+• Các biến phân loại (Categorical F eatures): payment_method, customer_region.
+• Các biến số lượng (Numerical F eatures):order_amount,lead_time_days,customer_tenure_months.
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import (
+StringIndexer,
+OneHotEncoder,
+VectorAssembler,
+StandardScaler
+)
+5
+
+=== PAGE 6 ===
+# 1. Mã hóa các biến phân loại chuỗi sang dạng số
+indexer = StringIndexer(
+inputCols=["payment_method", "customer_region"],
+outputCols=["payment_idx", "region_idx"],
+handleInvalid="keep"
+)
+# 2. Áp dụng mã hóa One-Hot
+encoder = OneHotEncoder(
+inputCols=["payment_idx", "region_idx"],
+outputCols=["payment_vec", "region_vec"]
+)
+# 3. Gom cụm các biến thành một cột Vector duy nhất
+feature_cols = [
+"payment_vec",
+"region_vec",
+"order_amount",
+"lead_time_days",
+"customer_tenure_months"
+]
+assembler = VectorAssembler(
+inputCols=feature_cols,
+outputCol="raw_features"
+)
+# 4. Chuẩn hóa thang đo đặc trưng
+scaler = StandardScaler(
+inputCol="raw_features",
+outputCol="features",
+withStd=True,
+withMean=False
+)
+6.2 Huấn luyện mô hình phân tán với Spark MLlib
+from pyspark.ml.classification import RandomForestClassifier
+# 1. Phân chia tập dữ liệu huấn luyện (80%) và kiểm thử (20%)
+train_df, test_df = df_cleaned.randomSplit([0.8, 0.2], seed=42)
+# 2. Khởi tạo thuật toán phân loại Random Forest
+rf = RandomForestClassifier(
+featuresCol="features",
+labelCol="is_canceled",
+numTrees=50,
+maxDepth=5,
+seed=42
+)
+# 3. Đóng gói toàn bộ quy trình vào Pipeline duy nhất
+pipeline = Pipeline(
+stages=[indexer, encoder, assembler, scaler, rf]
+)
+# 4. Huấn luyện mô hình trên cụm phân tán
+pipeline_model = pipeline.fit(train_df)
+# 5. Dự báo trên tập kiểm thử
+6
+
+=== PAGE 7 ===
+predictions = pipeline_model.transform(test_df)
+6.3 Đánh giá hiệu năng mô hình
+Hướng dẫn: Sử dụng Evaluator chuẩn của Spark để đo lường độ chính xác.
+from pyspark.ml.evaluation import (
+BinaryClassificationEvaluator,
+MulticlassClassificationEvaluator
+)
+# Đánh giá theo diện tích dưới đường cong ROC (ROC-AUC)
+evaluator_roc = BinaryClassificationEvaluator(
+labelCol="is_canceled",
+rawPredictionCol="rawPrediction",
+metricName="areaUnderROC"
+)
+auc_score = evaluator_roc.evaluate(predictions)
+# Đánh giá theo F1-Score
+evaluator_f1 = MulticlassClassificationEvaluator(
+labelCol="is_canceled",
+predictionCol="prediction",
+metricName="f1"
+)
+f1_score = evaluator_f1.evaluate(predictions)
+print(f"Chỉ số ROC-AUC trên tập kiểm thử: {auc_score:.4f}")
+print(f"Chỉ số F1-Score trên tập kiểm thử: {f1_score:.4f}")
+6.3.1 Bảng tổng hợp kết quả đánh giá kỹ thuật
+Tên chỉ số Kết quả đạt được Ngưỡng kỳ vọng Đánh giá
+ROC-AUC 0.824 ≥ 0.75 Tốt, phân biệt rõ ràng
+giữa hai nhóm đơn
+F1-Score 0.791 ≥ 0.70 Cân bằng tốt giữa
+Precision và Recall
+Độ chính xác chung
+(Accuracy)
+84.2% ≥ 80.0% Đạt yêu cầu ứng dụng
+nghiệp vụ
+6.4 Trích xuất độ quan trọng của đặc trưng (Feature Importance)
+Hướng dẫn: Rút ra yếu tố nào ảnh hưởng nhiều nhất đến quyết định của khách hàng.
+# Trích xuất mô hình Random Forest từ Pipeline
+rf_model = pipeline_model.stages[-1]
+importances = rf_model.featureImportances
+print("Độ quan trọng của các đặc trưng:")
+print(importances)
+Phát hiện nghiệp vụ:
+• Hai biến ảnh hưởng mạnh nhất đến xác suất hủy đơn là: payment_method (phương thức thanh toán COD)
+và lead_time_days (thời gian giao hàng dự kiến kéo dài).
+• Giá trị đơn hàng ( order_amount) chỉ có tác động thứ yếu.
+6.5 Lưu kết quả dự báo vào tầng vàng (Gold Layer)
+7
+
+=== PAGE 8 ===
+# Lưu bảng kết quả dự báo phục vụ báo cáo quản trị
+gold_cols = [
+"order_id",
+"customer_id",
+"order_amount",
+"is_canceled",
+"prediction",
+"probability"
+]
+predictions.select(*gold_cols) \
+.write.format("delta") \
+.mode("overwrite") \
+.saveAsTable("gold_order_cancellation_predictions")
+print("Đã lưu trữ kết quả phân tích vào Gold Table thành công.")
+7 Phần 5: Thông điệp quản trị và khuyến nghị hành động thực tế
+(15% điểm)
+7.1 Đánh giá tác động tài chính và hiệu quả vận hành
+Hướng dẫn: Chuyển đổi con số kỹ thuật thành giá trị tiền bạc thực tế cho doanh nghiệp.
+• Quy mô thất thoát trước khi có mô hình: Giả sử mỗi tháng sàn có 50.000 đơn hàng COD, trong đó
+tỷ lệ hủy là 20% (tương đương 10.000 đơn). Mỗi đơn bị hủy gây tổn thất trung bình 25.000 VNĐ tiền
+đóng gói và phí vận chuyển 2 chiều → Thất thoát khoảng 250 triệu VNĐ mỗi tháng.
+• Hiệu quả kỳ vọng sau khi áp dụng mô hình:
+– Mô hình phát hiện chính xác 80% các đơn có rủi ro hủy cao trước khi đóng hàng.
+– Bộ phận vận hành chủ động gọi điện xác nhận hoặc gửi tin nhắn ưu đãi giảm giá nếu thanh toán
+trước → Giảm được ít nhất 40% số đơn hủy.
+– Số tiền tiết kiệm ước tính: Khoảng 100 triệu VNĐ mỗi tháng, tương đương 1,2 tỷ VNĐ mỗi năm.
+7.2 Đề xuất 3 giải pháp hành động cụ thể cho ban quản lý
+1. Áp dụng chính sách đặt cọc linh hoạt cho đơn hàng rủi ro cao: Đối với các đơn hàng được mô
+hình cảnh báo điểm rủi ro hủy > 0.7 , hệ thống yêu cầu khách hàng đặt cọc trước một khoản phí vận
+chuyển tượng trưng (10.000 - 20.000 VNĐ) hoặc tặng voucher 5% nếu chuyển sang thanh toán trực tuyến.
+2. T ối ưu hóa thời gian giao hàng chặng cuối (Last-mile Delivery): Vì thời gian giao hàng dự kiến
+kéo dài là nguyên nhân hàng đầu khiến khách đổi ý, công ty cần tái phân bổ kho hàng về gần các cụm dân
+cư lớn để đảm bảo giao trong vòng 24 - 48 giờ.
+3. Xây dựng quy trình chăm sóc tự động qua tin nhắn thông minh: Tự động gửi thông báo hành
+trình đơn hàng qua Zalo Notification Service (ZNS) theo từng mốc để giữ sự tương tác liên tục với người
+mua.
+7.3 Những hạn chế còn tồn tại và bài học kinh nghiệm
+• Hạn chế của mô hình hiện tại: Tập dữ liệu chưa ghi nhận lịch sử tương tác chăm sóc khách hàng trước
+đó; dữ liệu thời tiết và điều kiện giao thông đột xuất chưa được tích hợp.
+• Bài học thu nhận của nhóm:
+– Hiểu rõ quy trình xử lý dữ liệu lớn trên nền tảng đám mây Databricks, không còn e ngại khi xử lý
+các bảng dữ liệu hàng triệu dòng.
+– Nắm vững kiến trúc Medallion (Bronze - Silver - Gold) và cách kết hợp Spark SQL với Spark MLlib.
+– Rèn luyện tư duy kinh doanh: Làm dữ liệu không phải chỉ để tìm độ chính xác phần trăm, mà là để
+tạo ra giải pháp cụ thể giúp doanh nghiệp tăng trưởng và cắt giảm chi phí.
+8
+
+=== PAGE 9 ===
+8 Danh mục tài liệu tham khảo
+1. Databricks Documentation (2024). Introduction to Delta Lake and Apache Spark MLlib .
+2. Apache Spark Organization. Spark SQL, DataFrames and Datasets Guide .
+3. Giáo trình học phần: Dữ liệu lớn và Trí tuệ nhân tạo trong kinh doanh - Chương trình Samsung Innovation
+Campus.
+4. Nguồn tập dữ liệu: [Ghi rõ đường link trang web cung cấp dữ liệu, ví dụ Kaggle E-Commerce Dataset].
+9
+

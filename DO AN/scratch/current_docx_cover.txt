@@ -1,0 +1,24 @@
+=== PARAGRAPHS TRUOC BANG 0 ===
+P0: TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ TPHCM
+KHÓA HỌC BIGDATA UFM_BD2
+P1: BÁO CÁO ĐỒ ÁN CUỐI KHÓA BIG DATA
+P2: ĐỀ TÀI: 
+DỰ ĐOÁN RỦI RO GIAO HÀNG TRỄ
+TRONG CHUỖI CUNG ỨNG THIẾT BỊ ĐIỆN TỬ TOÀN CẦU 
+CỦA SAMSUNG ELECTRONICS
+P3: ⚖️ TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM HỌC THUẬT (ACADEMIC DISCLAIMER):
+Hệ thống mô phỏng và đề tài nghiên cứu này được thực hiện hoàn toàn vì mục đích học thuật trong khuôn khổ môn học Dữ Liệu Lớn (BigData). Toàn bộ số liệu và kịch bản vận hành được tạo dựng theo phương pháp mô phỏng học thuật chuẩn hóa (Synthetic Benchmark) dựa trên chuẩn chuỗi cung ứng quốc tế DataCo, không sử dụng dữ liệu bảo mật nội bộ và KHÔNG đại diện cho phát ngôn chính thức của Tập đoàn Samsung Electronics.
+P4: 
+P5: LỜI CẢM ƠN
+
+=== BANG DAU TIEN (TABLE 0) ===
+Row 0: ['• Giảng viên hướng dẫn:', 'Trần Mạnh Tường']
+Row 1: ['• Người thực hiện đề tài:', 'Đinh Nguyễn Huyền Trang']
+Row 2: ['• Mã số sinh viên (MSSV):', '2403700115']
+Row 3: ['• Trường đại học:', 'Trường Đại học Quản lý và Công nghệ TPHCM']
+Row 4: ['• Tên môn học:', 'Dữ Liệu Lớn (BigData)']
+Row 5: ['• Khóa học đào tạo:', 'BigData UFM_BD2 (Samsung Innovation Campus - SIC)']
+Row 6: ['• Nền tảng thực thi:', 'Databricks Lakehouse Platform  (Databricks Community Cloud)']
+Row 7: ['• Kiến trúc luồng dữ liệu:', 'Medallion Lakehouse Architecture  (Bronze - Silver - Gold Delta Tables)']
+Row 8: ['• Quy mô tập dữ liệu:', '500.000 dòng dữ liệu đơn hàng chuỗi cung ứng toàn cầu, 22 trường thuộc tính (133.5 MB)']
+Row 9: ['• Link Dashboard Online:', 'https://myth-adjacent-polar-gratuit.trycloudflare.com']

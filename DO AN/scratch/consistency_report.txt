@@ -1,0 +1,24 @@
+=== 1. KIỂM TRA TÊN MÔN HỌC & ĐỀ TÀI THEO AGENTS.MD ===
+03_Bao_Cao_Tieu_Luan/BAO_CAO_DO_AN_BIGDATA_LATE_DELIVERY.md: Có dính AI/Trí tuệ nhân tạo vào tên môn học: []
+  Samsung Innovation Campus matches: 2
+03_Bao_Cao_Tieu_Luan/export_bao_cao_chinh_thuc_docx.py: Có dính AI/Trí tuệ nhân tạo vào tên môn học: []
+  Samsung Innovation Campus matches: 3
+04_Tai_Lieu_QMD/Do_An_BigData_Late_Delivery.qmd: Có dính AI/Trí tuệ nhân tạo vào tên môn học: []
+  Samsung Innovation Campus matches: 1
+
+=== 2. KIỂM TRA ĐÁNH SỐ BẢNG VÀ HÌNH (FIGURES & TABLES) TRONG MARKDOWN ===
+Bảng trong TOC: ['Bảng 1.1', 'Bảng 1.4', 'Bảng 1.5', 'Bảng 3.1', 'Bảng 3.2', 'Bảng 3.3', 'Bảng 3.4', 'Bảng 4.1', 'Bảng 4.2', 'Bảng 4.5']
+Bảng trong thân bài: ['Bảng 3.1', 'Bảng 3.2', 'Bảng 3.3', 'Bảng 3.4', 'Bảng 4.1']
+Hình trong TOC: ['Hình 3.1', 'Hình 4.1', 'Hình 4.2', 'Hình 4.3', 'Hình 4.4', 'Hình 4.5']
+Hình trong thân bài: ['Hình 3.1', 'Hình 4.1', 'Hình 4.2', 'Hình 4.3', 'Hình 4.4', 'Hình 4.5', 'Hình 4.6']
+
+=== 3. KIỂM TRA SỐ LIỆU TOÁN HỌC & LOGIC ===
+Tổng đơn theo 4 phương thức vận chuyển: 500,000 (Kỳ vọng: 500,000)
+Tổng đơn theo 5 hãng vận tải: 500,000 (Kỳ vọng: 500,000)
+Tổng đơn theo 4 trạng thái IoT: 500,000 (Kỳ vọng: 500,000)
+Tổng đơn Train + Test: 500,000 (Kỳ vọng: 500,000)
+Tính toán tài chính:
+  500,000 * 57.8% = 289,000 đơn trễ
+  289,000 * $300 = $86,700,000 (tương đương 86.7 triệu USD)
+  Tiết kiệm 25%: $21,500,000 (21.5 triệu USD)
+  Tiết kiệm 35%: $30,100,000 (30.1 triệu USD)

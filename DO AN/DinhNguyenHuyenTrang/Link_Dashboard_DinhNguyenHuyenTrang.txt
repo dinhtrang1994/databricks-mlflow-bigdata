@@ -1,0 +1,27 @@
+========================================================================================
+HỆ THỐNG DASHBOARD PHÂN TÍCH RỦI RO CHUỖI CUNG ỨNG SAMSUNG (SCM CONTROL TOWER)
+SINH VIÊN: ĐINH NGUYỄN HUYỀN TRANG | MSSV: 2403700115 | GVHD: TRẦN MẠNH TƯỜNG
+========================================================================================
+
+Kính gửi Thầy Trần Mạnh Tường, Thầy có thể trải nghiệm Dashboard qua 2 cách tiện lợi:
+
+----------------------------------------------------------------------------------------
+CÁCH 1: TRUY CẬP TRỰC TUYẾN QUA ĐƯỜNG LINK ONLINE (HTTPS)
+----------------------------------------------------------------------------------------
+👉 Đường dẫn Online: https://deal-college-themes-newly.trycloudflare.com
+• Mở được trên mọi thiết bị: Máy tính, iPad, Điện thoại di động.
+• Bảo mật mã hóa SSL 100%.
+
+----------------------------------------------------------------------------------------
+CÁCH 2: MỞ TRỰC TIẾP TRÊN TRÌNH DUYỆT (1-CLICK OFFLINE - KHÔNG LO LỖI KẾT NỐI MẠNG)
+----------------------------------------------------------------------------------------
+👉 Trong thư mục nộp bài 'DinhNguyenHuyenTrang', Thầy chỉ cần NHẤP ĐÚP CHUỘT VÀO FILE:
+   >>> Mo_Dashboard_DinhNguyenHuyenTrang.html <<<
+
+• File sẽ mở ngay lập tức trên trình duyệt Chrome / Microsoft Edge / Cốc Cốc.
+• Hoạt động hoàn hảo 100% với Dual-Engine tích hợp sẵn (không cần cài đặt phần mềm,
+  không phụ thuộc mạng internet, không lo lỗi đường truyền).
+• Đầy đủ toàn bộ tính năng: Thẻ chỉ số KPI 500K dòng dữ liệu, Biểu đồ phân tích Chart.js,
+  Mô phỏng dự đoán xác suất trễ bằng AI thời gian thực, Lọc và tìm kiếm vận đơn.
+
+========================================================================================

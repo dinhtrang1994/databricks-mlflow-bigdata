@@ -1,0 +1,253 @@
+---
+title: "Buổi 19 — Machine Learning trên Đám mây (AWS SageMaker, Azure ML) & Cấu trúc Dữ liệu Phân tán Spark MLlib (Sinh viên)"
+subtitle: "Big Data Modeling and AI"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 2) Phân tích được kiến trúc và hệ sinh thái MLOps trên nền tảng đám mây công cộng (AWS SageMaker và Microsoft Azure Machine Learning Studio), hiểu rõ các thành phần: Data Wrangler, Ground Truth, Training Pipelines và Endpoints.
+2. (CLO 2) So sánh được bài toán chi phí và vận hành giữa hai mô hình: Thuê dịch vụ AI được quản trị hoàn toàn trên Cloud (Fully-managed Cloud ML) so với Tự triển khai cụm mã nguồn mở Apache Spark trên hạ tầng riêng (Self-hosted Spark Cluster).
+3. (CLO 3) Giải thích được cơ chế biểu diễn dữ liệu phân tán trong Apache Spark MLlib: Phân biệt chính xác giữa Vector dày đặc (Dense Vector) và Vector thưa thớt (Sparse Vector).
+4. (CLO 3) Phân loại và giải thích được trường hợp ứng dụng của các loại Ma trận phân tán (Distributed Matrix: RowMatrix, IndexedRowMatrix, CoordinateMatrix, BlockMatrix) khi xử lý tập dữ liệu hàng tỷ chiều.
+
+**Thời gian tự học ước tính:** ~4.5 giờ
+
+**Hình thức kiểm tra trên lớp:** So sánh trade-off kiến trúc qua bảng biểu và phân tích tình huống chọn giải pháp ML cho startup vs. tập đoàn tài chính + Vấn đáp phân biệt cấu trúc bộ nhớ của Dense/Sparse Vector và Distributed Matrix.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Machine Learning trên Cloud & Cấu trúc Dữ liệu Spark MLlib
+├── 1. Hệ sinh thái MLOps trên Cloud (AWS & Azure)  ⭐⭐⭐
+│   ├── Khái niệm MLOps & Vòng đời triển khai mô hình sản xuất  ⭐⭐⭐
+│   ├── AWS SageMaker Studio: Data Wrangler, Ground Truth & Pipelines  ⭐⭐⭐
+│   ├── Azure Machine Learning: AutoML, Compute Instances & Designer  ⭐⭐⭐
+│   └── Dịch vụ AI đóng gói sẵn (Cognitive Services / Pre-trained APIs)  ⭐⭐
+├── 2. Đánh giá kinh tế: Cloud ML vs. Self-hosted Cluster  ⭐⭐⭐
+│   ├── Phân tích chi phí TCO (Total Cost of Ownership) & Pay-as-you-go  ⭐⭐⭐
+│   ├── Khóa chặt nhà cung cấp (Vendor Lock-in) & Quyền riêng tư dữ liệu  ⭐⭐
+│   └── Mô hình Hybrid Cloud: Xử lý thô trên On-premise, Huấn luyện trên Cloud  ⭐⭐
+└── 3. Cấu trúc dữ liệu phân tán trong Spark MLlib  ⭐⭐⭐
+    ├── Vector cục bộ: Dense Vector vs. Sparse Vector  ⭐⭐⭐
+    ├── Cấu trúc điểm gắn nhãn: LabeledPoint (Label + Feature Vector)  ⭐⭐⭐
+    ├── Ma trận cục bộ (Local Matrix: Dense & Sparse)  ⭐⭐
+    └── Ma trận phân tán (Distributed Matrix) trên cụm máy chủ  ⭐⭐⭐
+        ├── RowMatrix (Ma trận theo hàng, không lưu chỉ số)  ⭐⭐
+        ├── IndexedRowMatrix (Ma trận gắn chỉ số dòng định danh)  ⭐⭐⭐
+        ├── CoordinateMatrix (Ma trận tọa độ cho dữ liệu cực thưa)  ⭐⭐⭐
+        └── BlockMatrix (Ma trận chia khối phục vụ đại số tuyến tính)  ⭐⭐
+```
+
+*⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm*
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước.
+
+---
+
+### Khái niệm 1: Nền tảng MLOps trên Cloud (AWS SageMaker & Azure ML) ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *IBM Technology: What is SageMaker?* & *What is MLOps?* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích khái niệm MLOps và các dịch vụ nền tảng AI như AWS SageMaker / Azure Machine Learning bằng một ẩn dụ kinh doanh. Ví dụ: Hãy ví việc một doanh nghiệp tự huấn luyện mô hình ML thủ công trên máy tính giống như việc một quán ăn tự đi chợ, tự chế biến từng đĩa thức ăn; còn SageMaker giống như một dây chuyền bếp trung tâm công nghiệp tự động hóa từ khâu sơ chế nguyên liệu (Data Wrangler), kiểm định chất lượng (Ground Truth) đến đóng gói giao hàng (Model Endpoint). Hãy giải thích thật dễ hiểu cho sinh viên kinh tế."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao các doanh nghiệp không chỉ huấn luyện mô hình một lần bằng Jupyter Notebook trên máy cá nhân rồi đem dùng mãi mãi mà phải xây dựng hệ thống MLOps trên Cloud? Khái niệm 'Data Drift' (Trôi dạt dữ liệu) và 'Model Drift' (Suy thoái chất lượng mô hình) trong môi trường kinh doanh thực tế là gì?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Một chuỗi bán lẻ thời trang lớn tại Việt Nam (như Routine hoặc Coolmate) muốn tự động hóa việc gợi ý kích cỡ và mẫu mã quần áo cho khách hàng. Nếu họ sử dụng AWS SageMaker hoặc Azure ML thay vì tự xây dựng phòng máy chủ riêng, họ sẽ tiết kiệm được những chi phí vận hành nào và rút ngắn thời gian thử nghiệm sản phẩm mới ra sao?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Rủi ro lớn nhất về mặt tài chính và công nghệ khi doanh nghiệp phụ thuộc 100% vào các dịch vụ Machine Learning độc quyền trên Cloud (như SageMaker, Azure ML) là gì? Hãy phân tích rủi ro 'Bẫy chi phí đám mây' (Cloud Cost Shock) và 'Khóa chặt nhà cung cấp' (Vendor Lock-in)."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai một Giám đốc Công nghệ (CTO) đang phỏng vấn tôi. Hãy đưa ra một bài toán: 'Công ty chúng ta là một startup fintech tại Việt Nam có ngân sách hạn hẹp và đang băn khoăn giữa việc thuê AWS SageMaker hay tự dựng một cụm Apache Spark mã nguồn mở trên máy chủ ảo giá rẻ'. Hãy ĐỐ TÔI phân tích trade-off và đưa ra khuyến nghị. Chờ tôi trả lời rồi phản biện."
+
+---
+
+### Khái niệm 2: Cấu trúc Dữ liệu Phân tán Spark MLlib — Dense Vector vs. Sparse Vector ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Apache Spark MLlib Data Types Overview* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích sự khác nhau giữa Dense Vector (Vector dày đặc) và Sparse Vector (Vector thưa thớt) trong Spark MLlib bằng một ẩn dụ kinh doanh. Ví dụ: Hãy ví một giỏ hàng mua sắm tại siêu thị chứa 100,000 mặt hàng khác nhau nhưng một khách hàng chỉ mua 3 món. Cách lưu trữ Sparse Vector giúp tiết kiệm bộ nhớ RAM của máy chủ như thế nào?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Trong các bài toán kinh tế như Xử lý ngôn ngữ tự nhiên (Bag-of-Words / TF-IDF) hoặc Lịch sử mua hàng của khách hàng (User-Item Matrix), tại sao phần lớn các giá trị trong bảng dữ liệu lại bằng 0? Nếu Spark MLlib dùng Dense Vector để lưu trữ 1 triệu khách hàng với 50,000 sản phẩm thì máy chủ sẽ gặp sự cố gì (Out-of-Memory)?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Cấu trúc `LabeledPoint` trong PySpark kết hợp giữa Label (Nhãn mục tiêu) và Feature Vector (Vector đặc trưng) như thế nào? Cho một ví dụ về mã hóa hồ sơ sinh viên gồm: Điểm GPA (2.8), Số tín chỉ nợ (3), Điểm rèn luyện (75) và Nhãn tốt nghiệp đúng hạn (1.0). Viết cấu trúc `LabeledPoint` tương ứng trong Python."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Khi nào việc chuyển đổi sang Sparse Vector lại KHÔNG TIẾT KIỆM BỘ NHỚ mà ngược lại còn làm chương trình chạy chậm hơn và tốn dung lượng hơn so với Dense Vector? Hãy phân tích ngưỡng mật độ phần tử khác 0 (Sparsity threshold)."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai chuyên gia Big Data. Cho tôi một vector gồm 10 phần tử: `[0, 0, 0, 7.5, 0, 0, 0, 0, 12.0, 0]`. Hãy ĐỐ TÔI biểu diễn vector này dưới dạng Sparse Vector trong PySpark (gồm kích thước, mảng chỉ số index, và mảng giá trị values). Chờ tôi trả lời rồi kiểm tra tính chính xác."
+
+---
+
+### Khái niệm 3: Ma trận Phân tán trong Spark (Distributed Matrix) ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Distributed Matrices in Apache Spark* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích tại sao khi dữ liệu ma trận lên tới hàng tỷ dòng và hàng triệu cột, một chiếc máy tính không thể chứa nổi mà phải dùng Ma trận phân tán (Distributed Matrix) trên cụm Apache Spark? Hãy dùng hình ảnh chia một bảng tính Excel khổng lồ thành nhiều trang nhỏ lưu rải rác trên nhiều máy tính."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Phân biệt sự khác nhau cốt lõi về cấu trúc và trường hợp sử dụng giữa 4 loại ma trận phân tán trong Spark:
+     > 1. `RowMatrix`
+     > 2. `IndexedRowMatrix`
+     > 3. `CoordinateMatrix`
+     > 4. `BlockMatrix`
+     > Tại sao khi cần tính toán nhân ma trận lớn ta phải chuyển sang `BlockMatrix`?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Trong bài toán gợi ý phim của VieON hoặc bài toán gợi ý sản phẩm của Tiki với 10 triệu người dùng và 500,000 sản phẩm:
+     > - Loại ma trận nào trong 4 loại trên là phù hợp nhất để lưu trữ ma trận đánh giá (User-Item Rating Matrix)?
+     > - Giải thích lý do tại sao CoordinateMatrix (lưu theo bộ ba: row_id, col_id, value) lại tối ưu trong trường hợp này."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Chi phí mạng (Network Shuffle overhead) khi thực hiện các phép toán đại số trên Ma trận phân tán là gì? Tại sao các kỹ sư dữ liệu luôn cố gắng tránh việc nhân hai ma trận phân tán kích thước lớn nếu không thực sự cần thiết?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai người phỏng vấn. Hãy đưa ra một tình huống: Doanh nghiệp có bảng dữ liệu điểm tín dụng của 50 triệu khách hàng, trong đó mỗi dòng bắt buộc phải gắn liền với Mã định danh căn cước công dân (Citizen ID) để truy xuất kết quả. Hãy ĐỐ TÔI nên chọn RowMatrix hay IndexedRowMatrix và giải thích lý do. Chờ tôi phản hồi rồi nhận xét."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+### Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)
+
+1. **AWS SageMaker & Nền tảng Cloud Machine Learning**
+   - Video: *IBM Technology: What is Amazon SageMaker?*
+   - Link: https://www.youtube.com/watch?v=kYkyrFqL_5o
+   - Trọng tâm: Tổng quan về kiến trúc SageMaker, Studio, Data Wrangler và quy trình triển khai endpoint.
+
+2. **Khái niệm MLOps trong Doanh nghiệp**
+   - Video: *IBM Technology: What is MLOps? Machine Learning Operations Explained*
+   - Link: https://www.youtube.com/watch?v=1u_uU_4g_1k
+   - Trọng tâm: Hiểu vòng đời quản trị mô hình từ dữ liệu, huấn luyện đến giám sát drift.
+
+3. **Microsoft Azure Machine Learning Overview**
+   - Video: *Microsoft Azure: Azure Machine Learning Introduction*
+   - Link: https://www.youtube.com/watch?v=x7E2Q8H74_Y
+   - Trọng tâm: Trải nghiệm giao diện Azure ML Studio, Compute Instances và AutoML.
+
+4. **Cấu trúc Dữ liệu Phân tán trong Apache Spark MLlib**
+   - Video: *Apache Spark MLlib & Distributed Vectors Tutorial*
+   - Link: https://www.youtube.com/watch?v=yW6pT_OQo_g
+   - Trọng tâm: Hiểu cấu trúc Dense Vector, Sparse Vector và cách lưu trữ dữ liệu ma trận trên cụm phân tán.
+
+### Tài liệu tham khảo học liệu mở (Miễn phí)
+
+- Apache Spark Official Documentation: *MLlib Data Types and Linear Algebra* — [https://spark.apache.org/docs/latest/ml-features.html](https://spark.apache.org/docs/latest/ml-features.html)
+- AWS Official Architecture Center: *Machine Learning on AWS Best Practices* — [https://aws.amazon.com/architecture/machine-learning/](https://aws.amazon.com/architecture/machine-learning/)
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép 3 prompt sau vào ChatGPT/Gemini để làm bài tập phân tích kiến trúc:
+
+1. **Prompt 1: Phân tích TCO & Lựa chọn công nghệ (Áp dụng)**
+
+   > "Một công ty bảo hiểm xe cơ giới tại Việt Nam có 5 triệu hợp đồng cần xây dựng mô hình dự báo bồi thường tai nạn. Hãy lập bảng so sánh chi phí và nguồn lực trong 1 năm giữa:
+   > - Phương án A: Thuê dịch vụ AWS SageMaker (Serverless / Managed Endpoints).
+   > - Phương án B: Tự thuê cụm máy chủ ảo EC2 và cài đặt Apache Spark mã nguồn mở để chạy.
+   > Phân tích theo các tiêu chí: Chi phí bản quyền/hạ tầng, Chi phí nhân sự DevOps/Data Engineer, Tốc độ đưa mô hình ra thị trường và Khả năng kiểm soát an toàn thông tin theo quy định Ngân hàng Nhà nước."
+
+2. **Prompt 2: Thiết kế cấu trúc dữ liệu thưa trong Spark (Thiết kế)**
+
+   > "Giả sử bạn đang thiết kế dữ liệu đầu vào cho hệ thống phân loại tin nhắn rác (Spam Detection) trên Spark MLlib. Từ điển từ vựng của hệ thống gồm 20,000 từ phổ biến. Một tin nhắn cụ thể có nội dung: 'Chuc mung ban da trung thuong' chỉ kích hoạt 6 từ ở các vị trí index: [120, 450, 2300, 8910, 14500, 18200] với tần suất xuất hiện đều là 1.0.
+   > 1. Hãy viết đoạn code Python khởi tạo đối tượng `SparseVector` và `LabeledPoint` (với nhãn Spam = 1.0) trong PySpark.
+   > 2. Tính toán lượng bộ nhớ (ước tính) tiết kiệm được khi dùng SparseVector thay vì DenseVector kích thước 20,000 cho 10 triệu tin nhắn."
+
+3. **Prompt 3: Phản biện kiến trúc & Bảo mật Cloud (Phản biện / Challenge)**
+
+   > "Ban Giám đốc một ngân hàng thương mại đề xuất đưa toàn bộ 10 triệu bản ghi dữ liệu lịch sử giao dịch và số dư tài khoản của khách hàng lên dịch vụ Azure Machine Learning để chạy thuật toán gợi ý gói vay.
+   > Đóng vai Giám đốc An toàn Thông tin (CISO), hãy chỉ ra 3 rủi ro pháp lý và kỹ thuật nghiêm trọng của phương án này (về bảo mật dữ liệu định danh PII, chủ quyền dữ liệu theo Nghị định 13/2023/NĐ-CP của Việt Nam, và chi phí truyền tải dữ liệu Egress Cost khi tải dữ liệu lớn lên/xuống Cloud)."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. **(R/U)** Phân biệt sự khác nhau giữa Dense Vector và Sparse Vector trong Apache Spark MLlib. Cú pháp khởi tạo một `SparseVector` trong PySpark gồm những tham số bắt buộc nào?
+2. **(R/U)** Nêu tên và chức năng chính của 3 dịch vụ thành phần trong hệ sinh thái AWS SageMaker (Ví dụ: Data Wrangler, Ground Truth, Pipelines).
+3. **(Ap)** Cho một mảng đặc trưng gồm 1,000 chiều của một khách hàng mua sắm online, trong đó chỉ có 3 sản phẩm có giá trị mua hàng: Sản phẩm ở vị trí index 12 có giá trị 250,000 VNĐ; index 405 có giá trị 120,000 VNĐ; index 890 có giá trị 500,000 VNĐ; tất cả 997 vị trí còn lại đều bằng 0. Hãy viết cấu trúc biểu diễn vector này dưới dạng Sparse Vector.
+4. **(Ap)** Một sàn thương mại điện tử cần lưu trữ ma trận tương tác giữa 2 triệu người dùng và 100,000 mặt hàng (User-Item Matrix). Giữa `RowMatrix`, `IndexedRowMatrix` và `CoordinateMatrix`, loại ma trận nào là tối ưu nhất? Giải thích tại sao.
+5. **(An/Ev)** So sánh sự đánh đổi giữa việc sử dụng Dịch vụ AI đóng gói sẵn (như Azure Cognitive Services: Vision/Speech APIs) và việc Tự xây dựng mô hình học máy tùy biến trên Spark MLlib. Khi nào doanh nghiệp nên mua (Buy/SaaS) và khi nào nên tự xây (Build)?
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Hình thức nộp:** File Markdown (`session-19-baocao.md`) hoặc file PDF xuất từ Quarto.
+- **Nội dung bắt buộc:**
+  1. Câu trả lời hoàn chỉnh cho 5 câu hỏi ở **Phần 6**.
+  2. Báo cáo phản hồi khi thực hiện **Prompt 2 và Prompt 3** ở Phần 5.
+  3. Ghi chép câu hỏi thắc mắc về sự khác biệt giữa các loại Ma trận phân tán để trao đổi trên lớp.
+- **Thời hạn nộp:** Trước 22:00 ngày hôm trước buổi học chính thức.

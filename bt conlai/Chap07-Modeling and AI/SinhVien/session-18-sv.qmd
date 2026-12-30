@@ -1,0 +1,306 @@
+---
+title: "Buổi 18 — Nền tảng Machine Learning & Các thuật toán kinh điển trong kinh doanh (Sinh viên)"
+subtitle: "Big Data Modeling and AI"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 1) Phân biệt được ba trường phái học máy chính: Học có giám sát (Supervised Learning), Học không giám sát (Unsupervised Learning) và Học tăng cường (Reinforcement Learning) thông qua các bài toán thực tế trong kinh doanh.
+2. (CLO 1) Giải thích được quy trình chuẩn phát triển mô hình Machine Learning (Problem Definition $\to$ Data Preparation $\to$ Modeling $\to$ Evaluation $\to$ Deployment) và phân biệt rõ Parameters với Hyperparameters.
+3. (CLO 1) Trình bày được nguyên lý hoạt động, ưu nhược điểm và ứng dụng kinh tế của các thuật toán kinh điển: Hồi quy Logistic (Logistic Regression), Cây quyết định (Decision Tree), Rừng ngẫu nhiên (Random Forest), và Phân cụm K-Means.
+4. (CLO 1) Phân tích được hiện tượng Quá khớp (Overfitting), Dưới khớp (Underfitting), sự đánh đổi Bias-Variance (Độ chệch - Phương sai) và áp dụng được kỹ thuật K-Fold Cross-Validation để đánh giá mô hình.
+
+**Thời gian tự học ước tính:** ~5.0 giờ
+
+**Hình thức kiểm tra trên lớp:** Thảo luận tình huống (mini-case) chọn thuật toán tối ưu cho bài toán thẩm định hạn mức tín dụng ngân hàng + Quiz trắc nghiệm đánh giá hiện tượng Overfitting và phân tích ma trận nhầm lẫn (Confusion Matrix).
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Nền tảng Machine Learning trong Kinh doanh
+├── 1. Tổng quan & Bản chất Machine Learning  ⭐⭐⭐
+│   ├── Mối quan hệ giữa AI, Machine Learning & Deep Learning  ⭐⭐
+│   ├── Khung quy trình ML Workflow 6 bước  ⭐⭐⭐
+│   └── Tham số mô hình (Parameters) vs. Siêu tham số (Hyperparameters)  ⭐⭐⭐
+├── 2. Phân loại bài toán học máy  ⭐⭐⭐
+│   ├── Học có giám sát: Phân loại (Classification) & Hồi quy (Regression)  ⭐⭐⭐
+│   ├── Học không giám sát: Phân cụm (Clustering) & Giảm chiều dữ liệu (PCA)  ⭐⭐⭐
+│   └── Học tăng cường: Tối ưu hóa chính sách thưởng/phạt trong định giá tự động  ⭐
+├── 3. Các thuật toán học máy kinh điển  ⭐⭐⭐
+│   ├── Logistic Regression & Decision Tree (Dự báo nhị phân, giải thích được)  ⭐⭐⭐
+│   ├── Random Forest (Mô hình tổ hợp Ensemble Learning, chống quá khớp)  ⭐⭐⭐
+│   ├── K-Nearest Neighbors (KNN) & Support Vector Machines (SVM)  ⭐⭐
+│   └── K-Means Clustering (Phân khúc thị trường không nhãn)  ⭐⭐⭐
+└── 4. Đánh giá & Kiểm soát chất lượng mô hình  ⭐⭐⭐
+    ├── Quá khớp (Overfitting), Dưới khớp (Underfitting) & Bias-Variance Tradeoff  ⭐⭐⭐
+    ├── K-Fold Cross-Validation & Chia tập Train/Validation/Test  ⭐⭐⭐
+    ├── Ma trận nhầm lẫn (Confusion Matrix: Accuracy, Precision, Recall, F1-Score)  ⭐⭐⭐
+    └── Nguyên lý Dao cạo Occam (Occam's Razor) trong chọn mô hình kinh doanh  ⭐⭐
+```
+
+*⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm*
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước.
+
+---
+
+### Khái niệm 1: Quy trình Machine Learning Workflow & Tham số (Parameters) vs. Siêu tham số (Hyperparameters) ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *StatQuest: Machine Learning Fundamentals* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích khái niệm Machine Learning và sự khác nhau giữa Parameter (tham số mô hình) và Hyperparameter (siêu tham số) bằng một ẩn dụ kinh doanh quen thuộc. Ví dụ: Hãy ví mô hình Machine Learning như một công thức làm bánh pizza kinh doanh, người thợ làm bánh tự điều chỉnh những gì khi học việc và người chủ tiệm quyết định những gì trước khi mở bán?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao trong khoa học dữ liệu, người ta không dùng các quy tắc cứng nhắc (If-Else) mà phải chuyển sang học máy (Machine Learning)? Trong quy trình 6 bước từ Problem Definition đến Deployment, bước nào ngốn nhiều thời gian và chi phí nhất của doanh nghiệp? Tại sao?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Cho tôi 2 ví dụ thực tế về cách các doanh nghiệp fintech hoặc thương mại điện tử tại Việt Nam (như MoMo, VPBank, Tiki) thiết lập quy trình Machine Learning để chấm điểm tín dụng hoặc phát hiện gian lận giao dịch. Nếu phân biệt sai giữa Feature và Label ở bước Data Preparation thì hậu quả kinh tế sẽ là gì?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu chí mạng của việc phụ thuộc hoàn toàn vào Machine Learning là gì? Hãy đưa ra 1 tình huống cụ thể trong quản trị kinh doanh mà doanh nghiệp tuyệt đối KHÔNG NÊN dùng Machine Learning phức tạp (hộp đen) mà nên dùng quy tắc logic đơn giản hoặc quyết định của chuyên gia, và giải thích tại sao."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai một Giám đốc Dữ liệu (Chief Data Officer) đang phỏng vấn ứng viên kinh tế vào vị trí Business Analyst. Hãy đưa ra một bài toán kinh doanh ngắn về dự đoán tỷ lệ khách hàng hủy dịch vụ (Churn Rate) và ĐỐ TÔI: 'Đâu là Label, đâu là Features, và đâu là Hyperparameter cần tinh chỉnh?'. Hãy chờ tôi trả lời rồi mới đưa ra nhận xét chi tiết."
+
+---
+
+### Khái niệm 2: Phân loại bài toán Supervised (Phân loại vs. Hồi quy) & Unsupervised Learning ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *StatQuest: Supervised vs Unsupervised Learning* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích sự khác biệt giữa Học có giám sát (Supervised Learning: Phân loại & Hồi quy) và Học không giám sát (Unsupervised Learning: Phân cụm) bằng một ví dụ về phân tích thị trường bán lẻ cho một bạn sinh viên năm 2 kinh tế chưa từng học code."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Điểm khác biệt cốt lõi nhất về mặt dữ liệu đầu vào giữa Phân loại (Classification), Hồi quy (Regression) và Phân cụm (Clustering) là gì? Tại sao việc dán nhãn dữ liệu (Data Labeling) cho bài toán Supervised lại đắt đỏ nhất trong các dự án AI hiện đại?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Hãy phân tích bài toán thực tế của chuỗi siêu thị Bách Hóa Xanh hoặc WinCommerce:
+     > a) Khi nào họ dùng Hồi quy (Regression)?
+     > b) Khi nào họ dùng Phân loại (Classification)?
+     > c) Khi nào họ dùng Phân cụm (Clustering)?
+     > Mô tả rõ biến đầu vào và biến mục tiêu cho từng trường hợp."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Cạm bẫy lớn nhất khi áp dụng Phân cụm (Clustering như K-Means) trong phân khúc khách hàng là gì? Hãy chỉ ra trường hợp mà thuật toán chia ra 5 cụm khách hàng rất đẹp về mặt toán học nhưng hoàn toàn vô dụng hoặc gây hại cho chiến dịch Marketing của doanh nghiệp."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai chuyên gia AI phỏng vấn tôi. Hãy đưa ra 3 bài toán kinh doanh thực tế nhưng cố tình mô tả lắt léo, sau đó yêu cầu tôi xác định bài toán đó thuộc loại nào: Binary Classification, Multi-class Classification, Regression hay Clustering. Chờ tôi trả lời từng câu rồi chữa bài."
+
+---
+
+### Khái niệm 3: Thuật toán Cây quyết định (Decision Tree), Random Forest & Logistic Regression ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *StatQuest: Decision Trees & Random Forests* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy dùng ẩn dụ một hội đồng thẩm định tín dụng gồm 100 chuyên gia để giải thích tại sao Rừng ngẫu nhiên (Random Forest) lại đưa ra quyết định chuẩn xác và ổn định hơn hẳn so với việc chỉ nghe theo 1 chuyên gia (1 Cây quyết định đơn lẻ - Decision Tree)."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Thuật toán Logistic Regression dùng hàm Sigmoid để chuyển đổi điểm số thành xác suất từ 0 đến 1 như thế nào? Tại sao trong ngành ngân hàng và bảo hiểm, người ta vẫn chuộng Logistic Regression và Decision Tree hơn các mô hình Deep Learning phức tạp?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Tại một công ty bảo hiểm nhân thọ ở Việt Nam, khi cần xây dựng mô hình tự động duyệt hồ sơ bồi thường viện phí, mô hình Decision Tree giúp bộ phận Pháp chế và Chăm sóc khách hàng giải trình lý do từ chối bồi thường như thế nào?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu chí mạng của Decision Tree là gì (tại sao nó dễ bị Overfitting)? Khi nào việc sử dụng Random Forest lại gây khó khăn lớn cho doanh nghiệp do đánh mất 'tính minh bạch giải trình' (Explainable AI) trước các cơ quan thanh tra tài chính?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Hãy đóng vai nhà quản lý rủi ro ngân hàng. Đưa ra một tình huống: Doanh nghiệp muốn dự đoán khả năng vỡ nợ của 50,000 khách hàng vay tiêu dùng. Hãy ĐỐ TÔI lựa chọn giữa Logistic Regression và Random Forest, kèm theo việc phân tích trade-off giữa độ chính xác và tính giải trình pháp lý. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+### Khái niệm 4: Quá khớp (Overfitting), Đánh đổi Bias-Variance & K-Fold Cross-Validation ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *StatQuest: Bias and Variance* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích hiện tượng Overfitting (Quá khớp) và Underfitting (Dưới khớp) bằng hình ảnh một học sinh học tủ học vẹt đề cương cũ so với một học sinh hiểu bản chất kiến thức khi bước vào phòng thi đại học."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Sự đánh đổi giữa Bias (Độ chệch) và Variance (Phương sai) thể hiện điều gì trong thiết kế mô hình học máy? Tại sao kỹ thuật K-Fold Cross-Validation lại giúp doanh nghiệp kiểm định chính xác mô hình có bị 'học vẹt' dữ liệu quá khứ hay không?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Một công ty chứng khoán tại Việt Nam xây dựng mô hình dự báo giá cổ phiếu đạt độ chính xác 99% trên tập dữ liệu lịch sử năm 2020-2021, nhưng khi đưa vào giao dịch thực tế năm 2022 thì thua lỗ nặng nề. Hãy dùng khái niệm Overfitting và Data Leakage để giải thích nguyên nhân thất bại này."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Trong bài toán dữ liệu mất cân bằng nghiêm trọng (Imbalanced Data) như phát hiện gian lận thẻ tín dụng (chỉ có 0.01% giao dịch là gian lận), tại sao chỉ số Accuracy (Độ chính xác tổng thể) là một 'cú lừa kinh điển'? Nếu chỉ nhìn vào Accuracy thì doanh nghiệp sẽ gánh chịu tổn thất thế nào?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai người phỏng vấn. Hãy cho tôi một bảng Confusion Matrix gồm 4 chỉ số (TP, FP, TN, FN) của một mô hình phát hiện gian lận thanh toán, và yêu cầu tôi tính toán Precision, Recall và giải thích trong bài toán gian lận thì doanh nghiệp nên ưu tiên tối ưu Precision hay Recall. Hãy phản biện câu trả lời của tôi."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+### Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)
+
+1. **Machine Learning Workflow & Core Concepts**
+   - Video: *StatQuest: Machine Learning Basics*
+   - Link: https://www.youtube.com/watch?v=Gv9_4yMHFhI
+   - Trọng tâm: Hiểu cách thuật toán tìm quy luật từ dữ liệu và chuyển thành mô hình dự báo.
+
+2. **Supervised vs. Unsupervised Learning**
+   - Video: *StatQuest: Supervised vs Unsupervised Learning*
+   - Link: https://www.youtube.com/watch?v=4b5d3muPQmA
+   - Trọng tâm: Phân biệt bài toán có nhãn (Classification/Regression) và gom nhóm tự động (K-Means).
+
+3. **Decision Trees & Random Forests Explained**
+   - Video: *StatQuest: Decision Trees Clearly Explained*
+   - Link: https://www.youtube.com/watch?v=7VeUPuFGJHk
+   - Video bổ trợ: *StatQuest: Random Forests*
+   - Link: https://www.youtube.com/watch?v=J4Wdy0Wc_xQ
+   - Trọng tâm: Cơ chế phân nhánh cây, chỉ số Gini Impurity và kỹ thuật Ensemble Learning.
+
+4. **Logistic Regression & Đánh giá mô hình (ROC-AUC / Confusion Matrix)**
+   - Video: *StatQuest: Logistic Regression*
+   - Link: https://www.youtube.com/watch?v=yIYKR4sgzI8
+   - Video bổ trợ: *StatQuest: ROC and AUC*
+   - Link: https://www.youtube.com/watch?v=4jRBRDbJemM
+   - Trọng tâm: Chuyển đổi Log-odds thành xác suất và các chỉ số đo lường hiệu năng mô hình.
+
+5. **Bias-Variance Tradeoff & Overfitting**
+   - Video: *StatQuest: Bias and Variance*
+   - Link: https://www.youtube.com/watch?v=EuBBz3bI-aA
+   - Trọng tâm: Hiểu hiện tượng học vẹt dữ liệu và cách cân bằng giữa độ phức tạp mô hình và khả năng khái quát hóa.
+
+### Tài liệu tham khảo học liệu mở (Miễn phí)
+
+- Google Developers: *Machine Learning Crash Course* — [https://developers.google.com/machine-learning/crash-course](https://developers.google.com/machine-learning/crash-course)
+- Scikit-Learn Documentation: *Supervised and Unsupervised Learning Guide* — [https://scikit-learn.org/stable/user_guide.html](https://scikit-learn.org/stable/user_guide.html)
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép 3 prompt sau vào ChatGPT/Gemini để làm bài tập phân tích tình huống:
+
+1. **Prompt 1: Phân loại bài toán kinh doanh (Áp dụng)**
+
+   > "Tôi có 4 bài toán kinh doanh sau tại một chuỗi bán lẻ:
+   > 1. Dự báo doanh thu bán lẻ tháng tới dựa trên ngân sách quảng cáo và ngày lễ.
+   > 2. Phân loại email phản hồi của khách hàng là 'Tích cực', 'Tiêu cực' hay 'Khiếu nại khẩn cấp'.
+   > 3. Gom nhóm 500,000 khách hàng thành các phân khúc hành vi để gửi voucher cá nhân hóa.
+   > 4. Xác định giao dịch quét thẻ tín dụng có phải do tin tặc đánh cắp hay không.
+   > Hãy giúp tôi lập bảng phân tích: Tên bài toán, Thuộc trường phái học máy nào (Supervised/Unsupervised), Dạng bài toán (Regression/Classification/Clustering), Các biến đầu vào (Features) tiềm năng và Biến mục tiêu (Label) cần dự báo."
+
+2. **Prompt 2: Thiết kế kiến trúc giải pháp (Thiết kế)**
+
+   > "Một ngân hàng số tại Việt Nam muốn xây dựng hệ thống tự động duyệt hồ sơ vay tiêu dùng tín chấp dưới 50 triệu đồng trong vòng 5 phút.
+   > Hãy đóng vai Trưởng nhóm Khoa học Dữ liệu, hãy thiết kế giải pháp:
+   > 1. Đề xuất 8 biến đầu vào (Features) phản ánh năng lực tài chính và uy tín của người vay.
+   > 2. Lựa chọn thuật toán học máy phù hợp nhất giữa Logistic Regression, Decision Tree và Random Forest, kèm lập luận về tính chính xác và tính tuân thủ quy định pháp lý ngành ngân hàng.
+   > 3. Đề xuất quy trình kiểm thử (Validation strategy) để đảm bảo mô hình không bị thiên vị (bias) hoặc quá khớp."
+
+3. **Prompt 3: Phản biện & Bắt lỗi mô hình (Phản biện / Challenge)**
+
+   > "Nhóm phân tích dữ liệu của tôi báo cáo rằng họ vừa huấn luyện một mô hình Random Forest dự đoán khách hàng rời mạng viễn thông đạt độ chính xác (Accuracy) lên tới 98.5%. Họ đề xuất triển khai ngay lên hệ thống thật.
+   > Đóng vai một chuyên gia thẩm định mô hình khó tính, hãy chỉ ra 3 câu hỏi 'bắt bẻ' chí mạng mà tôi phải chất vấn nhóm đó (về phân phối nhãn dữ liệu, hiện tượng rò rỉ dữ liệu Data Leakage, và sự khác biệt giữa Precision/Recall trên tập Test thực tế)."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Sau khi hoàn thành tự học, hãy tự trả lời 5 câu hỏi sau mà không nhìn tài liệu:
+
+1. **(R/U)** Phân biệt sự khác nhau cơ bản giữa Tham số mô hình (Model Parameters) và Siêu tham số (Hyperparameters). Cho 1 ví dụ cụ thể với thuật toán Cây quyết định (Decision Tree).
+2. **(R/U)** Trình bày hiện tượng Quá khớp (Overfitting). Dấu hiệu nhận biết khi so sánh độ chính xác (Accuracy/Loss) trên tập Huấn luyện (Train set) và tập Kiểm thử (Test set) là gì?
+3. **(Ap)** Một ứng dụng gọi xe công nghệ muốn định giá cuốc xe linh hoạt (Dynamic Pricing) theo thời gian thực dựa trên tình trạng mưa ngập, giờ cao điểm và số lượng tài xế quanh khu vực. Đây là bài toán Hồi quy (Regression) hay Phân loại (Classification)? Hãy xác định Label và 4 Features quan trọng nhất.
+4. **(Ap)** Cho ma trận nhầm lẫn (Confusion Matrix) của một mô hình phát hiện hồ sơ xin việc giả mạo:
+   - Thực tế giả mạo & Dự đoán đúng là giả mạo (True Positive): 80
+   - Thực tế giả mạo & Dự đoán nhầm là thật (False Negative): 20
+   - Thực tế hồ sơ thật & Dự đoán nhầm là giả mạo (False Positive): 10
+   - Thực tế hồ sơ thật & Dự đoán đúng là thật (True Negative): 890
+   Hãy tính độ nhạy (Recall) và độ chính xác dự báo dương tính (Precision) của mô hình.
+
+5. **(An/Ev)** Tại sao trong ngành Y tế (chẩn đoán bệnh hiểm nghèo) và Tài chính - Ngân hàng (phát hiện rửa tiền/gian lận tín dụng), người ta thường chấp nhận hy sinh chỉ số Precision để tối đa hóa chỉ số Recall? Phân tích thiệt hại kinh tế/xã hội của hai loại sai lầm: Báo động nhầm (False Positive) và Bỏ lọt tội phạm/mầm bệnh (False Negative).
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Hình thức nộp:** File Markdown (`session-18-baocao.md`) hoặc file PDF xuất từ Quarto.
+- **Nội dung bắt buộc:**
+  1. Câu trả lời hoàn chỉnh cho 5 câu hỏi ở **Phần 6**.
+  2. Báo cáo phản hồi từ AI khi bạn thực hiện **Prompt 2 và Prompt 3** ở Phần 5.
+  3. Ghi chép ít nhất 1 bài học rút ra hoặc 1 câu hỏi thắc mắc muốn thảo luận cùng Giảng viên trên lớp.
+- **Thời hạn nộp:** Trước 22:00 ngày hôm trước buổi học chính thức.

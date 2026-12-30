@@ -1,0 +1,49 @@
+========================================================================================
+HỒ SƠ CÁC FILE NỘP ĐỒ ÁN BIG DATA
+CHƯƠNG TRÌNH SAMSUNG INNOVATION CAMPUS (SIC)
+========================================================================================
+
+ĐỀ TÀI: DỰ ĐOÁN RỦI RO GIAO HÀNG TRỄ (LATE DELIVERY RISK PREDICTION) TRONG CHUỖI CUNG ỨNG
+        THIẾT BỊ ĐIỆN TỬ TOÀN CẦU CỦA SAMSUNG ELECTRONICS
+
+• Giảng viên hướng dẫn:  Thầy Trần Mạnh Tường
+• Sinh viên thực hiện:   Đinh Nguyễn Huyền Trang
+• Mã số sinh viên:       2403700115
+• Khóa học:              Dữ Liệu Lớn (BigData) - SIC UFM_BD2
+• Trường:                Trường Đại học Quản lý và Công nghệ TPHCM
+• Nền tảng thực thi:     Databricks Lakehouse Platform (Databricks Community Edition)
+• Quy mô dữ liệu:        500.000 bản ghi Delta Lake (133.5 MB, 22 thuộc tính)
+
+----------------------------------------------------------------------------------------
+DANH MỤC CÁC TỆP TIN:
+----------------------------------------------------------------------------------------
+
+1. Bao_Cao_BigData_DinhNguyenHuyenTrang.docx:
+   - Toàn văn Báo cáo tiểu luận hoàn chỉnh (5 chương, chuẩn APA 7th, dưới 40 trang).
+   - Cơ sở lý thuyết, kiến trúc Medallion Lakehouse, phân tích Spark SQL,
+     huấn luyện Spark MLlib (Random Forest & GBT Classifier) và đề xuất quản trị SCM.
+
+2. Bao_Cao_BigData_DinhNguyenHuyenTrang.qmd:
+   - Báo cáo toàn văn định dạng Quarto Markdown (.qmd) chuẩn 100% theo mẫu của Thầy.
+   - Đồng bộ trọn vẹn nội dung từ file Word (.docx), tích hợp đầy đủ các khối mã nguồn
+     PySpark / Spark SQL và các bảng kết quả chạy thực tế trên Databricks Lakehouse.
+   - Định dạng khối lệnh tối ưu để Thầy có thể mở và chạy lại code trực tiếp trên Databricks.
+
+3. Databricks_Notebook_DinhNguyenHuyenTrang.ipynb:
+   - File Databricks Notebook hoàn chỉnh gồm 5 bước (Bronze -> Silver -> Spark SQL KPIs ->
+     Spark MLlib Pipeline -> Gold Delta Table & Business Insights).
+   - Nạp trực tiếp vào Databricks Community Edition qua tính năng Workspace -> Import.
+
+4. Mo_Dashboard_DinhNguyenHuyenTrang.html:
+   - Tệp Dashboard vận hành SCM độc lập nguyên khối (1-Click Standalone HTML).
+   - Thầy chỉ cần nhấp đúp là mở ra giao diện đầy đủ 100% màu sắc, thẻ KPI, biểu đồ phân tích
+     và mô phỏng dự báo AI trên trình duyệt mà không cần cài đặt phần mềm hay kết nối mạng.
+
+5. Link_Dashboard_DinhNguyenHuyenTrang.txt:
+   - Chứa đường link truy cập trực tuyến HTTPS của hệ thống Dashboard SCM Control Tower.
+
+6. Sinh_Du_Lieu_DinhNguyenHuyenTrang.py:
+   - Kịch bản Python tự động sinh tập dữ liệu lớn 500.000 dòng.
+
+========================================================================================
+Em xin kính chúc Thầy Trần Mạnh Tường luôn dồi dao sức khỏe và gặt hái nhiều thành công!

@@ -1,0 +1,35 @@
+Line 47: ### Bảng phân công nhiệm vụ và mức độ hoàn thành (Mục 2.1)
+Line 76:   * [4.3. Bảng Gold và Cảnh báo Lô hàng Giá trị cao bị Nguy cơ Trễ hạn](#43-bảng-gold-và-cảnh-báo-lô-hàng-giá-trị-cao-bị-nguy-cơ-trễ-hạn) (Trang 15)
+Line 90: * [**Bảng 1.1:** Bảng phân công nhiệm vụ và mức độ hoàn thành](#bảng-phân-công-nhiệm-vụ-và-mức-độ-hoàn-thành-mục-21) (Trang 3)
+Line 91: * [**Bảng 1.4:** Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)](#bảng-14-phân-tích-đặc-tính-dữ-liệu-lớn-theo-mô-hình-5vs-big-data-5vs-framework) (Trang 8)
+Line 92: * [**Bảng 1.5:** Từ điển 11 biến số cốt lõi trong chuỗi cung ứng (Data Dictionary)](#bảng-15-từ-điển-11-biến-số-cốt-lõi-trong-chuỗi-cung-ứng-data-dictionary) (Trang 9)
+Line 93: * [**Bảng 3.1:** Thống kê tỷ lệ trễ hạn theo Phương thức vận chuyển (Shipping Mode)](#bảng-31-tỷ-lệ-trễ-hạn-theo-phương-thức-vận-chuyển) (Trang 11)
+Line 94: * [**Bảng 3.2:** Đánh giá hiệu suất 5 hãng vận tải đối tác 3PL (Carrier Partner)](#bảng-32-so-sánh-tỷ-lệ-trễ-hạn-giữa-các-đơn-vị-vận-tải-đối-tác-3pl) (Trang 12)
+Line 95: * [**Bảng 3.3:** Mối quan hệ giữa cảnh báo cảm biến IoT và nguy cơ giao trễ](#bảng-33-mối-quan-hệ-giữa-cảnh-báo-cảm-biến-iot-và-nguy-cơ-giao-trễ) (Trang 12)
+Line 96: * [**Bảng 3.4:** Xếp hạng rủi ro trễ hẹn bằng Window Function (DENSE_RANK)](#bảng-34-xếp-hạng-rủi-ro-trễ-hẹn-bằng-window-function-dense_rank-theo-cơ-sở-sản-xuất) (Trang 13)
+Line 97: * [**Bảng 4.1:** Bảng tổng hợp kết quả đánh giá kỹ thuật mô hình Random Forest](#bảng-41-so-sánh-hiệu-năng-các-thuật-toán-học-máy-phân-tán-trên-spark-mllib) (Trang 14)
+Line 98: * [**Bảng 4.2:** Quản trị các lô hàng giá trị cao trích xuất từ tầng Gold Delta Table](#bảng-42-quản-trị-các-lô-hàng-giá-trị-cao-trích-xuất-từ-tầng-gold-delta-table) (Trang 15)
+Line 99: * [**Bảng 4.5:** Trọng số tầm quan trọng của Top 10 đặc trưng (Feature Importances)](#bảng-45-top-10-đặc-trưng-ảnh-hưởng-nhiều-nhất-đến-rủi-ro-trễ-hẹn-từ-random-forest) (Trang 16)
+Line 105: * [**Hình 3.1:** Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất từ Databricks](#hình-31-biểu-đồ-tỷ-lệ-trễ-hạn-theo-phương-thức-vận-chuyển-trích-xuất-từ-databricks) (Trang 11)
+Line 106: * [**Hình 4.1:** Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn](#hình-41-biểu-đồ-top-10-đặc-trưng-ảnh-hưởng-nhiều-nhất-đến-rủi-ro-trễ-hẹn) (Trang 16)
+Line 107: * [**Hình 4.2:** Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)](#hình-42-giao-diện-trung-tâm-dự-báo--điều-phối-đơn-hàng-tab-1-live-simulator) (Trang 17)
+Line 108: * [**Hình 4.3:** Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)](#hình-43-bảng-quản-trị-lô-hàng-giá-trị-cao-trích-xuất-từ-tầng-gold-delta-table-tab-2) (Trang 17)
+Line 109: * [**Hình 4.4:** Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ (Tab 4: Spark SQL EDA)](#hình-44-bảng-điều-khiển-trực-quan-hóa-số-liệu-phân-tích-nghiệp-vụ-chuỗi-cung-ứng-tab-4-spark-sql-eda) (Trang 18)
+Line 110: * [**Hình 4.5:** Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)](#hình-45-số-hóa-ba-chiến-lược-hành-động-quản-trị-scm-trên-hệ-thống-tab-5) (Trang 18)
+Line 182: *   **Gold Layer (ML & Business Insights):** Bảng dữ liệu đặc trưng đã qua tiền xử lý bởi Spark MLlib Pipeline và lưu trữ kết quả dự báo xác suất trễ hẹn cùng khuyến nghị phân luồng.
+Line 208: #### Bảng 3.1: Thống kê tỷ lệ trễ hạn theo Phương thức vận chuyển (Shipping Mode)
+Line 216: ![Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất trực tiếp từ Databricks](images/databricks_chart_cell_20.png)
+Line 218: #### Bảng 3.2: Đánh giá hiệu suất 5 hãng vận tải đối tác 3PL (Carrier Partner)
+Line 227: #### Bảng 3.3: Mối quan hệ giữa Cảnh báo cảm biến IoT và Nguy cơ giao trễ
+Line 237: #### Bảng 3.4: Xếp hạng rủi ro trễ hẹn bằng Window Function (DENSE_RANK) theo cơ sở sản xuất
+Line 267: #### Bảng 4.1: Kết quả Đánh giá Mô hình Random Forest trên Spark MLlib
+Line 274: ### 4.3. Bảng Gold và Cảnh báo Lô hàng Giá trị cao bị Nguy cơ Trễ hạn
+Line 275: Bảng Delta `late_delivery_predictions_gold` lưu trữ kết quả phân loại và xác suất rủi ro. Các lô hàng có giá trị cực lớn (> 400.000 USD) được hệ thống tự động gán nhãn cảnh báo:
+Line 312: ![Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn trích xuất từ Databricks](images/databricks_chart_cell_18.png)
+Line 314: ### 4.6. Triển khai Hệ thống Bảng Điều Khiển Quản Trị Chuỗi Cung Ứng (Samsung SCM Control Tower Dashboard)
+Line 324:     ![Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)](images/dashboard_tab1_ai_prediction.png)
+Line 328:     ![Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)](images/dashboard_tab2_gold_table.png)
+Line 332:     ![Hình 4.4: Sổ Theo dõi Vận đơn Vận hành Cục bộ và Cơ chế Giải cứu Đơn trễ (Tab 3)](images/dashboard_tab3_local_tracker.png)
+Line 334: *   **Phân hệ 4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ (Spark SQL EDA):** Tích hợp trọn vẹn 4 biểu đồ phân tích chuyên sâu trích xuất từ các câu truy vấn Spark SQL phân tán trên tập dữ liệu 500.000 dòng, bao gồm: tỷ lệ trễ theo 4 phương thức vận chuyển, xếp hạng rủi ro thị trường theo hàm cửa sổ `DENSE_RANK()`, biểu đồ tác động nhảy vọt khi kích hoạt cảm biến va đập IoT, và cơ cấu trọng số đặc trưng của mô hình Random Forest.
+Line 336:     ![Hình 4.5: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA)](images/dashboard_tab4_analytics_charts.png)
+Line 340:     ![Hình 4.6: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)](images/dashboard_tab5_strategies.png)

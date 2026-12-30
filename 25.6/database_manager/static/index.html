@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Explorer & CRUD Manager</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-database"></i>
+                <span>DATABASE MANAGER</span>
+            </div>
+            <p class="subtitle">Công cụ kết nối cơ sở dữ liệu MySQL, khám phá bảng & chèn dữ liệu dòng</p>
+        </header>
+
+        <div class="db-grid-layout">
+            <!-- Column 1: Connection Settings -->
+            <section class="card db-panel-connection">
+                <!-- Red Connect Button at the Top (matching the mockup) -->
+                <button type="button" class="btn-connect-red" onclick="connectDatabase()">
+                    connect
+                </button>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="db-host">Tên máy</label>
+                    <input type="text" id="db-host" value="localhost" placeholder="Ví dụ: localhost hoặc IP">
+                </div>
+                
+                <div class="form-group">
+                    <label for="db-username">username</label>
+                    <input type="text" id="db-username" value="root" placeholder="Username MySQL">
+                </div>
+                
+                <div class="form-group">
+                    <label for="db-password">password</label>
+                    <input type="password" id="db-password" value="root" placeholder="Mật khẩu MySQL">
+                </div>
+                
+                <div class="form-group">
+                    <label for="db-database">tên database</label>
+                    <input type="text" id="db-database" value="ecommerce_db" placeholder="Database Name">
+                </div>
+                
+                <div id="conn-status-message" class="status-badge status-idle">
+                    Chưa kết nối CSDL
+                </div>
+            </section>
+
+            <!-- Column 2: Table Selection & Table List -->
+            <section class="card db-panel-tables">
+                <div class="form-group">
+                    <label for="db-table-name">Tên table</label>
+                    <input type="text" id="db-table-name" placeholder="Nhấp chọn bảng bên dưới..." onchange="loadTableColumns()">
+                </div>
+                
+                <!-- Table list box (matching the mockup) -->
+                <div class="table-list-container">
+                    <span class="list-title">Danh sách bảng (Tables)</span>
+                    <ul id="vps-tables-list" class="list-box">
+                        <li class="empty-list-item">Vui lòng kết nối database...</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Column 3: Insert Row Form -->
+            <section class="card db-panel-insert">
+                <h2 class="card-title-sm"><i class="fa-solid fa-edit"></i> Nhập dữ liệu cột</h2>
+                
+                <div class="columns-input-grid">
+                    <!-- Column 1 -->
+                    <div class="column-group">
+                        <label id="col-label-1" for="col-input-1">Cột 1</label>
+                        <input type="text" id="col-input-1" placeholder="Giá trị">
+                    </div>
+                    <!-- Column 2 -->
+                    <div class="column-group">
+                        <label id="col-label-2" for="col-input-2">Cột 2</label>
+                        <input type="text" id="col-input-2" placeholder="Giá trị">
+                    </div>
+                    <!-- Column 3 -->
+                    <div class="column-group">
+                        <label id="col-label-3" for="col-input-3">Cột 3</label>
+                        <input type="text" id="col-input-3" placeholder="Giá trị">
+                    </div>
+                    <!-- Column 4 -->
+                    <div class="column-group">
+                        <label id="col-label-4" for="col-input-4">Cột 4</label>
+                        <input type="text" id="col-input-4" placeholder="Giá trị">
+                    </div>
+                    <!-- Column 5 -->
+                    <div class="column-group">
+                        <label id="col-label-5" for="col-input-5">Cột 5</label>
+                        <input type="text" id="col-input-5" placeholder="Giá trị">
+                    </div>
+                    <!-- Column 6 -->
+                    <div class="column-group">
+                        <label id="col-label-6" for="col-input-6">Cột 6</label>
+                        <input type="text" id="col-input-6" placeholder="Giá trị">
+                    </div>
+                </div>
+                
+                <!-- Green Add Row Button at the bottom (matching the mockup) -->
+                <button type="button" class="btn-add-row-green" onclick="insertTableRow()">
+                    Thêm hàng
+                </button>
+            </section>
+        </div>
+
+        <!-- Table content viewer -->
+        <section class="card table-card" style="margin-top: 30px;">
+            <h2 class="card-title"><i class="fa-solid fa-list"></i> Xem trước dữ liệu bảng (Tối đa 20 dòng đầu)</h2>
+            <div class="table-responsive">
+                <table id="db-preview-table">
+                    <thead>
+                        <tr id="db-preview-headers">
+                            <th style="text-align: center; color: #a0aec0;">Chưa tải dữ liệu bảng.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-preview-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 - Database Explorer & CRUD Manager. Code chạy tại Local.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

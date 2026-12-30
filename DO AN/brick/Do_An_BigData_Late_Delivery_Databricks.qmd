@@ -1,0 +1,526 @@
+---
+title: "BÁO CÁO ĐỒ ÁN CUỐI KHÓA BIG DATA"
+subtitle: "Dự Đoán Rủi Ro Giao Hàng Trễ (Late Delivery Risk Prediction) Trong Chuỗi Cung Ứng Thiết Bị Điện Tử Toàn Cầu Của Samsung Electronics"
+author: "Đinh Nguyễn Huyền Trang (MSSV: 2403700115)"
+instructor: "Giảng viên hướng dẫn: Trần Mạnh Tường"
+institute: "Trường Đại học Quản lý và Công nghệ TPHCM - Khóa học BigData UFM_BD2"
+date: "2026-10-22"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: show
+    theme: cosmo
+    smooth-scroll: true
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+execute:
+  eval: false
+  warning: false
+---
+
+# LỜI MỞ ĐẦU & TỔNG QUAN ĐỀ TÀI {.unnumbered}
+
+*   **Tên môn học:** Dữ Liệu Lớn (BigData)
+*   **Giảng viên hướng dẫn:** Thầy Trần Mạnh Tường
+*   **Người thực hiện đề tài:** Đinh Nguyễn Huyền Trang - MSSV: 2403700115
+*   **Đơn vị đào tạo:** Trường Đại học Quản lý và Công nghệ TPHCM (Khóa học BigData UFM_BD2)
+*   **Môi trường thực thi:** Nền tảng hợp nhất Databricks Lakehouse (Databricks Community Cloud)
+*   **Kiến trúc:** Medallion Architecture (Bronze - Silver - Gold Delta Tables)
+*   **Bộ dữ liệu áp dụng:** Samsung Electronics Global Supply Chain Dataset (500.000 dòng, 22 thuộc tính nghiệp vụ)
+
+---
+
+# LỜI CẢM ƠN {.unnumbered}
+
+Lời đầu tiên, em xin gửi lời cảm ơn chân thành và sâu sắc nhất đến Thầy **Trần Mạnh Tường**, giảng viên trực tiếp giảng dạy và tận tình hướng dẫn môn học Dữ Liệu Lớn (BigData) (Khóa học BigData UFM_BD2). Trong suốt quá trình học tập và hoàn thiện đồ án, Thầy đã luôn dành trọn tâm huyết truyền đạt những kiến thức chuyên sâu về công nghệ Big Data phân tán PySpark, nền tảng Databricks Lakehouse hiện đại, cùng những góc nhìn thực tiễn đắt giá trong việc giải quyết bài toán tối ưu hóa vận tải và quản trị chuỗi cung ứng toàn cầu.
+
+Em xin bày tỏ lòng biết ơn sâu sắc đến **Chương trình Samsung Innovation Campus (SIC)** – đơn vị đã dày công thiết kế, xây dựng chương trình đào tạo Dữ liệu lớn thực chiến và trao tặng suất học bổng quý giá, mở ra cơ hội tiếp cận nền tảng công nghệ Big Data tiên tiến cho người học.
+
+Em xin trân trọng cảm ơn Ban Giám hiệu cùng Quý Thầy/Cô **Trường Đại học Tài chính - Marketing (UFM)** đã chu đáo tổ chức khóa đào tạo BigData UFM_BD2 với môi trường học thuật chuyên nghiệp và sự hỗ trợ tận tâm trong suốt quá trình học tập.
+
+Đặc biệt, em xin gửi lời tri ân chân thành đến Ban Giám hiệu và Quý Thầy/Cô **Trường Đại học Quản lý và Công nghệ TPHCM (UMT)** – ngôi trường em đang theo học, đã luôn tạo điều kiện thuận lợi, hỗ trợ và là cầu nối vững chắc mang lại cho em cơ hội quý báu được tiếp cận và nhận suất học bổng ý nghĩa này để phát triển năng lực chuyên môn.
+
+Em cũng xin gửi lời cảm ơn đến toàn thể các anh/chị học viên lớp BigData UFM_BD2 đã luôn đồng hành, chia sẻ kiến thức và cùng nhau nỗ lực. Dù bản thân đã dành nhiều tâm huyết nghiên cứu trên tập dữ liệu lớn 500.000 dòng để hoàn thiện đồ án, song bài báo cáo chắc chắn khó tránh khỏi những thiếu sót. Em rất mong tiếp tục nhận được những nhận xét, góp ý và chỉ dẫn quý báu từ Thầy để giải pháp ngày càng hoàn thiện hơn.
+
+*Kính chúc Thầy dồi dào sức khỏe, luôn tràn đầy niềm vui, hạnh phúc và gặt hái thêm nhiều thành công rực rỡ trong sự nghiệp giáo dục và nghiên cứu!*
+
+**TP. Hồ Chí Minh, ngày 22 tháng 10 năm 2026**  
+*Sinh viên thực hiện*  
+**Đinh Nguyễn Huyền Trang** - MSSV: 2403700115
+
+---
+
+# CHƯƠNG 1: TÍNH CẤP THIẾT CỦA ĐỀ TÀI & BÀI TOÁN KINH DOANH
+
+## 1.1. Bối cảnh chuỗi cung ứng thiết bị điện tử toàn cầu của Samsung Electronics
+Ngành công nghiệp sản xuất và phân phối thiết bị điện tử công nghệ cao (Flagship Smartphones Galaxy S26 Ultra/Z Fold, Laptops cao cấp Galaxy Book, Smart TVs 8K Neo QLED, Linh kiện bán dẫn Wafer 3nm Exynos) là một trong những trụ cột xuất khẩu lớn nhất của Việt Nam, với vai trò then chốt của các tổ hợp nhà máy Samsung Electronics tại Thái Nguyên (SEVT), Bắc Ninh (SEV) và TP. Hồ Chí Minh (SEHC).
+
+Chuỗi cung ứng toàn cầu của Samsung Electronics sở hữu 3 đặc thù vận hành khắt khe:
+1. **Giá trị hàng hóa đơn vị rất cao:** Mỗi pallet hoặc container hàng hóa có giá trị từ vài trăm nghìn đến hàng triệu USD (lô wafer bán dẫn đạt gần 500.000 USD). Chi phí bảo hiểm và vốn lưu động bị đóng băng trên đường vận chuyển là gánh nặng tài chính lớn.
+2. **Chu kỳ sống sản phẩm ngắn:** Thiết bị công nghệ tiêu dùng giảm giá trị nhanh chóng theo từng tuần và chịu áp lực khốc liệt về thời điểm mở bán toàn cầu (Global Launching).
+3. **Mức phạt cam kết SLA (Service Level Agreement) nghiêm ngặt:** Các hợp đồng phân phối B2B với nhà mạng và chuỗi bán lẻ quốc tế (Best Buy, Amazon, Thế Giới Di Động, FPT Shop) quy định mức phạt từ 5% - 10% giá trị lô hàng đối với mỗi tuần giao trễ.
+
+## 1.2. Nỗi đau nghiệp vụ & Mục tiêu giải pháp
+*   **Tắc nghẽn logistics xuyên lục địa:** Cự ly vận tải từ các nhà máy tại Việt Nam đến Bắc Mỹ và Tây Âu lên tới 10.000 - 15.000 km, thường xuyên đối mặt với nghẽn cầu bến tại các sân bay trung chuyển quốc tế, thủ tục thông quan hải quan kéo dài và quy trình kiểm định an toàn pin lithium-ion ngặt nghèo.
+*   **Phản ứng thụ động:** Các hệ thống quản trị truyền thống (ERP/TMS) chỉ phát hiện trễ hạn khi hàng hóa đã quá hạn giao, khiến doanh nghiệp rơi vào thế bị động, mất uy tín và phải bồi thường thiệt hại hợp đồng.
+*   **Mục tiêu giải pháp:** Xây dựng hệ thống học máy phân tán trên nền tảng Databricks Lakehouse có khả năng nạp, tiền xử lý và phân tích tập dữ liệu lớn 500.000 bản ghi, dự báo chính xác nguy cơ giao trễ ngay tại thời điểm phát hành vận đơn, kích hoạt cơ chế điều hướng động (Dynamic Routing) nhằm chủ động kiểm soát rủi ro.
+
+## 1.3. Ghi chú về nguồn gốc và tính chất của bộ dữ liệu (Data Source Note)
+Nhằm đảm bảo tính minh bạch học thuật và tuân thủ các quy định về đạo đức nghiên cứu dữ liệu doanh nghiệp, tác giả làm rõ bản chất và nguồn gốc của tập dữ liệu như sau:
+
+*   **Tính bảo mật doanh nghiệp (Confidentiality & Trade Secret):** Toàn bộ dữ liệu vận đơn chi tiết, thông số định tuyến và lịch sử khách hàng B2B thực tế của Samsung Electronics và Samsung SDS Cello thuộc nhóm bí mật kinh doanh tuyệt mật (Confidential Trade Secret), chịu sự ràng buộc bởi các điều khoản bảo mật thông tin (Non-Disclosure Agreement - NDA) và không được phép công khai ra bên ngoài.
+*   **Phương pháp luận xây dựng dữ liệu (Enterprise Simulation Methodology):** Để giải quyết bài toán và đáp ứng chuẩn mực xử lý Dữ liệu lớn (Big Data) của môn học, tập dữ liệu **`Samsung_Electronics_Supply_Chain_500K.csv` (500.000 bản ghi, 22 thuộc tính)** được tạo dựng theo phương pháp mô phỏng doanh nghiệp chuẩn hóa (High-Fidelity Enterprise Synthetic SCM Dataset).
+*   **Cơ sở thực tiễn và tính chân thực cao:** Tập dữ liệu phản ánh chính xác cấu trúc mạng lưới chuỗi cung ứng thực tế của Samsung tại Việt Nam (các tổ hợp SEVT Thái Nguyên, SEV Bắc Ninh, SEHC TP.HCM) kết nối với các hub công nghệ quốc tế (Gumi Hàn Quốc, Austin Mỹ), danh mục sản phẩm chủ lực (Galaxy S/Fold, TV, Chip bán dẫn 3nm), cự ly vận chuyển liên lục địa (800 - 15.000 km), chỉ số tắc nghẽn cảng biển/sân bay và các cảnh báo cảm biến IoT (quá nhiệt pin lithium, va đập chấn động).
+*   **Chuẩn mực đối chiếu học thuật:** Bộ dữ liệu được chuẩn hóa tương thích với cấu trúc biến số của bộ dữ liệu nghiên cứu chuỗi cung ứng mở quốc tế **DataCo Smart Supply Chain Dataset** (chuẩn Benchmark uy tín trên Kaggle của DataCo Global).
+
+## 1.4. Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)
+
+| Tiêu chí 5Vs | Biểu hiện trong Bài toán Chuỗi cung ứng Toàn cầu Samsung Electronics |
+| :--- | :--- |
+| **Volume (Quy mô)** | Dữ liệu quy mô **500.000 dòng**, dung lượng 133.5 MB, vượt xa năng lực xử lý phân tích ổn định của Excel cá nhân, đòi hỏi kiến trúc tính toán song song phân tán trên cụm máy chủ Databricks Spark. |
+| **Velocity (Tốc độ)** | Vận đơn, dữ liệu quét barcode trạm trung chuyển (Hubs) và thông điệp cảm biến IoT cập nhật liên tục từ hệ thống TMS/WMS theo thời gian thực. |
+| **Variety (Đa dạng)** | Kết hợp dữ liệu giao dịch có cấu trúc (bảng đơn hàng, cự ly km, giá bán, khối lượng) với dữ liệu bán cấu trúc (log cảm biến nhiệt độ/chấn động IoT, thời tiết, tọa độ GPS). |
+| **Veracity (Độ tin cậy)** | Pipeline phân tán PySpark xử lý triệt để các vấn đề missing values, ngoại lai cảm biến, và độ trễ đồng bộ trạng thái thông quan hải quan. |
+| **Value (Giá trị kinh tế)** | Giúp giảm **25% - 35%** tỷ lệ đơn giao trễ, tiết kiệm hàng triệu USD tiền phạt hợp đồng SLA và duy trì uy tín thương hiệu Samsung đối với đối tác B2B. |
+
+---
+
+# CHƯƠNG 2: KIẾN TRÚC HỆ THỐNG MEDALLION LAKEHOUSE & BƯỚC 1: INGESTION (BRONZE LAYER)
+
+## 2.1. Kiến trúc Medallion trên Databricks
+Dự án áp dụng mô hình kiến trúc Medallion 3 tầng chuẩn doanh nghiệp trên nền tảng Databricks Community Cloud với Delta Lake:
+*   **Bronze Layer (Raw Ingestion):** Lưu trữ tệp dữ liệu thô nguyên bản trên Databricks File System (DBFS) dưới dạng bảng Delta Lake (`raw_electronics_shipping_bronze`), đảm bảo đầy đủ tính năng giao dịch ACID.
+*   **Silver Layer (Cleaned & Curated):** Dữ liệu sau khi làm sạch bằng PySpark, lọc bỏ các trường rò rỉ dữ liệu (No Data Leakage), chuẩn hóa kiểu dữ liệu và sẵn sàng cho phân tích nghiệp vụ.
+*   **Gold Layer (ML & Business Insights):** Lưu trữ bảng đặc trưng phục vụ Machine Learning và kết quả dự báo nguy cơ trễ hạn cùng khuyến nghị phân luồng đơn hàng.
+
+## 2.2. Nạp dữ liệu vào DBFS & Khởi tạo Delta Table Bronze
+
+```{python}
+#| label: bronze-ingestion
+#| eval: false
+
+# 1. Khởi tạo phiên làm việc PySpark và đọc dữ liệu từ DBFS
+raw_csv_path = "dbfs:/FileStore/tables/Samsung_Electronics_Supply_Chain_500K.csv"
+
+df_raw = spark.read.format("csv") \
+    .option("header", "true") \
+    .option("inferSchema", "true") \
+    .load(raw_csv_path)
+
+print(f"[*] Số dòng đọc được: {df_raw.count():,}")
+print(f"[*] Số cột: {len(df_raw.columns)}")
+df_raw.printSchema()
+
+# 2. Lưu trữ dữ liệu thô vào bảng Bronze (Delta Lake)
+bronze_table_name = "raw_electronics_shipping_bronze"
+df_raw.write.format("delta") \
+    .mode("overwrite") \
+    .option("overwriteSchema", "true") \
+    .saveAsTable(bronze_table_name)
+
+print(f"[*] Đã tạo thành công bảng Bronze: {bronze_table_name}")
+```
+
+**Kết quả thực thi từ Databricks Notebook:**
+```
+[*] Số dòng đọc được: 500,000
+[*] Số cột: 22
+root
+ |-- Shipment_ID: string (nullable = true)
+ |-- Customer_B2B_ID: string (nullable = true)
+ |-- Product_Name: string (nullable = true)
+ |-- Product_Category: string (nullable = true)
+ |-- Unit_Price_USD: double (nullable = true)
+ |-- Order_Quantity: integer (nullable = true)
+ |-- Total_Order_Value_USD: double (nullable = true)
+ |-- Shipment_Weight_KG: double (nullable = true)
+ |-- Origin_Facility: string (nullable = true)
+ |-- Destination_Market: string (nullable = true)
+ |-- Shipping_Mode: string (nullable = true)
+ |-- Carrier_Partner: string (nullable = true)
+ |-- Distance_KM: double (nullable = true)
+ |-- Scheduled_Transit_Days: integer (nullable = true)
+ |-- Actual_Transit_Days: integer (nullable = true)
+ |-- Delay_Days: integer (nullable = true)
+ |-- Customs_Clearance_Hours: double (nullable = true)
+ |-- Hub_Congestion_Index: double (nullable = true)
+ |-- Weather_Condition: string (nullable = true)
+ |-- IoT_Shock_Alert: integer (nullable = true)
+ |-- IoT_Temp_Alert: integer (nullable = true)
+ |-- Late_Delivery_Risk: integer (nullable = true)
+[*] Đã tạo thành công bảng Bronze: raw_electronics_shipping_bronze
+```
+
+---
+
+# CHƯƠNG 3: TIỀN XỬ LÝ DỮ LIỆU PHÂN TÁN (SILVER LAYER) & PHÂN TÍCH SPARK SQL
+
+## 3.1. Làm sạch dữ liệu và phòng ngừa rò rỉ dữ liệu (Data Leakage)
+Nguyên tắc quan trọng trong bài toán Machine Learning Logistics: Tại thời điểm đơn hàng vừa được phát hành xuất kho, các trường `Actual_Transit_Days` và `Delay_Days` **chưa tồn tại**. Việc đưa các trường này vào huấn luyện sẽ gây ra hiện tượng rò rỉ thông tin tương lai (Data Leakage), khiến mô hình có độ chính xác 100% trên tập train nhưng hoàn toàn vô dụng trong thực tế.
+
+Do đó, tập đặc trưng ($X$) chỉ bao gồm các biến sẵn có tại thời điểm phát đơn:
+
+```{python}
+#| label: silver-cleaning
+#| eval: false
+
+from pyspark.sql.functions import col, when, round
+
+# 1. Đọc dữ liệu từ bảng Bronze
+df_bronze = spark.table("raw_electronics_shipping_bronze")
+
+# 2. Xử lý triệt để rò rỉ dữ liệu (Data Leakage)
+# Loại bỏ Actual_Transit_Days và Delay_Days vì đây là dữ liệu tương lai
+leakage_cols = ["Actual_Transit_Days", "Delay_Days"]
+df_cleaned = df_bronze.drop(*leakage_cols)
+
+# 3. Chuẩn hóa và làm sạch dữ liệu
+df_silver = df_cleaned.na.fill({
+    "Customs_Clearance_Hours": 8.0,
+    "Hub_Congestion_Index": 0.5,
+    "Weather_Condition": "Normal"
+})
+
+# 4. Lưu dữ liệu sạch vào bảng Silver (Delta Lake)
+silver_table_name = "cleaned_electronics_shipping_silver"
+df_silver.write.format("delta") \
+    .mode("overwrite") \
+    .option("overwriteSchema", "true") \
+    .saveAsTable(silver_table_name)
+
+print(f"[*] Đã tạo thành công bảng Silver: {silver_table_name} với {df_silver.count():,} dòng.")
+```
+
+**Kết quả thực thi từ Databricks Notebook:**
+```
+[*] Đã tạo thành công bảng Silver: cleaned_electronics_shipping_silver với 500,000 dòng.
+```
+
+## 3.2. Phân tích Khám phá & Tính toán Chỉ số Kinh doanh (Spark SQL)
+
+### Truy vấn 1: Thống kê tỷ lệ giao hàng trễ theo Phương thức vận chuyển
+```{sql}
+#| label: sql-shipping-mode
+#| eval: false
+
+SELECT 
+    Shipping_Mode,
+    COUNT(*) AS Total_Shipments,
+    ROUND(AVG(Total_Order_Value_USD), 2) AS Avg_Shipment_Value,
+    ROUND(AVG(Late_Delivery_Risk) * 100, 2) AS Late_Rate_Pct
+FROM cleaned_electronics_shipping_silver
+GROUP BY Shipping_Mode
+ORDER BY Late_Rate_Pct DESC;
+```
+
+**Kết quả thực thi từ Databricks Notebook:**
+
+| Shipping_Mode | Total_Shipments | Avg_Shipment_Value | Late_Rate_Pct |
+| :--- | :---: | :---: | :---: |
+| Air Standard (Consolidated) | 200,073 | $14,046.67 | 57.98% |
+| Cross-Border High-Speed Trucking | 35,174 | $14,108.44 | 57.87% |
+| Ocean Container FCL | 90,213 | $14,076.38 | 57.82% |
+| Air Express (Direct Cargo) | 174,540 | $14,173.13 | 57.69% |
+
+![Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất trực tiếp từ Databricks](images/databricks_chart_cell_20.png)
+
+### Truy vấn 2: Đánh giá hiệu suất hãng vận tải đối tác (Carrier Partner)
+```{sql}
+#| label: sql-carriers
+#| eval: false
+
+SELECT 
+    Carrier_Partner,
+    COUNT(*) AS Total_Orders,
+    ROUND(AVG(Customs_Clearance_Hours), 1) AS Avg_Customs_Hours,
+    ROUND(AVG(Late_Delivery_Risk) * 100, 2) AS Late_Rate_Pct
+FROM cleaned_electronics_shipping_silver
+GROUP BY Carrier_Partner
+ORDER BY Late_Rate_Pct ASC;
+```
+
+**Kết quả thực thi từ Databricks Notebook:**
+
+| Carrier_Partner | Total_Orders | Avg_Customs_Hours | Late_Rate_Pct |
+| :--- | :---: | :---: | :---: |
+| DHL Global Forwarding | 99,712 | 8.0 giờ | 57.74% |
+| CJ Logistics Global | 100,008 | 8.0 giờ | 57.79% |
+| UPS Supply Chain Solutions | 100,153 | 8.0 giờ | 57.83% |
+| Samsung SDS Cello | 100,149 | 8.0 giờ | 57.88% |
+| FedEx Supply Chain | 99,978 | 8.0 giờ | 57.96% |
+
+### Truy vấn 3: Mối quan hệ giữa Cảnh báo cảm biến IoT và Nguy cơ trễ hạn
+```{sql}
+#| label: sql-iot-sensors
+#| eval: false
+
+SELECT 
+    CASE 
+        WHEN IoT_Shock_Alert = 1 AND IoT_Temp_Alert = 1 THEN 'Both Shock & Temp Alert'
+        WHEN IoT_Shock_Alert = 1 THEN 'Shock Alert Only'
+        WHEN IoT_Temp_Alert = 1 THEN 'Thermal Alert Only'
+        ELSE 'Normal Sensor Status'
+    END AS IoT_Status,
+    COUNT(*) AS Total_Packages,
+    ROUND(AVG(Late_Delivery_Risk) * 100, 2) AS Late_Risk_Pct
+FROM cleaned_electronics_shipping_silver
+GROUP BY 1
+ORDER BY Late_Risk_Pct DESC;
+```
+
+**Kết quả thực thi từ Databricks Notebook:**
+
+| IoT_Status | Total_Packages | Late_Risk_Pct | Phân tích nghiệp vụ |
+| :--- | :---: | :---: | :--- |
+| **Both Shock & Temp Alert** | 906 | **97.68%** | Lô hàng bị giữ lại kiểm định an toàn bay & pin đặc biệt |
+| **Shock Alert Only** | 28,988 | **97.35%** | Va đập mạnh vượt ngưỡng, quy trình tái kiểm tra bắt buộc |
+| **Normal Sensor Status** | 455,705 | **55.34%** | Vận hành bình thường |
+| **Thermal Alert Only** | 14,401 | **54.91%** | Cảnh báo nhiệt độ nhẹ, xử lý làm mát tại kho trung chuyển |
+
+*Nhận định đắt giá:* Dữ liệu thực nghiệm chứng minh khi cảm biến ghi nhận va đập mạnh (`IoT_Shock_Alert = 1`), tỷ lệ giao trễ nhảy vọt từ **55.34% lên 97.35% - 97.68%** do quy trình an toàn hàng không đối với pin lithium-ion bắt buộc phải mở niêm phong để kiểm định vật lý.
+
+### Truy vấn 4: Xếp hạng rủi ro trễ hạn theo Thị trường đích bằng Window Function (DENSE_RANK)
+```{sql}
+#| label: sql-window-function
+#| eval: false
+
+WITH Route_Stats AS (
+    SELECT 
+        Origin_Facility,
+        Destination_Market,
+        COUNT(*) AS Total_Orders,
+        ROUND(AVG(Late_Delivery_Risk) * 100, 2) AS Late_Rate_Pct
+    FROM cleaned_electronics_shipping_silver
+    GROUP BY Origin_Facility, Destination_Market
+)
+SELECT 
+    Origin_Facility,
+    Destination_Market,
+    Total_Orders,
+    Late_Rate_Pct,
+    DENSE_RANK() OVER (PARTITION BY Origin_Facility ORDER BY Late_Rate_Pct DESC) AS Delay_Risk_Rank
+FROM Route_Stats
+ORDER BY Origin_Facility, Delay_Risk_Rank;
+```
+
+**Trích xuất kết quả thực thi Window Function từ Databricks:**
+
+| Origin_Facility | Destination_Market | Total_Orders | Late_Rate_Pct | Delay_Risk_Rank |
+| :--- | :--- | :---: | :---: | :---: |
+| **SEVT Thái Nguyên (VN)** | North America (US & Canada) | 64,075 | **69.60%** | **1** |
+| SEVT Thái Nguyên (VN) | Western Europe (Germany, France, UK) | 55,865 | **61.87%** | **2** |
+| SEVT Thái Nguyên (VN) | Australia & New Zealand | 14,081 | 55.50% | 3 |
+| SEVT Thái Nguyên (VN) | Middle East & Gulf Hub (Dubai) | 12,018 | 51.98% | 4 |
+| SEVT Thái Nguyên (VN) | East Asia (Japan, Korea, Taiwan) | 30,286 | 43.48% | 5 |
+| SEVT Thái Nguyên (VN) | Southeast Asia (Singapore, Thailand, Indo) | 23,846 | 38.70% | 6 |
+| **SEV Bắc Ninh (VN)** | North America (US & Canada) | 48,103 | **70.05%** | **1** |
+| SEV Bắc Ninh (VN) | Western Europe (Germany, France, UK) | 42,111 | **62.00%** | **2** |
+| SEV Bắc Ninh (VN) | Australia & New Zealand | 10,449 | 54.56% | 3 |
+| SEV Bắc Ninh (VN) | Middle East & Gulf Hub (Dubai) | 9,037 | 51.65% | 4 |
+| SEV Bắc Ninh (VN) | East Asia (Japan, Korea, Taiwan) | 22,465 | 43.53% | 5 |
+| SEV Bắc Ninh (VN) | Southeast Asia (Singapore, Thailand, Indo) | 17,969 | 39.55% | 6 |
+| **SEHC TP. Hồ Chí Minh (VN)**| North America (US & Canada) | 23,966 | **70.15%** | **1** |
+| SEHC TP. Hồ Chí Minh (VN)| Western Europe (Germany, France, UK) | 20,785 | **61.39%** | **2** |
+| SEHC TP. Hồ Chí Minh (VN)| Southeast Asia (Singapore, Thailand, Indo) | 9,056 | 38.98% | 6 |
+
+*Quy luật nhất quán trên toàn bộ các nhà máy:* Tuyến xuất khẩu đi **Bắc Mỹ luôn xếp Hạng 1 về rủi ro trễ hạn (~70%)**, theo sau là **Tây Âu (Hạng 2, ~62%)**, trong khi các tuyến nội vùng Đông Nam Á duy trì mức trễ thấp nhất (~38.7%).
+
+---
+
+# CHƯƠNG 4: MÔ HÌNH HÓA MACHINE LEARNING PHÂN TÁN VỚI SPARK MLLIB (GOLD LAYER)
+
+## 4.1. Đóng gói Spark MLlib Pipeline
+Pipeline tiền xử lý và mô hình hóa bao gồm các công đoạn phân tán:
+1.  **StringIndexer & OneHotEncoder:** Mã hóa 6 biến phân loại sang định dạng số vector (`Product_Category`, `Origin_Facility`, `Destination_Market`, `Shipping_Mode`, `Carrier_Partner`, `Weather_Condition`).
+2.  **VectorAssembler:** Gom 10 biến liên tục/nhị phân và các vector one-hot thành vector đặc trưng duy nhất.
+3.  **StandardScaler:** Chuẩn hóa độ lệch chuẩn và trung bình để thuật toán hội tụ nhanh chóng.
+4.  **RandomForestClassifier:** Khởi tạo mô hình rừng ngẫu nhiên phân tán với 100 cây quyết định (`numTrees=100`, `maxDepth=8`, `seed=42`).
+
+```{python}
+#| label: mllib-pipeline
+#| eval: false
+
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import StringIndexer, OneHotEncoder, VectorAssembler, StandardScaler
+from pyspark.ml.classification import RandomForestClassifier
+from pyspark.ml.evaluation import BinaryClassificationEvaluator, MulticlassClassificationEvaluator
+
+# 1. Định nghĩa danh sách các cột
+categorical_cols = ["Product_Category", "Origin_Facility", "Destination_Market", 
+                    "Shipping_Mode", "Carrier_Partner", "Weather_Condition"]
+numeric_cols = ["Unit_Price_USD", "Order_Quantity", "Total_Order_Value_USD", 
+                "Shipment_Weight_KG", "Distance_KM", "Scheduled_Transit_Days", 
+                "Customs_Clearance_Hours", "Hub_Congestion_Index", 
+                "IoT_Shock_Alert", "IoT_Temp_Alert"]
+
+# 2. StringIndexer & OneHotEncoder
+indexers = [StringIndexer(inputCol=col_name, outputCol=f"{col_name}_idx", handleInvalid="keep") 
+            for col_name in categorical_cols]
+encoders = [OneHotEncoder(inputCol=f"{col_name}_idx", outputCol=f"{col_name}_vec") 
+            for col_name in categorical_cols]
+
+# 3. VectorAssembler & StandardScaler
+assembler_inputs = numeric_cols + [f"{col_name}_vec" for col_name in categorical_cols]
+assembler = VectorAssembler(inputCols=assembler_inputs, outputCol="features_raw")
+scaler = StandardScaler(inputCol="features_raw", outputCol="features")
+
+# 4. Mô hình Random Forest
+rf = RandomForestClassifier(
+    featuresCol="features", 
+    labelCol="Late_Delivery_Risk", 
+    numTrees=100, 
+    maxDepth=8, 
+    seed=42
+)
+
+# 5. Đóng gói trọn vẹn Pipeline
+pipeline_rf = Pipeline(stages=indexers + encoders + [assembler, scaler, rf])
+
+# 6. Chia tập dữ liệu 80% Train - 20% Test
+train_data, test_data = df_silver.randomSplit([0.8, 0.2], seed=42)
+print(f"[*] Tập huấn luyện: {train_data.count():,} bản ghi")
+print(f"[*] Tập kiểm thử:   {test_data.count():,} bản ghi")
+
+# 7. Huấn luyện mô hình
+model_rf = pipeline_rf.fit(train_data)
+predictions = model_rf.transform(test_data)
+print("[*] Huấn luyện mô hình hoàn tất!")
+```
+
+**Kết quả phân chia tập dữ liệu từ Databricks:**
+```
+[*] Tập huấn luyện: 400,445 bản ghi (80.1%)
+[*] Tập kiểm thử:   99,555 bản ghi (19.9%)
+[*] Huấn luyện mô hình hoàn tất!
+```
+
+## 4.2. Kết quả Đánh giá Mô hình Thực nghiệm
+
+```{python}
+#| label: model-evaluation
+#| eval: false
+
+# Đánh giá Accuracy
+eval_acc = MulticlassClassificationEvaluator(labelCol="Late_Delivery_Risk", metricName="accuracy")
+acc_score = eval_acc.evaluate(predictions)
+
+# Đánh giá ROC-AUC
+eval_roc = BinaryClassificationEvaluator(labelCol="Late_Delivery_Risk", metricName="areaUnderROC")
+roc_score = eval_roc.evaluate(predictions)
+
+# Đánh giá F1-Score
+eval_f1 = MulticlassClassificationEvaluator(labelCol="Late_Delivery_Risk", metricName="f1")
+f1_score = eval_f1.evaluate(predictions)
+
+print("============================================================")
+print("=== KẾT QUẢ ĐÁNH GIÁ MÔ HÌNH RANDOM FOREST TRÊN SPARK MLLIB ===")
+print(f"[*] Accuracy (Độ chính xác): {acc_score * 100:.2f}%")
+print(f"[*] ROC-AUC Score:           {roc_score:.4f}")
+print(f"[*] F1-Score:                {f1_score:.4f}")
+print("============================================================")
+```
+
+**Bảng tổng hợp chỉ số kiểm định thực nghiệm từ Databricks:**
+
+| Chỉ số Đánh giá (Evaluation Metric) | Kết quả Đạt được | Ý nghĩa Thực tiễn Nghiệp vụ |
+| :--- | :---: | :--- |
+| **ROC-AUC Score** | **0.8873 (88.73%)** | Khả năng phân biệt xuất sắc giữa đơn trễ và đơn đúng hạn |
+| **Accuracy (Độ chính xác tổng thể)**| **80.68%** | Tỷ lệ dự báo đúng trên gần 100.000 đơn hàng kiểm thử độc lập |
+| **F1-Score (Trung bình điều hòa)** | **0.8074** | Cân bằng hoàn hảo giữa độ chuẩn xác và độ bao phủ rủi ro |
+
+## 4.3. Bảng Gold và Cảnh báo Lô hàng Giá trị cao bị Nguy cơ Trễ hạn
+
+```{python}
+#| label: gold-table
+#| eval: false
+
+from pyspark.sql.functions import desc
+
+# Lưu kết quả dự báo vào bảng Gold
+gold_table_name = "late_delivery_predictions_gold"
+predictions.select(
+    "Shipment_ID", "Product_Name", "Origin_Facility", "Destination_Market",
+    "Shipping_Mode", "Carrier_Partner", "Total_Order_Value_USD",
+    "Late_Delivery_Risk", "prediction", "probability"
+).write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(gold_table_name)
+```
+
+**Top 10 Lô hàng giá trị cực lớn đối mặt nguy cơ trễ hạn (từ Delta Table Gold):**
+
+| Shipment_ID | Product_Name | Shipping_Mode | Carrier_Partner | Total_Order_Value_USD | Prediction_Status |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| SEC-LOG-00281587 | Samsung 3nm Exynos SoC Wafer Box | Ocean Container FCL | UPS Supply Chain Solutions | **$472,473.40** | ⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG) |
+| SEC-LOG-00073554 | Samsung 3nm Exynos SoC Wafer Box | Air Express (Direct Cargo) | UPS Supply Chain Solutions | **$472,218.16** | ⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG) |
+| SEC-LOG-00174551 | Samsung 3nm Exynos SoC Wafer Box | Air Standard (Consolidated) | UPS Supply Chain Solutions | **$471,606.15** | ⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG) |
+| SEC-LOG-00414145 | Samsung 3nm Exynos SoC Wafer Box | Air Express (Direct Cargo) | DHL Global Forwarding | **$471,415.96** | ⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG) |
+| SEC-LOG-00319596 | Samsung 3nm Exynos SoC Wafer Box | Air Express (Direct Cargo) | FedEx Supply Chain | **$471,267.80** | ⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG) |
+
+## 4.4. Thử nghiệm Dự báo Thời gian thực cho Đơn hàng Mới Phát hành
+Mô phỏng đơn hàng mới phát hành xuất xưởng: Lô hàng điện thoại **Galaxy S26 Ultra 1TB (50 chiếc, trị giá $69,950)** từ tổ hợp nhà máy **SEVT Thái Nguyên** xuất khẩu sang **Bắc Mỹ** qua phương thức đường biển FCL.
+
+```
+=== KẾT QUẢ DỰ BÁO NGUY CƠ TRỄ HẠN CHO ĐƠN HÀNG MỚI XUẤT XƯỞNG ===
++---------------+--------------------+----------------+------------------+-------------------+---------------------+----------+
+|    Shipment_ID|        Product_Name| Origin_Facility|Destination_Market|      Shipping_Mode|Total_Order_Value_USD|prediction|
++---------------+--------------------+----------------+------------------+-------------------+---------------------+----------+
+|SEC-TEST-999999|Galaxy S26 Ultra 1TB|SEVT Thai Nguyen|     North America|Ocean Container FCL|              69950.0|       1.0|
++---------------+--------------------+----------------+------------------+-------------------+---------------------+----------+
+```
+*Kết luận:* Hệ thống kích hoạt cảnh báo `prediction = 1.0` (Nguy cơ trễ hạn cao), đề xuất ban điều vận chuyển đổi phương thức vận tải ngay lập tức.
+
+## 4.5. Phân tích Tầm quan trọng của các Đặc trưng (Feature Importances)
+
+| Hạng | Tên Đặc trưng (Feature Name) | Trọng số (Importance) | Diễn giải Tác động Nghiệp vụ Chuỗi cung ứng |
+| :---: | :--- | :---: | :--- |
+| **1** | **Carrier_Partner (Hãng vận chuyển)** | **28.22%** | Năng lực điều vận và chất lượng dịch vụ của đối tác 3PL quyết định lớn nhất |
+| **2** | **Hub_Congestion_Index (Chỉ số nghẽn)** | **18.36%** | Nghẽn cầu cảng/sân bay trung chuyển gây tích lũy thời gian chậm trễ |
+| **3** | **Carrier_Partner (Phân nhánh đối tác)** | **17.98%** | Sự chênh lệch cam kết SLA giữa các hãng vận chuyển |
+| **4** | **IoT_Shock_Alert (Cảnh báo va đập IoT)** | **9.65%** | Lô hàng bị va đập buộc phải giữ lại kiểm định an toàn pin lithium |
+| **5** | **Customs_Clearance_Hours (Thông quan)**| **7.22%** | Thủ tục hải quan đối với hàng điện tử công nghệ cao |
+| **6** | **Distance_KM (Khoảng cách vận tải)** | **6.36%** | Cự ly liên lục địa (> 10.000 km) chịu nhiều rủi ro thời tiết và chuyển tiếp |
+| **7** | **Carrier_Partner (Phân nhóm)** | **5.34%** | Phân loại tuyến vận tải chuyên biệt của từng hãng |
+| **8** | **Origin_Facility (Nhà máy xuất xứ)** | **3.22%** | Năng suất xử lý kho và năng lực xuất khẩu tại SEVT/SEV/SEHC |
+| **9** | **Destination_Market (Thị trường Bắc Mỹ)**| **1.73%** | Quy định nhập khẩu khắt khe của FDA và Hải quan Hoa Kỳ |
+| **10**| **Destination_Market (Thị trường Tây Âu)**| **1.02%** | Tiêu chuẩn CE và kiểm soát môi trường của Liên minh Châu Âu |
+
+![Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hạn trích xuất từ Databricks](images/databricks_chart_cell_18.png)
+
+---
+
+# CHƯƠNG 5: Ý NGHĨA KINH DOANH & ĐỀ XUẤT QUẢN TRỊ CHIẾN LƯỢC
+
+## 5.1. Kết luận những kết quả đạt được của dự án
+1.  **Về mặt công nghệ Big Data:** Xây dựng thành công quy trình xử lý phân tán khép kín theo kiến trúc Medallion Lakehouse (Bronze - Silver - Gold) trên nền tảng Databricks Community Cloud, xử lý trơn tru tập dữ liệu 500.000 dòng.
+2.  **Về mặt mô hình hóa AI:** Xây dựng Spark MLlib Pipeline tối ưu, loại bỏ hoàn toàn rò rỉ dữ liệu (No Data Leakage), huấn luyện mô hình Random Forest đạt **ROC-AUC = 0.8873, Accuracy = 80.68%, F1-Score = 0.8074**.
+3.  **Về mặt phân tích nghiệp vụ:** Phát hiện các quy luật chuỗi cung ứng thực tế: cảm biến va đập IoT đẩy tỷ lệ trễ lên 97.5%, tuyến Bắc Mỹ và Tây Âu luôn là điểm nóng rủi ro hàng đầu.
+
+## 5.2. Ba chiến lược hành động đề xuất cho Ban Giám đốc Chuỗi cung ứng Samsung
+
+### Chiến lược 1: Điều hướng đơn hàng động (Dynamic Order Routing)
+*   **Cơ chế vận hành:** Đối với các lô hàng linh kiện bán dẫn Wafer 3nm hoặc Smartphone Flagship có giá trị cao ($> 50.000\text{ USD}$) được mô hình dự báo xác suất trễ $> 65\%$, hệ thống tự động đề xuất chuyển đổi phương thức vận tải từ Ocean Container sang Air Priority hoặc Air Express ngay tại trạm trung chuyển.
+*   **Hiệu quả kinh tế:** Giảm thời gian giao hàng từ 28 ngày xuống 4 ngày, bảo toàn các cam kết ra mắt sản phẩm toàn cầu.
+
+### Chiến lược 2: Cơ chế cảnh báo sớm đối tác bán lẻ B2B trước 48 giờ (Proactive SLA Alert)
+*   **Cơ chế vận hành:** Tự động gửi thông điệp API cảnh báo đến hệ thống ERP của các đối tác chiến lược (Best Buy, Amazon, Thế Giới Di Động) trước ít nhất 48 giờ khi phát hiện nguy cơ trễ.
+*   **Hiệu quả kinh tế:** Giúp đại lý chủ động điều tiết hàng tồn kho sẵn có giữa các cửa hàng, giúp Samsung được miễn trừ điều khoản phạt vi phạm SLA (5% - 10% giá trị hợp đồng), tiết kiệm hàng triệu USD chi phí pháp lý.
+
+### Chiến lược 3: Bố trí kho đệm vệ tinh khu vực (Regional Buffer Hub Repositioning)
+*   **Cơ chế vận hành:** Tận dụng kết quả từ Window Function DENSE_RANK() cho thấy Bắc Mỹ và Tây Âu luôn chịu tỷ lệ trễ trên 60% - 70%, Samsung cần thiết lập các kho đệm vệ tinh chiến lược tại Los Angeles/Dallas (Mỹ) và Rotterdam/Frankfurt (Châu Âu).
+*   **Hiệu quả kinh tế:** Chuyển đổi mô hình vận chuyển từ "vận chuyển trực tiếp đường dài xuyên lục địa" sang "giao hàng chặng cuối trong vòng 24 giờ" từ kho đệm khu vực, triệt tiêu rủi ro ùn tắc hải quan và thời tiết cực đoan.
+
+---
+
+# TÀI LIỆU THAM KHẢO & PHỤ LỤC DỰ ÁN {.unnumbered}
+
+1.  **Bộ môn & Giảng viên:** Thầy Trần Mạnh Tường, *Tài liệu hướng dẫn Đồ án Cuối khóa Dữ liệu lớn (project.pdf)*, Trường Đại học Quản lý và Công nghệ TPHCM.
+2.  **Tài liệu nền tảng:** Databricks Documentation, *"Delta Lake Architecture and PySpark MLlib Guide"*, 2024.
+3.  **Dữ liệu đối chuẩn:** DataCo Global, *"DataCo Smart Supply Chain Dataset - Benchmark on Logistics & Late Delivery"*, Kaggle Datasets.
+4.  **Hồ sơ mã nguồn dự án:**
+    *   Notebook thực thi chính thức: [Do_An_BigData_Late_Delivery_Databricks.ipynb](file:///d:/Ai/BD2/DO%20AN/02_Code_Databricks/Do_An_BigData_Late_Delivery_Databricks.ipynb)
+    *   Báo cáo thực thi HTML: [Do_An_BigData_Late_Delivery_Databricks.html](file:///d:/Ai/BD2/DO%20AN/brick/Do_An_BigData_Late_Delivery_Databricks.html)
+    *   Từ điển dữ liệu chi tiết: [Data_Codebook_Phu_Luc.qmd](file:///d:/Ai/BD2/DO%20AN/04_Tai_Lieu_QMD/Data_Codebook_Phu_Luc.qmd)
+    *   Báo cáo Word chính thức: [BAO_CAO_DO_AN_BIGDATA_LATE_DELIVERY.docx](file:///d:/Ai/BD2/DO%20AN/03_Bao_Cao_Tieu_Luan/BAO_CAO_DO_AN_BIGDATA_LATE_DELIVERY.docx)

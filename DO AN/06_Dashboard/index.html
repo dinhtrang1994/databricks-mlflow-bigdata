@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samsung SCM Control Tower - Late Delivery Risk Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Compact Samsung Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="samsung-logo-badge">
+          <span class="samsung-logo-text">SAMSUNG</span>
+          <span class="samsung-sub-brand">SCM Big Data</span>
+        </div>
+        <div class="brand-info">
+          <h1>Dự Báo Rủi Ro Giao Hàng Trễ <span class="badge-ver">v2.0 Compact</span></h1>
+          <p class="subtitle">Đồ Án Dữ Liệu Lớn (Big Data) • Databricks Lakehouse & SCM Control Hub</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="academic-chip">
+          <span>GVHD: <strong>Thầy Trần Mạnh Tường</strong></span>
+          <span class="sep">•</span>
+          <span>SV: <strong>Đinh Nguyễn Huyền Trang (2403700115)</strong></span>
+          <span class="sep">•</span>
+          <span>Lớp: <strong>UFM_BD2</strong></span>
+        </div>
+        <button type="button" class="btn-print-mini" id="btnPrintReport" title="In hoặc xuất PDF">🖨️ In PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-main">
+
+    <!-- KPI Strip (5 Compact Cards) -->
+    <section class="kpi-strip">
+      <div class="kpi-box">
+        <span class="kpi-icon">📦</span>
+        <div class="kpi-body">
+          <div class="kpi-val" id="kpiVolume">500,000</div>
+          <div class="kpi-lbl">Vận đơn (133.5 MB)</div>
+        </div>
+      </div>
+
+      <div class="kpi-box">
+        <span class="kpi-icon">⚠️</span>
+        <div class="kpi-body">
+          <div class="kpi-val amber" id="kpiLateRate">57.80%</div>
+          <div class="kpi-lbl">Tỷ lệ trễ cơ sở</div>
+        </div>
+      </div>
+
+      <div class="kpi-box">
+        <span class="kpi-icon">🎯</span>
+        <div class="kpi-body">
+          <div class="kpi-val green" id="kpiAccuracy">80.68%</div>
+          <div class="kpi-lbl">Độ chính xác (Accuracy)</div>
+        </div>
+      </div>
+
+      <div class="kpi-box">
+        <span class="kpi-icon">📈</span>
+        <div class="kpi-body">
+          <div class="kpi-val purple" id="kpiRocAuc">0.8873</div>
+          <div class="kpi-lbl">ROC-AUC (F1: 0.81)</div>
+        </div>
+      </div>
+
+      <div class="kpi-box">
+        <span class="kpi-icon">🛡️</span>
+        <div class="kpi-body">
+          <div class="kpi-val blue" id="kpiTrackedCount">5 đơn</div>
+          <div class="kpi-lbl" id="kpiHighRiskSub">2 đơn rủi ro cao</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Navigation Tabs -->
+    <nav class="tab-navigation" aria-label="Tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-simulator">⚡ Dự Báo Rủi Ro</button>
+      <button type="button" class="tab-btn" data-tab="tab-gold-table">⚠️ Lô Hàng Gold Table</button>
+      <button type="button" class="tab-btn" data-tab="tab-local-tracker">📋 Sổ Theo Dõi Local</button>
+      <button type="button" class="tab-btn" data-tab="tab-analytics">📊 Biểu Đồ Phân Tích</button>
+      <button type="button" class="tab-btn" data-tab="tab-strategies">💡 3 Chiến Lược SCM</button>
+      <span class="engine-badge" id="systemStatusText">🟢 ENGINE READY</span>
+    </nav>
+
+    <!-- ==========================================
+         TAB 1: LIVE SIMULATOR (COMPACT 2 COLUMNS)
+         ========================================== -->
+    <section id="tab-simulator" class="tab-content active">
+      
+      <!-- Preset Scenarios (Inline Pills) -->
+      <div class="preset-strip">
+        <span class="preset-label">Kịch bản mẫu:</span>
+        <div class="preset-buttons">
+          <button type="button" class="btn-pill danger" id="presetHighRisk">🚨 Rủi ro cao (Bắc Mỹ • Biển • Va đập)</button>
+          <button type="button" class="btn-pill success" id="presetSafe">✅ An toàn (Đông Á • Air Express)</button>
+          <button type="button" class="btn-pill warning" id="presetCongestion">⚠️ Nghẽn cảng (Tây Âu 95%)</button>
+          <button type="button" class="btn-pill neutral" id="presetRandom">🎲 Ngẫu nhiên</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Grid -->
+      <div class="simulator-grid">
+        <!-- Column 1: Compact Form -->
+        <div class="card form-panel">
+          <form id="predictionForm" class="compact-form">
+            <div class="form-grid">
+              <div class="input-cell">
+                <label for="simProduct">Sản phẩm:</label>
+                <select id="simProduct" class="ctrl-select">
+                  <option value="Galaxy S26 Ultra 1TB">Galaxy S26 Ultra 1TB</option>
+                  <option value="Galaxy Z Fold7 1TB">Galaxy Z Fold7 1TB</option>
+                  <option value="Samsung 3nm Exynos SoC Wafer Box">Bán dẫn 3nm Exynos Wafer Box</option>
+                  <option value="Enterprise NVMe SSD 16TB">Ổ cứng NVMe SSD 16TB</option>
+                  <option value="Neo QLED 8K Smart TV 75 inch">TV Neo QLED 8K 75 inch</option>
+                </select>
+              </div>
+
+              <div class="input-cell">
+                <label for="simFacility">Cơ sở xuất xưởng:</label>
+                <select id="simFacility" class="ctrl-select">
+                  <option value="SEVT Thái Nguyên Complex (Việt Nam)">SEVT Thái Nguyên</option>
+                  <option value="SEV Bắc Ninh Complex (Việt Nam)">SEV Bắc Ninh</option>
+                  <option value="SEHC TP. Hồ Chí Minh High-Tech Park">SEHC TP.HCM</option>
+                  <option value="Samsung Gumi Smart City (Hàn Quốc)">Gumi (Hàn Quốc)</option>
+                  <option value="Samsung Austin Semiconductor (Mỹ)">Austin (Mỹ)</option>
+                </select>
+              </div>
+
+              <div class="input-cell">
+                <label for="simDestination">Thị trường đến:</label>
+                <select id="simDestination" class="ctrl-select">
+                  <option value="North America">Bắc Mỹ (Mỹ & Canada)</option>
+                  <option value="Western Europe">Tây Âu (Đức, Pháp, Anh)</option>
+                  <option value="Australia & New Zealand">Châu Đại Dương (Úc & NZ)</option>
+                  <option value="Middle East">Trung Đông (Dubai Hub)</option>
+                  <option value="East Asia">Đông Á (Hàn, Nhật, Đài)</option>
+                  <option value="Southeast Asia">Đông Nam Á (Nội vùng)</option>
+                </select>
+              </div>
+
+              <div class="input-cell">
+                <label for="simMode">Phương thức vận chuyển:</label>
+                <select id="simMode" class="ctrl-select">
+                  <option value="Ocean Container FCL">Đường biển (Ocean FCL)</option>
+                  <option value="Air Standard (Consolidated)">Hàng không gom hàng (Air Standard)</option>
+                  <option value="Air Express (Direct Cargo)">Hàng không hỏa tốc (Air Express)</option>
+                  <option value="Cross-Border High-Speed Trucking">Đường bộ xuyên biên giới</option>
+                </select>
+              </div>
+
+              <div class="input-cell">
+                <label for="simCarrier">Hãng vận tải 3PL:</label>
+                <select id="simCarrier" class="ctrl-select">
+                  <option value="Samsung SDS Cello">Samsung SDS Cello</option>
+                  <option value="DHL Global Forwarding">DHL Global Forwarding</option>
+                  <option value="FedEx Supply Chain">FedEx Supply Chain</option>
+                  <option value="UPS Supply Chain Solutions">UPS Supply Chain</option>
+                  <option value="CJ Logistics Global">CJ Logistics Global</option>
+                </select>
+              </div>
+
+              <div class="input-cell">
+                <label for="simOrderValue">Giá trị đơn (USD):</label>
+                <input type="number" id="simOrderValue" class="ctrl-input" value="69950" min="1000" step="1000">
+              </div>
+            </div>
+
+            <!-- Congestion & IoT row -->
+            <div class="form-extra-row">
+              <div class="slider-box">
+                <div class="slider-head">
+                  <label for="simCongestion">Nghẽn cảng Hub:</label>
+                  <span id="congestionVal" class="slider-num">0.75 (Cao)</span>
+                </div>
+                <input type="range" id="simCongestion" min="0.1" max="0.99" step="0.05" value="0.75" class="ctrl-range">
+              </div>
+
+              <div class="iot-box">
+                <label>Cảm biến IoT:</label>
+                <div class="iot-checks">
+                  <label class="check-inline"><input type="checkbox" id="simShock" checked> ⚠️ Va đập (Shock)</label>
+                  <label class="check-inline"><input type="checkbox" id="simTemp"> 🌡️ Quá nhiệt (Temp)</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="form-btn-row">
+              <button type="button" id="btnPredict" class="btn-samsung">⚡ CHẠY DỰ BÁO MÔ HÌNH</button>
+              <button type="button" id="btnSaveToDb" class="btn-action-save">💾 Lưu Đơn</button>
+              <button type="button" id="btnResetForm" class="btn-action-reset">🔄 Đặt lại</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Column 2: Compact Result & Recommendations -->
+        <div class="card result-panel">
+          <div class="result-top">
+            <div class="gauge-wrap">
+              <div class="gauge-ring" id="gaugeCircle">
+                <span class="gauge-val" id="gaugePct">86.4%</span>
+                <span class="gauge-sub">Xác suất trễ</span>
+              </div>
+            </div>
+
+            <div class="banner-box danger" id="statusBanner">
+              <div class="banner-tag" id="bannerTitle">⚠️ NGUY CƠ GIAO TRỄ CAO</div>
+              <p class="banner-msg" id="bannerDesc">Tuyến Bắc Mỹ nghẽn cao + Cảnh báo va đập IoT. Cần kích hoạt điều phối khẩn.</p>
+            </div>
+          </div>
+
+          <div class="recommend-box" id="actionRec">
+            <div class="rec-title">📋 Khuyến nghị điều hướng (Dynamic Routing):</div>
+            <ul id="recommendationList" class="rec-list">
+              <li>🚀 <strong>Nâng hạng:</strong> Chuyển sang <strong>Air Express Direct</strong> (giảm 28 ngày về 4 ngày).</li>
+              <li>📲 <strong>Cảnh báo B2B:</strong> Báo đại lý trước 48h để điều chuyển kho và miễn trừ phạt SLA.</li>
+              <li>🔍 <strong>Kiểm định pin:</strong> Đưa vào làn kiểm tra an toàn IATA khẩn cấp tại trạm trung chuyển.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: GOLD DELTA TABLE (COMPACT)
+         ========================================== -->
+    <section id="tab-gold-table" class="tab-content">
+      <div class="card table-card">
+        <div class="table-bar">
+          <div class="bar-title">
+            <h3>Lô Hàng Bán Dẫn & Thiết Bị Giá Trị Cao (Gold Delta Table)</h3>
+            <span class="bar-sub">Đơn vị: USD • Trích xuất Databricks Lakehouse</span>
+          </div>
+          
+          <div class="bar-controls">
+            <select id="goldFacilityFilter" class="ctrl-select-mini">
+              <option value="ALL">Tất cả cơ sở</option>
+              <option value="Thái Nguyên">SEVT Thái Nguyên</option>
+              <option value="Bắc Ninh">SEV Bắc Ninh</option>
+              <option value="Hồ Chí Minh">SEHC TP.HCM</option>
+              <option value="Austin">Samsung Austin</option>
+              <option value="Gumi">Samsung Gumi</option>
+            </select>
+
+            <div class="mini-pills">
+              <button type="button" class="btn-mini-pill active" data-gold-filter="ALL">Tất cả</button>
+              <button type="button" class="btn-mini-pill" data-gold-filter="RỦI RO CAO">Rủi ro cao</button>
+              <button type="button" class="btn-mini-pill" data-gold-filter="AN TOÀN">An toàn</button>
+            </div>
+
+            <input type="text" id="goldSearchInput" class="ctrl-search-mini" placeholder="🔍 Tìm mã, sản phẩm...">
+
+            <button type="button" id="btnExportGoldCsv" class="btn-tool">📥 Xuất CSV</button>
+            <button type="button" id="btnReloadGold" class="btn-tool">🔄 Tải lại</button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrap">
+          <table class="compact-table" id="goldTable">
+            <thead>
+              <tr>
+                <th>Mã Lô</th>
+                <th>Sản Phẩm</th>
+                <th>Cơ Sở</th>
+                <th>Đích Đến</th>
+                <th>Phương Thức</th>
+                <th>Hãng 3PL</th>
+                <th>Giá Trị</th>
+                <th>Cự Ly</th>
+                <th>SLA</th>
+                <th>Xác Suất</th>
+                <th>Rủi Ro</th>
+                <th>Tình Trạng</th>
+                <th style="text-align: center;">Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="goldTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: LOCAL TRACKER (COMPACT)
+         ========================================== -->
+    <section id="tab-local-tracker" class="tab-content">
+      <div class="card table-card">
+        <div class="table-bar">
+          <div class="bar-title">
+            <h3>Sổ Theo Dõi Vận Đơn Vận Hành Cục Bộ (SQLite)</h3>
+            <span class="bar-sub">CSDL <code>scm_tracking.db</code> WAL Mode</span>
+          </div>
+          
+          <div class="bar-controls">
+            <div class="mini-pills">
+              <button type="button" class="btn-filter-pill active" data-filter="ALL">Tất cả</button>
+              <button type="button" class="btn-filter-pill" data-filter="DANGER">Rủi ro cao</button>
+              <button type="button" class="btn-filter-pill" data-filter="SAFE">An toàn / Đã cứu</button>
+            </div>
+
+            <input type="text" id="trackerSearchInput" class="ctrl-search-mini" placeholder="🔍 Tìm vận đơn...">
+
+            <button type="button" id="btnExportCsv" class="btn-tool">📥 Xuất CSV</button>
+            <button type="button" id="btnReloadDb" class="btn-tool">🔄 Tải lại</button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrap">
+          <table class="compact-table" id="trackerTable">
+            <thead>
+              <tr>
+                <th>Mã Đơn</th>
+                <th>Sản Phẩm</th>
+                <th>Xuất Xưởng</th>
+                <th>Đến</th>
+                <th>Phương Thức</th>
+                <th>Hãng 3PL</th>
+                <th>Giá Trị</th>
+                <th>Xác Suất</th>
+                <th>Trạng Thái</th>
+                <th>Hành Động Can Thiệp</th>
+                <th style="text-align: center;">Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="trackerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: CHARTS EDA (COMPACT 2x2)
+         ========================================== -->
+    <section id="tab-analytics" class="tab-content">
+      <div class="charts-grid-compact">
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h4>Tỷ Lệ Giao Trễ Theo Phương Thức</h4>
+            <span class="tag-mini">Shipping Mode</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartShippingMode"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h4>Xếp Hạng Rủi Ro Thị Trường (DENSE_RANK)</h4>
+            <span class="tag-mini">Window Function</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartMarkets"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h4>Tác Động Cảm Biến IoT Đến Tỷ Lệ Trễ</h4>
+            <span class="tag-mini">Shock & Temp</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartIoT"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h4>Top Đặc Trưng Quan Trọng Nhất</h4>
+            <span class="tag-mini">Random Forest</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartFeatures"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 5: 3 STRATEGIES (COMPACT)
+         ========================================== -->
+    <section id="tab-strategies" class="tab-content">
+      <div class="strat-grid-compact">
+        <div class="card strat-box">
+          <div class="strat-num-tag">01</div>
+          <h4>Điều Hướng Đơn Hàng Động (Dynamic Routing)</h4>
+          <p>Lô hàng giá trị cao (> $50,000) có rủi ro trễ > 65% tự động chuyển từ Ocean sang Air Priority.</p>
+          <div class="strat-kpi-chip">
+            <span>Rút ngắn thời gian:</span>
+            <strong>28 ngày ➔ 4 ngày</strong>
+          </div>
+        </div>
+
+        <div class="card strat-box">
+          <div class="strat-num-tag">02</div>
+          <h4>Cảnh Báo Sớm Đối Tác B2B Trước 48h (SLA Alert)</h4>
+          <p>Tự động thông báo API đến ERP đại lý (Best Buy, Amazon) để điều hòa tồn kho, miễn trừ tiền phạt hợp đồng.</p>
+          <div class="strat-kpi-chip">
+            <span>Tiết kiệm chi phí phạt:</span>
+            <strong>Hàng triệu USD / năm</strong>
+          </div>
+        </div>
+
+        <div class="card strat-box">
+          <div class="strat-num-tag">03</div>
+          <h4>Kho Đệm Vệ Tinh Khu Vực (Regional Buffer Hub)</h4>
+          <p>Bố trí kho vệ tinh tại Los Angeles/Dallas và Rotterdam để chuyển đổi sang mô hình giao chặng cuối thần tốc.</p>
+          <div class="strat-kpi-chip">
+            <span>Giao hàng chặng cuối:</span>
+            <strong>&le; 24 Giờ</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notice -->
+  <div id="toastNotice" class="toast-notice">Thông báo</div>
+
+  <!-- Compact Footer with Academic Disclaimer -->
+  <footer class="app-footer">
+    <div class="footer-meta">
+      <span>© 2026 Đồ Án Dữ Liệu Lớn (Big Data) • Khóa học BigData UFM_BD2 • Chương trình Samsung Innovation Campus (SIC) • HV: <strong>Đinh Nguyễn Huyền Trang (2403700115)</strong> • GVHD: <strong>Thầy Trần Mạnh Tường</strong></span>
+    </div>
+    <div class="footer-disclaimer">
+      <span>⚖️ <em>Hệ thống mô phỏng phục vụ Đồ án môn học Dữ liệu lớn. Toàn bộ số liệu được tạo dựng theo phương pháp mô phỏng học thuật (Synthetic Benchmark) và không đại diện cho phát ngôn chính thức của Samsung Electronics.</em></span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

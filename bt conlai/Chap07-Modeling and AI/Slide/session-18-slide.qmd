@@ -1,0 +1,442 @@
+---
+title: "Nền tảng Machine Learning & Các thuật toán kinh điển trong kinh doanh"
+subtitle: "Buổi 18 — Big Data Modeling and AI"
+date: today
+lang: vi
+format:
+  beamer:
+    aspectratio: 169
+    theme: Madrid
+    colortheme: seahorse
+    fontsize: 10pt
+    toc: false
+    slide-level: 2
+    pdf-engine: lualatex
+---
+
+## Mục tiêu bài học
+
+Sau buổi học, sinh viên có thể:
+
+1. Phân biệt được 3 trường phái học máy chính: Học có giám sát (Supervised), Học không giám sát (Unsupervised) và Học tăng cường (Reinforcement Learning) qua các bài toán thực tế.
+2. Trình bày được 6 bước trong quy trình Machine Learning Workflow và phân biệt chính xác giữa Tham số (Parameters) và Siêu tham số (Hyperparameters).
+3. Nắm vững bản chất, hàm mục tiêu và **từng bước thực hiện** của các thuật toán: Hồi quy Logistic, Cây quyết định, Rừng ngẫu nhiên, KNN, SVM, K-Means và PCA.
+4. Đánh giá chất lượng mô hình, nhận diện Quá khớp (Overfitting), Dưới khớp (Underfitting) và đọc hiểu Ma trận nhầm lẫn (Confusion Matrix).
+
+> **Hình thức kiểm tra buổi này:** Thảo luận Mini-Case Thẩm định tín dụng + Phân tích đánh đổi Precision & Recall.
+
+---
+
+## Bản đồ kiến thức
+
+```text
+Nền tảng Machine Learning trong Kinh doanh
+├── 1. Tổng quan & Bản chất Machine Learning            ⭐⭐⭐
+│   ├── Mối quan hệ AI vs. Machine Learning vs. Deep Learning  ⭐⭐
+│   ├── Khung quy trình ML Workflow 6 bước              ⭐⭐⭐
+│   └── Tham số mô hình (Parameters) vs. Siêu tham số (Hyperparameters) ⭐⭐⭐
+├── 2. Phân loại bài toán học máy                      ⭐⭐⭐
+│   ├── Học có giám sát (Supervised): Phân loại & Hồi quy ⭐⭐⭐
+│   ├── Học không giám sát (Unsupervised): Phân cụm & PCA ⭐⭐⭐
+│   └── Học tăng cường (Reinforcement Learning)         ⭐
+├── 3. Các thuật toán học máy kinh điển                ⭐⭐⭐
+│   ├── Logistic Regression (Hồi quy Logistic)          ⭐⭐⭐
+│   ├── Decision Tree (Cây quyết định)                  ⭐⭐⭐
+│   ├── Random Forest (Rừng ngẫu nhiên - Bagging)       ⭐⭐⭐
+│   ├── K-Nearest Neighbors (KNN - Láng giềng gần nhất) ⭐⭐
+│   ├── Support Vector Machines (SVM - Ranh giới lề tối đa) ⭐⭐
+│   ├── K-Means Clustering (Phân cụm không nhãn)        ⭐⭐⭐
+│   └── Principal Component Analysis (PCA - Nén chiều)  ⭐⭐⭐
+└── 4. Đánh giá & Kiểm soát chất lượng mô hình         ⭐⭐⭐
+    ├── Overfitting, Underfitting & Bias-Variance       ⭐⭐⭐
+    ├── K-Fold Cross-Validation & Train/Val/Test        ⭐⭐⭐
+    └── Confusion Matrix (Precision, Recall, F1-Score)  ⭐⭐⭐
+```
+
+---
+
+## Machine Learning là gì?
+
+**Định nghĩa:** Machine Learning (Học máy) là nhánh của Trí tuệ nhân tạo (AI), trong đó máy tính tự động học hỏi các quy luật ẩn từ dữ liệu lịch sử để đưa ra dự đoán hoặc quyết định mà không cần lập trình các quy tắc cứng (If-Else).
+
+**Sự chuyển dịch mô hình:**
+
+```text
+Lập trình truyền thống:  [ Quy tắc (Rules) ] + [ Dữ liệu (Data) ] ──> [ Kết quả (Answers) ]
+
+Học máy (Machine Learning): [ Dữ liệu (Data) ] + [ Kết quả (Answers) ] ──> [ Quy luật (Rules / Model) ]
+```
+
+**Đặc điểm cốt lõi:**
+
+1. Mô hình hóa mối quan hệ toán học $Y = f(X)$, trong đó $X$ là các biến đặc trưng (Features) và $Y$ là biến mục tiêu (Label).
+2. Tự động nâng cao độ chính xác khi lượng dữ liệu tích lũy ngày càng nhiều.
+
+> ⚠️ Nguyên lý bất biến: "Garbage In, Garbage Out" — nếu dữ liệu đầu vào bị sai lệch hoặc thiên vị, mô hình học máy chắc chắn sẽ đưa ra quyết định sai lệch.
+
+---
+
+## Mối quan hệ giữa AI, Machine Learning & Deep Learning
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│ 1. Artificial Intelligence (AI) — Trí tuệ nhân tạo tổng quát           │
+│    Mọi hệ thống mô phỏng hành vi thông minh (Quy tắc, Chatbot, ...)   │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │ 2. Machine Learning (ML) — Học máy thống kê                      │  │
+│  │    Học quy luật từ bảng dữ liệu (Logistic, Trees, SVM, KMeans)   │  │
+│  │  ┌────────────────────────────────────────────────────────────┐  │  │
+│  │  │ 3. Deep Learning (DL) — Mạng nơ-ron sâu nhiều lớp          │  │  │
+│  │  │    Xử lý dữ liệu phi cấu trúc (Ảnh, Giọng nói, LLMs)       │  │  │
+│  │  └────────────────────────────────────────────────────────────┘  │  │
+│  └──────────────────────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+- **AI:** Tự động hóa quy trình nghiệp vụ tổng quát.
+- **ML:** Phân tích bảng dữ liệu có cấu trúc (Bảng giao dịch ngân hàng, CRM, ERP).
+- **DL:** Phân tích dữ liệu phi cấu trúc phức tạp (Nhận diện CCCD eKYC, Voice bot).
+
+---
+
+## Quy trình Machine Learning Workflow (6 bước)
+
+```text
+[ 1. Bài toán KD ] ──> [ 2. Dữ liệu ] ──> [ 3. Huấn luyện ]
+(Problem Define)       (Data Prep)        (Model Training)
+                                                 │
+                                                 ▼
+[ 6. Giám sát ]    <── [ 5. Triển khai ] <── [ 4. Đánh giá ]
+(Model Monitor)        (Deployment API)   (Evaluation & Test)
+```
+
+**Chi tiết các bước thực hiện:**
+
+1. **Problem Definition:** Chuyển bài toán kinh doanh thành bài toán ML (Ví dụ: Dự báo khách hàng rời mạng viễn thông $P(Churn)$).
+2. **Data Preparation:** Thu thập, làm sạch, xử lý missing values, chuẩn hóa và trích xuất đặc trưng (chiếm 70–80% thời gian dự án).
+3. **Modeling:** Chọn thuật toán và huấn luyện để tìm bộ tham số tối ưu trên tập Train.
+4. **Evaluation:** Đánh giá độc lập trên tập Test (Accuracy, Precision, Recall, AUC).
+5. **Deployment:** Đóng gói mô hình thành REST API phục vụ thời gian thực.
+6. **Monitoring:** Giám sát hiện tượng trôi dạt dữ liệu (Data Drift) để huấn luyện lại.
+
+---
+
+## Tham số (Parameters) vs. Siêu tham số (Hyperparameters)
+
+| Tiêu chí | Tham số (Model Parameters) | Siêu tham số (Hyperparameters) |
+| :--- | :--- | :--- |
+| **Bản chất** | Giá trị nội tại thể hiện quy luật dữ liệu | Cấu hình điều khiển thuật toán học |
+| **Cơ chế xác định** | **Thuật toán tự động học** trong quá trình train | **Con người tự tay thiết lập trước** khi train |
+| **Chỉnh sửa** | Không thể chỉnh sửa trực tiếp bằng tay | Tinh chỉnh qua Grid Search / Random Search |
+| **Ví dụ Hồi quy** | Trọng số $w_1, w_2, \dots$ và hệ số chặn $b$ | Tốc độ học (Learning Rate $\alpha$), Hệ số phạt L2 |
+| **Ví dụ Cây** | Điểm cắt ngưỡng tại mỗi nút (Split threshold)| Độ sâu tối đa (`maxDepth`), số cây (`numTrees`)|
+
+> ⚠️ Analogy kinh doanh: Tham số giống như tay nghề nấu ăn người đầu bếp tự đúc kết qua nhiều năm; Siêu tham số giống như nhiệt độ lò nướng và thời gian hẹn giờ do chủ quán quy định sẵn trong cẩm nang.
+
+---
+
+## Phân loại 3 trường phái Học máy
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                   3 TRƯỜNG PHÁI MACHINE LEARNING CHÍNH                 │
+├─────────────────────────┬─────────────────────────┬────────────────────┤
+│ 1. Supervised Learning  │ 2. Unsupervised Learning│ 3. Reinforcement L.│
+│ (Học có giám sát)       │ (Học không giám sát)    │ (Học tăng cường)   │
+├─────────────────────────┼─────────────────────────┼────────────────────┤
+│ - Dữ liệu ĐÃ CÓ NHÃN    │ - Dữ liệu KHÔNG CÓ NHÃN │ - Học qua Thưởng / │
+│ - Phân loại & Hồi quy   │ - Phân cụm & Giảm chiều │   Phạt tương tác   │
+│ - VD: Dự báo nợ xấu     │ - VD: Phân khúc RFM     │ - VD: Định giá Grab│
+└─────────────────────────┴─────────────────────────┴────────────────────┘
+```
+
+**Chi tiết hai bài toán Học có giám sát:**
+
+- **Phân loại (Classification):** Biến mục tiêu $Y$ là nhãn rời rạc (Nợ xấu / Tốt, Rời mạng / Ở lại, Gian lận / Hợp lệ).
+- **Hồi quy (Regression):** Biến mục tiêu $Y$ là giá trị số thực liên tục (Doanh thu bán hàng tháng tới, Giá trị bất động sản).
+
+---
+
+## Thuật toán 1: Hồi quy Logistic — Ý tưởng & Công thức
+
+**Ý tưởng cốt lõi:**
+Chuyển đổi điểm số tổng hợp tuyến tính $z = w_0 + w_1 x_1 + \dots + w_n x_n$ thành **xác suất** $P(Y=1|X) \in (0, 1)$ thông qua hàm kích hoạt phi tuyến **Sigmoid**.
+
+$$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+
+```text
+Điểm số z (-∞ đến +∞) ──[ Hàm Sigmoid σ(z) ]──> Xác suất P (0.0 đến 1.0)
+```
+
+**Hàm mất mát (Binary Cross-Entropy / Log Loss):**
+$$J(w, b) = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \ln(\hat{y}_i) + (1 - y_i) \ln(1 - \hat{y}_i) \right]$$
+
+- Nếu thực tế $y=1$ mà dự báo $\hat{y} \approx 0 \to$ Hàm mất mát bị phạt vô cùng lớn!
+- Mã nguồn mẫu độc lập: `Chap07/Code/01_logistic_regression.py`.
+
+---
+
+## Thuật toán 1: Hồi quy Logistic — Từng bước thực hiện
+
+```text
+[ Khởi tạo w=0, b=0 ] ──> [ Tính z = wX + b ] ──> [ Tính y_hat = σ(z) ]
+                                                          │
+                                                          ▼
+[ Dự báo: y_hat >= 0.5 ] <── [ Cập nhật w, b ] <── [ Tính Gradient dJ/dw ]
+```
+
+**Từng bước thực hiện chi tiết:**
+
+1. **Bước 1 (Khởi tạo):** Đặt vector trọng số $w = [0, 0, \dots]$ và hệ số chặn $b = 0$. Chọn tốc độ học $\alpha = 0.01$.
+2. **Bước 2 (Lan truyền xuôi):** Với mỗi mẫu dữ liệu, tính $z_i = w^T x_i + b$ và xác suất $\hat{y}_i = \sigma(z_i)$.
+3. **Bước 3 (Tính sai số & Gradient):** Tính đạo hàm $\frac{\partial J}{\partial w} = \frac{1}{N} X^T (\hat{y} - y)$ và $\frac{\partial J}{\partial b} = \frac{1}{N} \sum (\hat{y} - y)$.
+4. **Bước 4 (Cập nhật trọng số):** $w := w - \alpha \frac{\partial J}{\partial w}$ và $b := b - \alpha \frac{\partial J}{\partial b}$.
+5. **Bước 5 (Hội tụ & Ra quyết định):** Lặp lại bước 2–4 cho đến khi hàm mất mát hội tụ. Dự báo nhãn 1 nếu $\hat{y} \ge 0.5$.
+
+---
+
+## Thuật toán 2: Cây quyết định (Decision Tree) — Ý tưởng & Độ vẩn đục
+
+**Ý tưởng cốt lõi:**
+Phân chia dữ liệu thành các tập con thuần khiết nhất bằng một chuỗi câu hỏi Yes/No trực quan, giống sơ đồ tư duy của chuyên viên tín dụng.
+
+**Thước đo độ tinh khiết: Gini Impurity ($G \in [0, 0.5]$):**
+$$Gini = 1 - \sum_{k=1}^{C} p_k^2$$
+
+- $Gini = 0$: Nhóm hoàn toàn thuần khiết (100% khách hàng cùng trả nợ tốt).
+- $Gini = 0.5$: Nhóm hỗn độn nhất (50% tốt, 50% nợ xấu).
+
+**Mức giảm độ vẩn đục (Gini Gain):**
+$$Gini\ Gain = Gini_{\text{cha}} - \left( \frac{N_{\text{trái}}}{N} Gini_{\text{trái}} + \frac{N_{\text{phải}}}{N} Gini_{\text{phải}} \right)$$
+
+- Mã nguồn mẫu độc lập: `Chap07/Code/02_decision_tree.py`.
+
+---
+
+## Thuật toán 2: Cây quyết định — Từng bước xây dựng cây
+
+```text
+[ Nút gốc (Toàn bộ Data) ] ──> [ Duyệt mọi đặc trưng & điểm cắt ]
+                                               │
+                                               ▼
+[ Dừng khi đạt maxDepth ]  <── [ Tách 2 nhánh ] <── [ Chọn Max Gini Gain ]
+```
+
+**Từng bước thực hiện chi tiết:**
+
+1. **Bước 1:** Bắt đầu tại nút gốc chứa toàn bộ tập dữ liệu huấn luyện, tính $Gini_{\text{gốc}}$.
+2. **Bước 2 (Tìm điểm cắt tối ưu):** Duyệt qua tất cả các cột đặc trưng $f$ và mọi giá trị ngưỡng $t$. Với mỗi cặp $(f, t)$, chia dữ liệu thành 2 nhánh: $X_f \le t$ và $X_f > t$.
+3. **Bước 3 (Tính Gini Gain):** Chọn đặc trưng $f^*$ và ngưỡng $t^*$ mang lại $Gini\ Gain$ lớn nhất để phân nhánh.
+4. **Bước 4 (Đệ quy phân nhánh):** Lặp lại quy trình trên cho từng nút con.
+5. **Bước 5 (Điều kiện dừng):** Dừng phân nhánh khi: (a) Nút thuần khiết ($Gini=0$), (b) Đạt độ sâu tối đa `maxDepth`, hoặc (c) Số mẫu quá nhỏ (`minSamplesSplit`).
+6. **Bước 6 (Gán nhãn lá):** Gán nhãn cho nút lá theo tỷ lệ đa số của các mẫu rơi vào lá đó.
+
+---
+
+## Thuật toán 3: Rừng ngẫu nhiên (Random Forest) — Ý tưởng & Bagging
+
+**Ý tưởng cốt lõi:**
+"Trí tuệ của đám đông" — kết hợp hàng trăm cây quyết định độc lập để triệt tiêu phương sai và chống hiện tượng học vẹt (Overfitting).
+
+```text
+Tập dữ liệu gốc D ──┬──[ Lấy mẫu Bootstrap 1 ]──> [ Cây quyết định 1 ] ──┐
+                    ├──[ Lấy mẫu Bootstrap 2 ]──> [ Cây quyết định 2 ] ──┼──> [ Biểu quyết đa số ]
+                    └──[ Lấy mẫu Bootstrap B ]──> [ Cây quyết định B ] ──┘    (Majority Voting)
+```
+
+**2 Cơ chế ngẫu nhiên hóa cốt lõi (Bagging):**
+
+1. **Bootstrap Sampling (Lấy mẫu dữ liệu có hoàn lại):** Mỗi cây được huấn luyện trên một tập mẫu con ngẫu nhiên có kích thước bằng $N$ nhưng có phần tử trùng lặp.
+2. **Feature Randomness (Lấy mẫu ngẫu nhiên đặc trưng):** Tại mỗi nút phân nhánh, chỉ chọn ngẫu nhiên $m = \sqrt{p}$ đặc trưng để tìm điểm cắt (tránh cây bị chi phối bởi 1 biến mạnh).
+
+- Mã nguồn mẫu độc lập: `Chap07/Code/03_random_forest.py`.
+
+---
+
+## Thuật toán 3: Rừng ngẫu nhiên — Từng bước thực hiện
+
+**Từng bước thực hiện chi tiết:**
+
+1. **Bước 1 (Khởi tạo Rừng):** Chọn số lượng cây cần xây dựng $B$ (ví dụ: `n_trees = 100`) và số đặc trưng ngẫu nhiên $m = \sqrt{p}$.
+2. **Bước 2 (Tạo mẫu Bootstrap):** Với mỗi cây $b = 1, \dots, B$, rút ngẫu nhiên có hoàn lại $N$ mẫu từ tập dữ liệu gốc.
+3. **Bước 3 (Phát triển từng cây độc lập):**
+   - Tại mỗi nút, chọn ngẫu nhiên $m$ đặc trưng.
+   - Tìm điểm cắt tối ưu trên $m$ đặc trưng này và phân nhánh.
+   - Phát triển cây đến độ sâu tối đa mà **không cắt tỉa (No Pruning)**.
+4. **Bước 4 (Dự báo cho mẫu mới):** Cho mẫu mới đi qua toàn bộ $B$ cây để nhận $B$ kết quả dự báo độc lập $[\hat{y}_1, \hat{y}_2, \dots, \hat{y}_B]$.
+5. **Bước 5 (Tổng hợp kết quả):**
+   - *Phân loại:* Lấy nhãn có số phiếu bầu đa số (**Majority Voting**).
+   - *Hồi quy:* Lấy trung bình cộng dự báo của $B$ cây: $\hat{y} = \frac{1}{B} \sum_{b=1}^{B} \hat{y}_b$.
+
+---
+
+## Thuật toán 4: K-Nearest Neighbors (KNN) — Ý tưởng & Từng bước
+
+**Ý tưởng cốt lõi:**
+"Gần mực thì đen, gần đèn thì rạng" — Thuật toán học lười (Lazy Learner), không có quá trình huấn luyện tham số phức tạp mà phân loại đối tượng mới dựa trên độ tương đồng với $K$ láng giềng gần nhất.
+
+```text
+[ Điểm mới x ] ──> [ Tính khoảng cách đến mọi điểm ] ──> [ Chọn K điểm gần nhất ] ──> [ Biểu quyết ]
+```
+
+**Từng bước thực hiện chi tiết:**
+
+1. **Bước 1 (Chuẩn hóa):** Bắt buộc chuẩn hóa tất cả các biến đặc trưng về cùng thang đo $[0, 1]$ hoặc $z$-score (tránh biến có đơn vị triệu đồng chi phối khoảng cách).
+2. **Bước 2 (Lưu trữ dữ liệu):** Lưu toàn bộ tập dữ liệu mẫu $D = \{(x_i, y_i)\}$.
+3. **Bước 3 (Tính khoảng cách):** Khi có điểm mới $x_{\text{new}}$, tính khoảng cách Euclidean $d(x_{\text{new}}, x_i) = \sqrt{\sum (x_{\text{new}, j} - x_{i, j})^2}$ tới mọi điểm $x_i$.
+4. **Bước 4 (Tìm K láng giềng):** Sắp xếp khoảng cách tăng dần và chọn ra $K$ điểm có khoảng cách nhỏ nhất.
+5. **Bước 5 (Gán nhãn):** Gán nhãn cho $x_{\text{new}}$ theo nhãn chiếm đa số trong $K$ láng giềng.
+- Mã nguồn mẫu: `Chap07/Code/04_knn.py`.
+
+---
+
+## Thuật toán 5: Support Vector Machines (SVM) — Ý tưởng & Lề an toàn
+
+**Ý tưởng cốt lõi:**
+Tìm siêu phẳng phân tách (Hyperplane) $w^T x + b = 0$ sao cho **khoảng cách an toàn (Margin)** giữa 2 lớp dữ liệu là **lớn nhất có thể**.
+
+```text
+                   [ Siêu phẳng w.x + b = +1 ] ──> Điểm biên lớp 1 (Support Vector)
+    [ Margin = 2/||w|| ] ──[ Siêu phẳng phân tách w.x + b = 0 ]
+                   [ Siêu phẳng w.x + b = -1 ] ──> Điểm biên lớp 0 (Support Vector)
+```
+
+**Từng bước thực hiện chi tiết:**
+
+1. **Bước 1:** Xác định các điểm dữ liệu nằm sát ranh giới phân tách nhất (**Support Vectors**).
+2. **Bước 2 (Hàm mục tiêu):** Cực tiểu hóa $\frac{1}{2} \|w\|^2 + C \sum \max(0, 1 - y_i(w^T x_i + b))$ (Hinge Loss) để tối đa hóa Margin $2/\|w\|$.
+3. **Bước 3 (Kernel Trick):** Nếu dữ liệu không phân tách tuyến tính, dùng hàm nhân Kernel (RBF/Polynomial) ánh xạ dữ liệu lên không gian nhiều chiều hơn để phân tách.
+4. **Bước 4 (Dự báo):** Dự báo nhãn bằng dấu của hàm quyết định: $\hat{y} = \text{sign}(w^T x + b)$.
+- Mã nguồn mẫu: `Chap07/Code/05_svm.py`.
+
+---
+
+## Thuật toán 6: Phân cụm K-Means — Ý tưởng & Từng bước lặp
+
+**Ý tưởng cốt lõi:**
+Phân chia $N$ đối tượng không có nhãn trước vào $K$ nhóm sao cho khoảng cách giữa các điểm trong cùng một cụm là nhỏ nhất, và khoảng cách giữa các cụm là lớn nhất.
+
+```text
+[ 1. Khởi tạo ngẫu nhiên K trọng tâm (Centroids) ]
+                    │
+                    ▼
+[ 2. Gán từng điểm vào trọng tâm gần nhất (Euclidean) ]
+                    │
+                    ▼
+[ 3. Cập nhật lại tọa độ trọng tâm bằng trung bình cộng cụm ]
+                    │
+                    ▼
+[ 4. Trọng tâm có thay đổi? ] ──(Có)──> Quay lại Bước 2
+                    │ (Không - Hội tụ)
+                    ▼
+[ 5. Hoàn tất phân cụm & Tính tổng sai số WSSSE ]
+```
+
+- Hàm mục tiêu tối thiểu hóa: $WSSSE = \sum_{j=1}^{K} \sum_{x_i \in C_j} \|x_i - \mu_j\|^2$.
+- Mã nguồn mẫu: `Chap07/Code/06_kmeans.py`.
+
+---
+
+## Thuật toán 7: Giảm chiều dữ liệu PCA — Ý tưởng & Đại số tuyến tính
+
+**Ý tưởng cốt lõi:**
+Nén dữ liệu từ $p$ chiều xuống $k$ chiều ($k \ll p$) bằng cách xoay trục tọa độ sang các trục trực giao mới (Principal Components) có phương sai lớn nhất (giữ lại tối đa thông tin).
+
+**Từng bước thực hiện chi tiết:**
+
+1. **Bước 1 (Chuẩn hóa):** Trừ giá trị trung bình từng cột để đưa dữ liệu về tâm 0: $X_{\text{centered}} = X - \bar{X}$.
+2. **Bước 2 (Ma trận hiệp phương sai):** Tính ma trận hiệp phương sai $\Sigma = \frac{1}{N-1} X_{\text{centered}}^T X_{\text{centered}}$ kích thước $p \times p$.
+3. **Bước 3 (Phân rã trị riêng):** Giải phương trình $\Sigma v = \lambda v$ để tìm các vector riêng $v$ (Eigenvectors) và trị riêng $\lambda$ (Eigenvalues).
+4. **Bước 4 (Chọn k thành phần chính):** Sắp xếp $\lambda$ giảm dần, chọn $k$ vector riêng tương ứng làm ma trận chiếu $W_{p \times k}$.
+5. **Bước 5 (Chiếu dữ liệu):** Dữ liệu nén mới: $Z = X_{\text{centered}} \cdot W$ (kích thước $N \times k$).
+- Mã nguồn mẫu: `Chap07/Code/07_pca.py`.
+
+---
+
+## Kiểm soát chất lượng: Overfitting vs. Underfitting
+
+```text
+┌─────────────────────────┬─────────────────────────┬─────────────────────────┐
+│     1. Underfitting     │       2. Good Fit       │     3. Overfitting      │
+│  (Dưới khớp / High Bias)│   (Khớp tối ưu chuẩn)   │(Quá khớp / High Variance│
+├─────────────────────────┼─────────────────────────┼─────────────────────────┤
+│ Mô hình quá đơn giản    │ Mô hình cân bằng        │ Mô hình quá phức tạp    │
+│ Sai số Train: RẤT CAO   │ Sai số Train: THẤP      │ Sai số Train: ~ 0%      │
+│ Sai số Test: RẤT CAO    │ Sai số Test: THẤP       │ Sai số Test: RẤT CAO    │
+│ "Học không tới nơi"     │ "Học đúng quy luật"     │ "Học vẹt cả dữ liệu rác"│
+└─────────────────────────┴─────────────────────────┴─────────────────────────┘
+```
+
+**Biện pháp chống Overfitting trong thực tế kinh doanh:**
+
+1. **Bổ sung dữ liệu:** Thu thập thêm hồ sơ khách hàng lịch sử.
+2. **Đơn giản hóa mô hình:** Giảm độ sâu của cây (`maxDepth`), giảm số lượng biến đặc trưng.
+3. **Điều chuẩn (Regularization):** Thêm hệ số phạt L1 (Lasso) hoặc L2 (Ridge) vào hàm mất mát.
+4. **Sử dụng mô hình tổ hợp:** Chuyển từ cây quyết định đơn lẻ sang Rừng ngẫu nhiên (Random Forest).
+
+---
+
+## Đánh giá bài toán Phân loại: Ma trận nhầm lẫn (Confusion Matrix)
+
+| | Dự đoán: DƯƠNG TÍNH (1) | Dự đoán: ÂM TÍNH (0) |
+| :--- | :--- | :--- |
+| **Thực tế: DƯƠNG TÍNH (1)** | **True Positive (TP)**<br>Dự đoán đúng Gian lận | **False Negative (FN)**<br>Bỏ lọt rủi ro / Bỏ sót tội phạm |
+| **Thực tế: ÂM TÍNH (0)** | **False Positive (FP)**<br>Báo động nhầm / Oan sai | **True Negative (TN)**<br>Dự đoán đúng An toàn |
+
+**Công thức các chỉ số đo lường cốt lõi:**
+
+1. **Accuracy (Độ chính xác tổng thể):** $\frac{TP + TN}{TP + TN + FP + FN}$ (Chỉ tin cậy khi tập dữ liệu cân bằng).
+2. **Precision (Độ chuẩn xác):** $\frac{TP}{TP + FP}$ — "Trong số những giao dịch bị hệ thống chặn lại, có bao nhiêu % là gian lận thật?".
+3. **Recall (Độ nhạy):** $\frac{TP}{TP + FN}$ — "Trong tất cả các vụ gian lận xảy ra trong thực tế, hệ thống tóm được bao nhiêu %?".
+4. **F1-Score:** Trung bình điều hòa giữa Precision và Recall $= 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$.
+
+---
+
+## Đánh đổi trong kinh doanh: Khi nào chọn Precision? Khi nào chọn Recall?
+
+| Tiêu chí | Ưu tiên Precision ($\uparrow$) | Ưu tiên Recall ($\uparrow$) |
+| :--- | :--- | :--- |
+| **Mục tiêu KD** | Tránh làm phiền khách, giảm tối đa báo động giả | Bắt trọn mọi rủi ro, tuyệt đối không được bỏ sót |
+| **Hậu quả sai lầm** | Báo động sai làm giảm trải nghiệm khách hàng | Bỏ lọt rủi ro dẫn đến thảm họa tài chính / an toàn |
+| **Tình huống** | - Gợi ý video trên YouTube/TikTok<br>- Bộ lọc thư rác (Spam Filter)<br>- Tiếp thị nhắm mục tiêu ngân sách hẹp | - Phát hiện giao dịch rửa tiền / Gian lận thẻ<br>- Chẩn đoán bệnh hiểm nghèo<br>- Cảnh báo lỗi động cơ máy bay |
+| **Cách chỉnh** | Tăng ngưỡng xác suất quyết định ($P \ge 0.85$) | Hạ thấp ngưỡng xác suất quyết định ($P \ge 0.30$) |
+
+---
+
+## Tóm tắt nội dung bài học
+
+| Thuật toán | Bản chất & Ý tưởng | File mã nguồn mẫu |
+| :--- | :--- | :--- |
+| **Logistic Regression** | Phân loại nhị phân qua hàm kích hoạt Sigmoid | `Chap07/Code/01_logistic_regression.py` |
+| **Decision Tree** | Phân nhánh nhị phân tối đa hóa Gini Gain | `Chap07/Code/02_decision_tree.py` |
+| **Random Forest** | Tổ hợp hàng trăm cây với Bootstrap & Feature Sampling | `Chap07/Code/03_random_forest.py` |
+| **KNN** | Phân loại theo $K$ láng giềng gần nhất (Euclidean) | `Chap07/Code/04_knn.py` |
+| **SVM** | Tối đa hóa Margin $2/\|w\|$ và Support Vectors | `Chap07/Code/05_svm.py` |
+| **K-Means** | Phân cụm lặp cập nhật trọng tâm (WSSSE) | `Chap07/Code/06_kmeans.py` |
+| **PCA** | Xoay trục tọa độ theo vector riêng hiệp phương sai | `Chap07/Code/07_pca.py` |
+
+---
+
+## Câu hỏi ôn tập trên lớp
+
+**Remember / Understand:**
+
+1. Trình bày sự khác biệt giữa Tham số mô hình (Parameters) và Siêu tham số (Hyperparameters).
+2. Nêu 5 bước thực hiện cốt lõi của thuật toán Phân cụm K-Means.
+
+**Apply / Analyze:**
+
+3. *Tình huống thẩm định tín dụng:* Một ngân hàng thương mại cần triển khai mô hình AI tự động duyệt vay và bắt buộc phải giải trình được lý do từ chối hồ sơ theo yêu cầu của Ngân hàng Nhà nước. Bạn sẽ khuyến nghị chọn Logistic Regression, Decision Tree hay Random Forest? Tại sao?
+4. *Phân tích chỉ số:* Một hệ thống phát hiện giao dịch gian lận thẻ tín dụng tại ngân hàng có Precision = 92% nhưng Recall chỉ đạt 35%. Hãy giải thích ý nghĩa kinh tế của 2 con số này và nêu rủi ro lớn nhất mà ngân hàng đang đối mặt.
+
+---
+
+## Bài tập về nhà
+
+**File bài tập thực hành:** `Chap07/SinhVien/session-18-sv.qmd` (Phần 5 & Phần 6).
+
+**Thư mục mã nguồn thực hành:** `Chap07/Code/` (chạy thử các file từ `01_` đến `07_`).
+
+**Hình thức kiểm tra trên lớp buổi tới (Buổi 19):** So sánh trade-off kiến trúc (Cloud ML Managed Service vs. Tự vận hành Spark Cluster) + Vấn đáp phân biệt Dense/Sparse Vector và Distributed Matrix.
+
+> Hoàn thành toàn bộ câu hỏi tự kiểm tra và nộp bài trước 22:00 ngày hôm trước buổi học.

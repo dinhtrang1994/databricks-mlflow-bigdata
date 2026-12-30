@@ -1,0 +1,407 @@
+Num pages: 10
+
+--- PAGE 1 ---
+Train và so sánh Decision Tree và Random Forest
+S ử  d ụ ng MLflow để  tracking experiments
+T ố i ư u hóa hyperparameters v ớ i Hyperopt cho c ả  2 models
+Đă ng ký best model vào Unity Catalog
+Th ự c hi ệ n inference v ớ i mô hình đ ã đă ng ký
+1. M ở  Databricks workspace
+2. T ạ o notebook m ớ i (Python)
+3. Đặ t tên: MLflow_Wine_Quality_Tutorial
+4. Ch ọ n cluster có s ẵ n ho ặ c t ạ o cluster m ớ i
+Bài Th ự c Hành MLflow Tích H ợ p Trên Databricks
+Gi ớ i Thi ệ u
+Bài th ự c hành này s ẽ  h ướ ng d ẫ n b ạ n xây d ự ng m ộ t mô hình machine learning hoàn ch ỉ nh trên Databricks, s ử  d ụ ng
+MLflow để  theo dõi experiments, đă ng ký mô hình và tri ể n khai inference.
+M ụ c tiêu h ọ c t ậ p:
+Th ờ i gian: 60-75 phút
+Ph ầ n 1: Chu ẩ n B ị  Môi Tr ườ ng
+B ướ c 1.1: T ạ o Notebook M ớ i
+B ướ c 1.2: Import Th ư  Vi ệ n
+import mlflow
+import mlflow.sklearn
+from mlflow.models import infer_signature
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+# Thiết lập MLflow experiment
+mlflow.set_experiment("/Users/<your-email>/wine-quality-experiment")
+Ph ầ n 2: Load và Khám Phá D ữ  Li ệ u
+B ướ c 2.1: Load Dataset
+# Load wine quality dataset
+wine_data_url = "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-
+quality/winequality-red.csv"
+--- PAGE 2 ---
+wine_df = pd.read_csv(wine_data_url, sep=';')
+# Hiển thị thông tin cơ bản
+print(f"Dataset shape: {wine_df.shape}")
+print(f"\nColumns: {wine_df.columns.tolist()}")
+wine_df.head()
+B ướ c 2.2: T ạ o Target Variable
+# Tạo binary classification: quality >= 7 là "high quality"
+wine_df['high_quality'] = (wine_df['quality'] >= 7).astype(int)
+# Phân phối class
+print(wine_df['high_quality'].value_counts())
+B ướ c 2.3: Visualize D ữ  Li ệ u
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Correlation heatmap
+plt.figure(figsize=(12, 8))
+sns.heatmap(wine_df.corr(), annot=False, cmap='coolwarm')
+plt.title('Feature Correlation Matrix')
+plt.show()
+Ph ầ n 3: Training Mô Hình V ớ i MLflow Tracking
+Chúng ta s ẽ  train 2 lo ạ i mô hình: Decision Tree và Random Forest, sau đ ó so sánh performance c ủ a chúng.
+B ướ c 3.1: Chu ẩ n B ị  Train/Test Split
+# Tách features và target
+X = wine_df.drop(['quality', 'high_quality'], axis=1)
+y = wine_df['high_quality']
+# Train/test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+print(f"Training set: {X_train.shape}")
+print(f"Test set: {X_test.shape}")
+B ướ c 3.2: Training Decision Tree Model
+# Train Decision Tree với MLflow tracking
+with mlflow.start_run(run_name="decision_tree_baseline") as run:
+    
+    # Log parameters
+--- PAGE 3 ---
+    max_depth = 10
+    min_samples_split = 5
+    mlflow.log_param("max_depth", max_depth)
+    mlflow.log_param("min_samples_split", min_samples_split)
+    mlflow.log_param("model_type", "DecisionTree")
+    
+    # Train model
+    dt_model = DecisionTreeClassifier(
+        max_depth=max_depth,
+        min_samples_split=min_samples_split,
+        random_state=42
+    )
+    dt_model.fit(X_train, y_train)
+    
+    # Predictions
+    y_pred = dt_model.predict(X_test)
+    
+    # Calculate metrics
+    dt_accuracy = accuracy_score(y_test, y_pred)
+    dt_f1 = f1_score(y_test, y_pred)
+    dt_precision = precision_score(y_test, y_pred)
+    dt_recall = recall_score(y_test, y_pred)
+    
+    # Log metrics
+    mlflow.log_metric("accuracy", dt_accuracy)
+    mlflow.log_metric("f1_score", dt_f1)
+    mlflow.log_metric("precision", dt_precision)
+    mlflow.log_metric("recall", dt_recall)
+    
+    # Log model với signature
+    signature = infer_signature(X_train, dt_model.predict(X_train))
+    mlflow.sklearn.log_model(
+       dt_model,
+        "model",
+        signature=signature,
+        input_example=X_train.iloc[:5]
+    )
+    
+    dt_run_id = run.info.run_id
+    print(f"Decision Tree Run ID: {dt_run_id}")
+    print(f"Accuracy: {dt_accuracy:.4f}")
+    print(f"F1 Score: {dt_f1:.4f}")
+B ướ c 3.3: Training Random Forest Model
+# Train Random Forest với MLflow tracking
+with mlflow.start_run(run_name="random_forest_baseline") as run:
+    
+--- PAGE 4 ---
+    # Log parameters
+    n_estimators = 100
+    max_depth = 10
+    mlflow.log_param("n_estimators", n_estimators)
+    mlflow.log_param("max_depth", max_depth)
+    mlflow.log_param("model_type", "RandomForest")
+    
+    # Train model
+    rf_model = RandomForestClassifier(
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        random_state=42
+    )
+    rf_model.fit(X_train, y_train)
+    
+    # Predictions
+    y_pred = rf_model.predict(X_test)
+    
+    # Calculate metrics
+    rf_accuracy = accuracy_score(y_test, y_pred)
+    rf_f1 = f1_score(y_test, y_pred)
+    rf_precision = precision_score(y_test, y_pred)
+    rf_recall = recall_score(y_test, y_pred)
+    
+    # Log metrics
+    mlflow.log_metric("accuracy", rf_accuracy)
+    mlflow.log_metric("f1_score", rf_f1)
+    mlflow.log_metric("precision", rf_precision)
+    mlflow.log_metric("recall", rf_recall)
+    
+    # Log model với signature
+    signature = infer_signature(X_train, rf_model.predict(X_train))
+    mlflow.sklearn.log_model(
+       rf_model,
+        "model",
+        signature=signature,
+        input_example=X_train.iloc[:5]
+    )
+    
+    rf_run_id = run.info.run_id
+    print(f"Random Forest Run ID: {rf_run_id}")
+    print(f"Accuracy: {rf_accuracy:.4f}")
+    print(f"F1 Score: {rf_f1:.4f}")
+B ướ c 3.4: So Sánh K ế t Qu ả
+# So sánh performance giữa Decision Tree và Random Forest
+import pandas as pd
+--- PAGE 5 ---
+comparison_df = pd.DataFrame({
+    'Model': ['Decision Tree', 'Random Forest'],
+    'Accuracy': [dt_accuracy, rf_accuracy],
+    'F1 Score': [dt_f1, rf_f1],
+    'Precision': [dt_precision, rf_precision],
+    'Recall': [dt_recall, rf_recall]
+})
+print("\\nModel Comparison:")
+print(comparison_df)
+Ph ầ n 4: Hyperparameter Tuning V ớ i Hyperopt
+Bây gi ờ  chúng ta s ẽ  t ố i ư u hóa hyperparameters cho c ả  Decision Tree và Random Forest.
+B ướ c 4.1: Hyperparameter Tuning Cho Decision Tree
+from hyperopt import fmin, tpe, hp, Trials, STATUS_OK
+from hyperopt.pyll import scope
+# Định nghĩa search space cho Decision Tree
+dt_search_space = {
+    'max_depth': scope.int(hp.quniform('max_depth', 5, 20, 1)),
+    'min_samples_split': scope.int(hp.quniform('min_samples_split', 2, 20, 1)),
+    'min_samples_leaf': scope.int(hp.quniform('min_samples_leaf', 1, 10, 1)),
+    'criterion': hp.choice('criterion', ['gini', 'entropy'])
+}
+def train_dt_model(params):
+    with mlflow.start_run(nested=True):
+        mlflow.log_params(params)
+        
+        dt = DecisionTreeClassifier(
+            max_depth=int(params['max_depth']),
+            min_samples_split=int(params['min_samples_split']),
+            min_samples_leaf=int(params['min_samples_leaf']),
+            criterion=params['criterion'],
+            random_state=42
+        )
+        dt.fit(X_train, y_train)
+        
+        y_pred = dt.predict(X_test)
+        f1 = f1_score(y_test, y_pred)
+        mlflow.log_metric("f1_score", f1)
+        
+        return {'loss': -f1, 'status': STATUS_OK}
+# Chạy optimization cho Decision Tree
+with mlflow.start_run(run_name="dt_hyperopt_tuning"):
+--- PAGE 6 ---
+    dt_trials = Trials()
+    best_dt_params = fmin(
+        fn=train_dt_model,
+        space=dt_search_space,
+        algo=tpe.suggest,
+        max_evals=15,
+        trials=dt_trials
+    )
+    print("Best Decision Tree parameters:")
+    print(best_dt_params)
+B ướ c 4.2: Hyperparameter Tuning Cho Random Forest
+# Định nghĩa search space cho Random Forest
+rf_search_space = {
+    'n_estimators': scope.int(hp.quniform('n_estimators', 50, 200, 10)),
+    'max_depth': scope.int(hp.quniform('max_depth', 5, 20, 1)),
+    'min_samples_split': scope.int(hp.quniform('min_samples_split', 2, 10, 1)),
+    'min_samples_leaf': scope.int(hp.quniform('min_samples_leaf', 1, 5, 1))
+}
+def train_rf_model(params):
+    with mlflow.start_run(nested=True):
+        mlflow.log_params(params)
+        
+        rf = RandomForestClassifier(
+            n_estimators=int(params['n_estimators']),
+            max_depth=int(params['max_depth']),
+            min_samples_split=int(params['min_samples_split']),
+            min_samples_leaf=int(params['min_samples_leaf']),
+            random_state=42
+        )
+        rf.fit(X_train, y_train)
+        
+        y_pred = rf.predict(X_test)
+        f1 = f1_score(y_test, y_pred)
+        mlflow.log_metric("f1_score", f1)
+        
+        return {'loss': -f1, 'status': STATUS_OK}
+# Chạy optimization cho Random Forest
+with mlflow.start_run(run_name="rf_hyperopt_tuning"):
+    rf_trials = Trials()
+    best_rf_params = fmin(
+        fn=train_rf_model,
+        space=rf_search_space,
+        algo=tpe.suggest,
+        max_evals=20,
+--- PAGE 7 ---
+        trials=rf_trials
+    )
+    print("Best Random Forest parameters:")
+    print(best_rf_params)
+Ph ầ n 5: Training Best Models và So Sánh
+B ướ c 5.1: Train Best Decision Tree Model
+# Train Decision Tree với best parameters
+with mlflow.start_run(run_name="best_decision_tree") as run:
+    
+    # Fix criterion parameter (hyperopt returns index)
+    criterion_choices = ['gini', 'entropy']
+    best_dt_params['criterion'] = criterion_choices[best_dt_params['criterion']]
+    
+    best_dt = DecisionTreeClassifier(
+        max_depth=int(best_dt_params['max_depth']),
+        min_samples_split=int(best_dt_params['min_samples_split']),
+        min_samples_leaf=int(best_dt_params['min_samples_leaf']),
+        criterion=best_dt_params['criterion'],
+        random_state=42
+    )
+    best_dt.fit(X_train, y_train)
+    
+    y_pred_dt = best_dt.predict(X_test)
+    
+    # Log metrics
+    mlflow.log_params(best_dt_params)
+    best_dt_accuracy = accuracy_score(y_test, y_pred_dt)
+    best_dt_f1 = f1_score(y_test, y_pred_dt)
+    mlflow.log_metric("accuracy", best_dt_accuracy)
+    mlflow.log_metric("f1_score", best_dt_f1)
+    mlflow.log_metric("precision", precision_score(y_test, y_pred_dt))
+    mlflow.log_metric("recall", recall_score(y_test, y_pred_dt))
+    
+    # Log model
+    signature = infer_signature(X_train, best_dt.predict(X_train))
+    mlflow.sklearn.log_model(best_dt, "model", signature=signature)
+    
+    best_dt_run_id = run.info.run_id
+    print(f"Best Decision Tree - F1: {best_dt_f1:.4f}")
+B ướ c 5.2: Train Best Random Forest Model
+# Train Random Forest với best parameters
+with mlflow.start_run(run_name="best_random_forest") as run:
+    
+--- PAGE 8 ---
+    best_rf = RandomForestClassifier(
+        n_estimators=int(best_rf_params['n_estimators']),
+        max_depth=int(best_rf_params['max_depth']),
+        min_samples_split=int(best_rf_params['min_samples_split']),
+        min_samples_leaf=int(best_rf_params['min_samples_leaf']),
+        random_state=42
+    )
+    best_rf.fit(X_train, y_train)
+    
+    y_pred_rf = best_rf.predict(X_test)
+    
+    # Log metrics
+    mlflow.log_params(best_rf_params)
+    best_rf_accuracy = accuracy_score(y_test, y_pred_rf)
+    best_rf_f1 = f1_score(y_test, y_pred_rf)
+    mlflow.log_metric("accuracy", best_rf_accuracy)
+    mlflow.log_metric("f1_score", best_rf_f1)
+    mlflow.log_metric("precision", precision_score(y_test, y_pred_rf))
+    mlflow.log_metric("recall", recall_score(y_test, y_pred_rf))
+    
+    # Log model
+    signature = infer_signature(X_train, best_rf.predict(X_train))
+    mlflow.sklearn.log_model(best_rf, "model", signature=signature)
+    
+    best_rf_run_id = run.info.run_id
+    print(f"Best Random Forest - F1: {best_rf_f1:.4f}")
+B ướ c 5.3: Ch ọ n Best Model Overall
+# So sánh và chọn model tốt nhất
+if best_dt_f1 > best_rf_f1:
+    best_model_name = "Decision Tree"
+    best_run_id = best_dt_run_id
+    best_f1 = best_dt_f1
+else:
+    best_model_name = "Random Forest"
+    best_run_id = best_rf_run_id
+    best_f1 = best_rf_f1
+print(f"\\n{'='*50}")
+print(f"BEST MODEL: {best_model_name}")
+print(f"F1 Score: {best_f1:.4f}")
+print(f"Run ID: {best_run_id}")
+print(f"{'='*50}")
+B ướ c 5.4: Đă ng Ký Best Model Vào Unity Catalog
+# Đăng ký best model vào Unity Catalog
+model_name = "main.default.wine_quality_classifier"
+--- PAGE 9 ---
+model_version = mlflow.register_model(
+    model_uri=f"runs:/{best_run_id}/model",
+    name=model_name
+)
+print(f"\\nModel registered: {model_name}")
+print(f"Model type: {best_model_name}")
+print(f"Version: {model_version.version}")
+Ph ầ n 6: Model Inference
+B ướ c 6.1: Load Model T ừ  Registry
+# Load model từ Unity Catalog
+loaded_model = mlflow.pyfunc.load_model(f"models:/{model_name}/latest")
+# Test inference
+sample_data = X_test.iloc[:5]
+predictions = loaded_model.predict(sample_data)
+print("Sample predictions:")
+print(predictions)
+B ướ c 6.2: Batch Inference V ớ i Spark UDF
+# Convert test data to Spark DataFrame
+spark_df = spark.createDataFrame(X_test)
+# Load model as Spark UDF
+predict_udf = mlflow.pyfunc.spark_udf(
+    spark, 
+    model_uri=f"models:/{model_name}/latest",
+    result_type="double"
+)
+# Apply predictions
+predictions_df = spark_df.withColumn(
+    "prediction",
+    predict_udf(*X_test.columns)
+)
+display(predictions_df.limit(10))
+Ph ầ n 7: Review Experiments Trong MLflow UI
+B ướ c 7.1: Truy C ậ p MLflow UI
+--- PAGE 10 ---
+Report generated by Databricks Genie
+1. Click vào Experiments icon ở  sidebar bên ph ả i notebook
+2. Xem t ấ t c ả  runs đ ã th ự c hi ệ n
+3. So sánh metrics gi ữ a các runs
+4. Visualize parameter importance
+1. Ch ọ n nhi ề u runs (checkbox)
+2. Click Compare
+3. Xem parallel coordinates plot
+4. Phân tích correlation gi ữ a parameters và metrics
+MLflow Documentation: https://mlflow.org/docs/latest/
+Databricks MLflow Guide: https://docs.databricks.com/mlflow/
+Unity Catalog Model Registry: https://docs.databricks.com/machine-learning/manage-model-lifecycle/
+B ướ c 7.2: Compare Runs
+Câu H ỏ i Th ự c Hành
+Câu 1: Th ử  thay đổ i search space trong Hyperopt để  tìm ki ế m các giá tr ị  khác. B ạ n có c ả i thi ệ n đượ c F1 score không?
+Câu 2: Thêm feature engineering (ví d ụ : polynomial features, feature interactions) và so sánh k ế t qu ả  v ớ i baseline
+model.
+Câu 3: Th ử  các thu ậ t toán khác (XGBoost, LightGBM) và so sánh performance v ớ i Random Forest.
+Câu 4: T ạ o m ộ t confusion matrix và log nó nh ư  m ộ t artifact trong MLflow.
+Câu 5: Thi ế t l ậ p model aliasing (Champion/Challenger) trong Unity Catalog.
+Tài Nguyên Tham Kh ả o
+K ế t Lu ậ n
+B ạ n đ ã hoàn thành bài th ự c hành MLflow tích h ợ p trên Databricks! B ạ n đ ã h ọ c đượ c:
+✅  Tracking experiments v ớ i MLflow
+✅  Hyperparameter tuning v ớ i Hyperopt
+✅  Đă ng ký models vào Unity Catalog
+✅  Th ự c hi ệ n inference v ớ i registered models
+✅  S ử  d ụ ng MLflow UI để  phân tích và so sánh runs
+B ướ c ti ế p theo: Th ử  áp d ụ ng workflow này cho dataset và bài toán c ủ a riêng b ạ n!

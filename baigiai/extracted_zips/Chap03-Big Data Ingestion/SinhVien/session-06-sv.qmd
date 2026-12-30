@@ -1,0 +1,250 @@
+---
+title: "Buổi 06 — Nhập dữ liệu từ EDW/RDBMS với Apache Sqoop & Apache Flume (Sinh viên)"
+subtitle: "Big Data Ingestion"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 1) Giải thích được vai trò và sự khác biệt giữa di chuyển dữ liệu hàng loạt (Batch Migration) và thu thập log dòng (Stream/Log Collection) thông qua hai công cụ Apache Sqoop và Apache Flume.
+2. (CLO 1) Trình bày được kiến trúc cơ bản và luồng xử lý dữ liệu của Apache Sqoop (dựa trên MapReduce) và Apache Flume (Source, Channel, Sink).
+3. (CLO 1) Viết và giải thích được các tham số cơ bản trong câu lệnh Sqoop để nhập/xuất dữ liệu giữa RDBMS (MariaDB) và Hadoop HDFS (bao gồm cả nhập tăng trưởng Incremental Import).
+4. (CLO 1) Cấu hình được một Agent Flume cơ bản để thu thập dữ liệu log từ một nguồn và đẩy về hệ thống lưu trữ đích.
+5. (CLO 1) Khởi chạy thành công lab thực hành thông qua Docker Compose, chạy thử nghiệm nhập xuất dữ liệu và giải thích kết quả thu được.
+
+**Thời gian tự học ước tính:** ~4.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Vấn đáp nhanh phân biệt cơ chế hoạt động của Sqoop và Flume + Kiểm tra kết quả chạy Docker Lab 1 (Sqoop di chuyển dữ liệu MariaDB sang HDFS) và Lab 2 (Flume bắt luồng log).
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Nhập dữ liệu với Sqoop và Flume
+├── Kiến thức phụ trợ: RDBMS vs. HDFS & Dòng dữ liệu log  ⭐
+├── Apache Sqoop (Di chuyển dữ liệu Batch)  ⭐⭐⭐
+│   ├── Khái niệm & Vai trò của Sqoop  ⭐⭐⭐
+│   ├── Kiến trúc Sqoop 1 (Dựa trên MapReduce)  ⭐⭐⭐
+│   ├── Cú pháp câu lệnh Sqoop  ⭐⭐⭐
+│   │   ├── Nhập bảng đơn (Import single table)  ⭐⭐⭐
+│   │   ├── Định dạng dữ liệu & Nén (Delimiter, Format, Codecs)  ⭐⭐
+│   │   ├── Nhập tăng trưởng (Incremental: Append & LastModified)  ⭐⭐⭐
+│   │   └── Nhập bằng câu lệnh Query tự do  ⭐⭐
+│   └── Xuất dữ liệu ngược về RDBMS (Export)  ⭐⭐⭐
+└── Apache Flume (Thu thập dữ liệu Log Stream)  ⭐⭐⭐
+    ├── Khái niệm & Vai trò của Flume  ⭐⭐⭐
+    ├── Kiến trúc Agent của Flume  ⭐⭐⭐
+    │   ├── Source (Nguồn dữ liệu đầu vào)  ⭐⭐⭐
+    │   ├── Channel (Bộ đệm trung gian)  ⭐⭐⭐
+    │   └── Sink (Đầu ra lưu trữ đích)  ⭐⭐⭐
+    ├── Cấu trúc luồng dữ liệu Flume (Data Flows)  ⭐⭐
+    │   ├── Luồng đơn (Simple Flow)  ⭐⭐⭐
+    │   └── Luồng phức tạp (Multi-agent, Multiplexing)  ⭐⭐
+    └── Cách cấu hình Flume Agent (Configuration File)  ⭐⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo lộ trình tự học bên dưới. Với mỗi chủ đề cốt lõi, hãy sử dụng chuỗi prompt 5 bước để khai thác AI hiệu quả nhất.
+
+---
+
+**CHỦ ĐỀ 1: Apache Sqoop — Cầu nối Batch giữa RDBMS và Hadoop** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Sqoop Tutorial for Beginners | Simplilearn* (link ở Phần 4).
+   - Dùng AI với prompt:
+     
+     > "Hãy đóng vai là một kiến trúc sư dữ liệu. Hãy giải thích Apache Sqoop là gì bằng một ẩn dụ kinh doanh đời thường (ví dụ: việc di chuyển hàng hóa từ các cửa hàng bán lẻ truyền thống RDBMS vào một tổng kho bán buôn HDFS bằng một đội xe tải MapReduce). Tôi là sinh viên kinh tế chưa có kiến thức lập trình."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao người ta lại cần phát minh ra Sqoop để chuyển dữ liệu từ SQL Server/MySQL sang Hadoop thay vì viết các đoạn code Python hay dùng JDBC thông thường? Cơ chế tận dụng sức mạnh tính toán song song MapReduce của Hadoop giúp Sqoop xử lý các bảng dữ liệu hàng tỷ dòng (TB) vượt trội như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Cho tôi 2 ví dụ thực tế về các ngân hàng hoặc ví điện tử lớn ở Việt Nam dùng Sqoop. Ví dụ: Tại sao họ phải dùng Sqoop để đồng bộ dữ liệu giao dịch cũ từ hệ thống Core Banking (như Oracle, MySQL) sang hồ dữ liệu Hadoop vào mỗi đêm để chạy báo cáo phân tích rủi ro tín dụng?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+     
+     > "Điểm yếu chí mạng của Apache Sqoop là gì? Tại sao Sqoop KHÔNG PHÙ HỢP cho việc thu thập dữ liệu thời gian thực (real-time)? Hãy phân tích rủi ro khi chạy lệnh Sqoop import với số lượng luồng song song (mappers) quá lớn đối với cơ sở dữ liệu gốc đang phục vụ khách hàng (Production DB)."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Đóng vai một chuyên gia phỏng vấn tuyển dụng kỹ sư dữ liệu lớn tại một tập đoàn bán lẻ. Hãy đưa ra một tình huống thực tế ngắn: Doanh nghiệp muốn import bảng hóa đơn (chứa 50 triệu dòng) nhưng bảng này liên tục được ghi mới 24/7. Hãy ĐỐ TÔI nên dùng chế độ Sqoop import nào (Incremental Append hay LastModified) và thiết lập ra sao để tối ưu. Chờ tôi trả lời rồi mới nhận xét chi tiết."
+
+---
+
+**CHỦ ĐỀ 2: Apache Flume — Hệ thống thu thập dữ liệu Log liên tục** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Apache Flume Tutorial | Edureka* (link ở Phần 4).
+   - Dùng AI với prompt:
+     
+     > "Hãy giải thích Apache Flume là gì bằng một phép ẩn dụ kinh doanh (ví dụ: một hệ thống băng chuyền tự động thu gom các hóa đơn in ra từ mọi quầy thanh toán siêu thị rồi chuyển liên tục vào ngăn tủ hồ sơ tương ứng). Giải thích rõ 3 thành phần chính: Source (quầy thu ngân), Channel (băng chuyền tạm thời) và Sink (ngăn tủ chứa)."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+     
+     > "Tại sao Flume lại được sinh ra khi đã có Sqoop? Điểm khác biệt cốt lõi nhất giữa thu thập dữ liệu dạng sự kiện (Event-driven / Streaming) của Flume so với di chuyển dữ liệu dạng lô (Batch) của Sqoop là gì? Tại sao Flume lại có khả năng chịu lỗi cực tốt khi hệ thống đích bị sập nhờ vào cơ chế của Channel?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+     
+     > "Hãy cho tôi 2 ví dụ thực tế về cách một trang thương mại điện tử lớn tại Việt Nam (như Shopee hay Tiki) sử dụng Flume để thu thập hành vi người dùng (như lượt click chuột, lượt xem sản phẩm) từ các máy chủ web (Web server logs) chuyển về Data Lake để phân tích hành vi mua sắm ngay lập tức."
+
+4. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+     
+     > "Đóng vai một chuyên gia thiết kế hệ thống, hãy đưa ra một tình huống lỗi: Một Flume Agent đang đẩy dữ liệu từ Web Server vào Hadoop HDFS, nhưng đột ngột cụm Hadoop bị mất kết nối mạng. Hãy ĐỐ TÔI điều gì sẽ xảy ra với dữ liệu log đang truyền và làm thế nào cấu hình Memory Channel vs File Channel giúp bảo vệ dữ liệu khỏi bị mất mát. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**Công cụ Apache Sqoop (Batch Data Migration):**
+
+- [https://www.youtube.com/watch?v=kYJv8P-V_uE](https://www.youtube.com/watch?v=kYJv8P-V_uE) — Sqoop Tutorial For Beginners | Big Data | Simplilearn.
+- [https://sqoop.apache.org/docs/1.4.7/SqoopUserGuide.html](https://sqoop.apache.org/docs/1.4.7/SqoopUserGuide.html) — Tài liệu hướng dẫn sử dụng chính thức Apache Sqoop (Dùng để tra cứu các tham số câu lệnh).
+
+**Công cụ Apache Flume (Streaming Log Collection):**
+
+- [https://www.youtube.com/watch?v=eYkex0Vskz0](https://www.youtube.com/watch?v=eYkex0Vskz0) — Apache Flume Tutorial | Big Data Streaming | Edureka.
+- [https://flume.apache.org/releases/content/1.9.0/FlumeUserGuide.html](https://flume.apache.org/releases/content/1.9.0/FlumeUserGuide.html) — Tài liệu hướng dẫn cấu hình chi tiết Apache Flume.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy thực hiện sao chép các prompt sau đây để thảo luận sâu cùng AI và lưu lại kết quả nộp bài:
+
+**Prompt 1 — Áp dụng kiến thức (Phân biệt Công nghệ Ingestion):**
+
+> "Tôi là một nhà quản lý sản phẩm (Product Manager) đang thiết kế một ứng dụng gọi xe công nghệ. Ứng dụng này sinh ra 2 nguồn dữ liệu: (1) Thông tin chi tiết khách hàng và tài xế đăng ký tài khoản mới (lưu trong cơ sở dữ liệu quan hệ PostgreSQL), (2) Tọa độ GPS của các xe chạy trên đường gửi về liên tục mỗi 3 giây. Hãy đóng vai kỹ sư dữ liệu lớn phân tích xem tôi nên dùng Sqoop hay Flume cho từng nguồn dữ liệu này, giải thích rõ lý do kinh tế và vận hành."
+
+**Prompt 2 — Thiết kế kiến trúc tăng trưởng (Incremental Ingestion):**
+
+> "Bảng giao dịch bán hàng `orders` của công ty tôi có cột `order_id` (tự tăng) và `last_updated_time` (kiểu thời gian cập nhật trạng thái đơn). Hãy viết cho tôi cấu trúc một câu lệnh Sqoop hoàn chỉnh để thực hiện cập nhật tăng trưởng (incremental import) bảng này lên HDFS định kỳ mỗi đêm bằng cả 2 chế độ: (1) append dựa trên khóa tự tăng, (2) lastmodified dựa trên thời gian cập nhật. Chỉ ra sự khác biệt khi chạy thực tế của hai chế độ này."
+
+**Prompt 3 — Phản biện (Trade-offs of Flume Buffering):**
+
+> "Hãy đóng vai là một giám đốc công nghệ (CTO). Hãy đặt ra câu hỏi phản biện cực kỳ hóc búa cho tôi về việc tại sao lại sử dụng cấu hình 'Memory Channel' thay vì 'File Channel' trong Flume Agent cho dữ liệu log thanh toán của khách hàng. Hãy chỉ ra rủi ro mất mát dữ liệu khi server bị mất điện đột ngột và thách thức tôi đề xuất giải pháp trung hòa giữa hiệu năng tốc độ (RAM) và tính bền vững (Disk)."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Hãy tự trả lời các câu hỏi dưới đây trước khi đến lớp để đảm bảo khả năng thảo luận và hoàn thành bài kiểm tra trực tiếp:
+
+1. Tại sao nói Apache Sqoop thực chất là một chương trình sinh mã (code generator) chạy MapReduce chứ bản thân nó không có tiến trình chạy nền (daemon service)? *(R/U)*
+2. Giải thích cơ chế hoạt động của 3 thành phần Source, Channel và Sink trong một Flume Agent. Tại sao một Transaction (giao dịch dữ liệu) chỉ được coi là hoàn tất khi dữ liệu đã được ghi thành công vào Sink? *(R/U)*
+3. Giả sử doanh nghiệp có bảng dữ liệu khách hàng cực kỳ nhạy cảm chứa số tài khoản ngân hàng. Hãy chỉ ra tham số trong Sqoop import giúp thay đổi ký tự phân tách trường mặc định (comma) thành ký tự đặc biệt khác và mã hóa nén dữ liệu dưới dạng nén Gzip khi đưa lên HDFS. *(Ap)*
+4. Thiết kế một cấu hình Flume Agent đơn giản (vẽ sơ đồ các thành phần bằng chữ hoặc ký hiệu) để đọc liên tục từ tệp log ứng dụng tại đường dẫn `/var/log/app.log` (Source dạng `exec` hoặc `tail`) lưu vào bộ đệm RAM (Memory Channel) và in kết quả ra terminal (Sink dạng `logger`). *(Ap)*
+5. Trong trường hợp cơ sở dữ liệu RDBMS có bảng dữ liệu lớn chứa hàng triệu bản ghi được cập nhật trạng thái liên tục (ví dụ trạng thái đơn giao hàng: Đang xử lý -> Đang giao -> Đã giao). Việc chỉ dùng Sqoop Incremental Import với chế độ Append có giải quyết được bài toán đồng bộ dữ liệu chính xác lên HDFS không? Phân tích trade-off và giải pháp thay thế. *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Ghi lại câu trả lời ngắn gọn (khoảng 3-5 dòng mỗi câu) cho các câu hỏi ở Phần 6.
+- **Nhật ký hội thoại AI**: Lưu trữ lịch sử chat/screenshot của 3 prompt thực hành nhỏ ở Phần 5.
+- **Chuẩn bị Lab (Lab Prep)**: Hãy chạy file Docker Compose chuẩn bị sẵn dưới đây và chụp lại màn hình terminal kết quả khởi chạy thành công các container `mariadb-database`, `hadoop-namenode`, và `flume-agent`.
+
+---
+
+# Hướng dẫn thực hành Lab (Môi trường Docker Compose)
+
+Hạ tầng lab cho buổi học này được cấu hình chạy gọn nhẹ qua Docker. Hãy tạo thư mục và chạy các lệnh sau ở nhà:
+
+### Bước 1: Khởi động môi trường lab
+
+Tạo một file tên `docker-compose.yml` trong thư mục học tập của bạn với nội dung sau:
+
+```yaml
+version: '3'
+services:
+  mariadb-database:
+    image: mariadb:10.5
+    container_name: mariadb_db
+    environment:
+      MYSQL_ROOT_PASSWORD: bigdata_secret
+      MYSQL_DATABASE: ecom_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  hadoop-sandbox:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: hadoop_sandbox
+    environment:
+      - ENSURE_NAMENODE_DIR=/tmp/hadoop-root/dfs/name
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    volumes:
+      - hadoop_data:/hadoop/dfs/name
+
+volumes:
+  mariadb_data:
+  hadoop_data:
+```
+
+Chạy lệnh để khởi động các container:
+```bash
+docker compose up -d
+```
+
+### Bước 2: Tạo dữ liệu mẫu trên MariaDB
+Chạy lệnh truy cập vào MariaDB container và tạo dữ liệu:
+```bash
+docker exec -it mariadb_db mysql -u root -pbigdata_secret -e "
+CREATE DATABASE IF NOT EXISTS ecom_db;
+USE ecom_db;
+CREATE TABLE IF NOT EXISTS customer_orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    amount DECIMAL(10,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO customer_orders (customer_name, amount) VALUES 
+('Nguyen Van A', 150.50),
+('Tran Thi B', 290.00),
+('Le Van C', 95.00);
+"
+```
+
+Hãy ghi lại các kết quả chạy thực nghiệm này vào báo cáo tự học để sẵn sàng trao đổi trên lớp.

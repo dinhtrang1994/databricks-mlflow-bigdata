@@ -1,0 +1,315 @@
+---
+title: "Buổi 11 — Tổng quan NoSQL & Cơ sở dữ liệu hướng cột (Apache HBase & Cassandra) (Sinh viên)"
+subtitle: "Big Data Storage"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Giải thích được triết lý thiết kế của NoSQL và so sánh sự khác biệt cốt lõi giữa hệ cơ sở dữ liệu quan hệ (RDBMS) và NoSQL (ACID vs BASE).
+2. (CLO 3) Trình bày được định lý CAP (Consistency, Availability, Partition Tolerance) và phân tích được sự đánh đổi giữa các yếu tố này trong các hệ thống phân tán.
+3. (CLO 3) Giải thích được kiến trúc lưu trữ dạng cột (Column-family / Wide-column) và so sánh sự khác biệt giữa Apache HBase (kiến trúc Master-Slave) và Apache Cassandra (kiến trúc Decentralized / Peer-to-Peer).
+4. (CLO 3) Áp dụng tư duy thiết kế hướng truy vấn (Query-driven Modeling) để thiết kế bảng dữ liệu trong Cassandra thay vì tư duy chuẩn hóa (Normalization) trong RDBMS.
+5. (CLO 3) Thực hành khởi chạy dịch vụ Cassandra qua Docker, sử dụng ngôn ngữ truy vấn CQL (Cassandra Query Language) để tạo Keyspace, thiết kế bảng và thực hiện truy vấn cơ bản.
+
+**Thời gian tự học ước tính:** ~5.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Vẽ sơ đồ luồng đọc/ghi dữ liệu của Cassandra + Vấn đáp nhanh lý thuyết CAP và kiểm tra kết quả chạy thực hành lệnh CQL.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Tổng quan NoSQL & Wide-Column Databases
+├── 1. Tổng quan về NoSQL  ⭐⭐⭐
+│   ├── Khái niệm & Lịch sử NoSQL  ⭐
+│   ├── So sánh RDBMS vs. NoSQL (ACID vs. BASE)  ⭐⭐⭐
+│   ├── Phân loại 4 nhóm NoSQL chính  ⭐⭐
+│   └── Định lý CAP trong hệ thống phân tán  ⭐⭐⭐
+├── 2. Cơ sở dữ liệu hướng cột (Wide-Column Store)  ⭐⭐⭐
+│   ├── Apache HBase  ⭐⭐
+│   │   ├── Khái niệm Column Family, RowKey & Versioning  ⭐⭐⭐
+│   │   ├── Kiến trúc HBase (HMaster, Region Server, ZooKeeper)  ⭐⭐
+│   │   └── Tích hợp HBase và Hive  ⭐
+│   └── Apache Cassandra  ⭐⭐⭐
+│       ├── Triết lý thiết kế Peer-to-Peer (Decentralized)  ⭐⭐⭐
+│       ├── Khái niệm Tunable Consistency (Độ nhất quán tùy chỉnh)  ⭐⭐⭐
+│       └── Luồng ghi dữ liệu (CommitLog, Memtable, SSTable)  ⭐⭐
+└── 3. Ngôn ngữ truy vấn CQL & Tư duy thiết kế bảng  ⭐⭐⭐
+    ├── Khái niệm Keyspace, Table, Primary Key (Partition Key & Clustering Key)  ⭐⭐⭐
+    └── Tư duy thiết kế hướng truy vấn (Query-driven Design)  ⭐⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo lộ trình tự học dưới đây. Với mỗi chủ đề cốt lõi, sử dụng chuỗi prompt 5 bước để tự học sâu với trợ lý AI.
+
+---
+
+**CHỦ ĐỀ 1: Định lý CAP — Luật chơi của hệ thống dữ liệu lớn** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *CAP Theorem Simplified* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích Định lý CAP (Consistency, Availability, Partition Tolerance) bằng một ẩn dụ kinh doanh thực tế. Ví dụ: Một chuỗi cửa hàng trà sữa có nhiều chi nhánh cần đồng bộ menu và giá cả. Khi đường truyền mạng giữa các chi nhánh bị đứt (Partition), người quản lý phải chọn giữa việc: (1) Tiếp tục bán nhưng chấp nhận giá cả có thể không đồng nhất giữa các quán (AP), hay (2) Đóng cửa dừng bán để đảm bảo mọi khách hàng đều thấy cùng một mức giá khi hệ thống kết nối lại (CP). Hãy giải thích thật dễ hiểu cho sinh viên ngành Kinh tế."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao trong một hệ thống phân tán lớn (như mạng lưới máy chủ toàn cầu của Facebook hay Amazon), yếu tố P (Partition Tolerance - Khả năng chịu lỗi đường truyền) là bắt buộc và không thể né tránh? Tại sao chúng ta chỉ được chọn giữa CP (Consistency + Partition Tolerance) hoặc AP (Availability + Partition Tolerance) mà không bao giờ có hệ thống đạt được cả CA khi có sự cố mạng xảy ra?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy phân tích trường hợp của ví điện tử Momo hoặc ZaloPay tại Việt Nam khi xảy ra sự cố đứt cáp hoặc mất kết nối mạng giữa ứng dụng và ngân hàng liên kết. Họ phải ưu tiên tính chất nào giữa C (nhất quán số dư tài khoản) và A (giao dịch luôn thành công ngay lập tức)? Nếu chọn sai, hậu quả tài chính và trải nghiệm khách hàng sẽ ra sao?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Điểm mù của định lý CAP là gì? Tại sao nhiều người lầm tưởng rằng hệ thống AP là hoàn toàn không có tính nhất quán (Consistency), còn hệ thống CP là hoàn toàn không hoạt động (Unavailable)? Hãy giải thích khái niệm 'Nhất quán cuối cùng' (Eventual Consistency) và cách nó giúp các hệ thống AP hoạt động bình thường trong thực tế kinh doanh."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một chuyên gia thiết kế hệ thống dữ liệu. Hãy đưa ra một bài toán kinh doanh ngắn: Thiết kế hệ thống đăng ký vé máy bay Tết. Khi hàng triệu người vào đặt vé cùng lúc, nếu mạng lưới máy chủ bị nghẽn, tôi nên thiết kế hệ thống theo hướng CP hay AP? Hãy ĐỐ TÔI và chờ tôi trả lời để nhận xét chi tiết."
+
+---
+
+**CHỦ ĐỀ 2: Wide-Column Store — Cách HBase và Cassandra tổ chức dữ liệu** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *HBase vs Cassandra* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích sự khác biệt về cách lưu trữ dữ liệu dạng dòng (Row-oriented của RDBMS) và lưu trữ dạng cột (Column-family của HBase/Cassandra) bằng một ẩn dụ kinh doanh. Ví dụ: So sánh việc lưu thông tin khách hàng vào các cuốn sổ riêng biệt cho từng người (mỗi trang là một khách hàng chứa đủ Tên, Tuổi, Địa chỉ - Row-oriented) với việc lưu toàn bộ Tên vào một cuốn sổ riêng, toàn bộ Địa chỉ vào một cuốn sổ riêng (Column-oriented) để khi cần tìm địa chỉ của tất cả mọi người ta chỉ cần mở đúng cuốn sổ đó."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao Apache HBase lại cần một kiến trúc phức tạp với HMaster, Region Server và ZooKeeper phụ thuộc vào HDFS, trong khi Apache Cassandra lại chọn kiến trúc Peer-to-Peer phi tập trung (không có máy chủ chính - Masterless) dựa trên giao thức Gossip? Sự khác biệt kiến trúc này ảnh hưởng như thế nào đến khả năng mở rộng (Scalability) và khả năng chịu lỗi (Fault Tolerance) của hai hệ thống?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy phân tích case study của Uber (được nhắc đến trong đề cương). Tại sao Uber lại sử dụng cơ sở dữ liệu hướng cột để lưu trữ dữ liệu định vị vị trí (Location GPS) và dữ liệu chuyến đi của tài xế/khách hàng theo thời gian thực? Nếu họ dùng MySQL truyền thống thì hệ thống sẽ gặp nghẽn cổ chai (bottleneck) ở đâu?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Điểm yếu chí mạng của các hệ quản trị dữ liệu hướng cột là gì? Tại sao chúng lại cực kỳ kém hiệu quả đối với các truy vấn yêu cầu liên kết nhiều bảng (JOIN) hoặc các truy vấn lọc dữ liệu không dựa trên khóa chính (RowKey/Partition Key)? Hãy đưa ra một tình huống cụ thể trong kinh doanh mà doanh nghiệp cố tình dùng Cassandra/HBase thay cho SQL và nhận quả đắng."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một kỹ sư dữ liệu trưởng. Hãy đố tôi một câu hỏi tình huống: Công ty kinh doanh thương mại điện tử cần lưu trữ lịch sử xem sản phẩm của khách hàng (khoảng 10 tỷ bản ghi/năm). Hệ thống chỉ yêu cầu: ghi vào cực nhanh và tìm kiếm lịch sử theo từng khách hàng cụ thể. Hãy ĐỐ TÔI nên thiết kế RowKey (trong HBase) hoặc Partition Key (trong Cassandra) như thế nào để tránh hiện tượng 'Hotspotting' (một máy chủ bị quá tải ghi trong khi các máy khác nhàn rỗi). Chờ tôi trả lời."
+
+---
+
+**CHỦ ĐỀ 3: Tư duy thiết kế hướng truy vấn (Query-driven Design) trong Cassandra** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Cassandra Data Modeling* (link ở Phần 4).
+   - Dùng AI with prompt:
+
+     > "Hãy giải thích khái niệm 'Query-driven Design' (Thiết kế hướng truy vấn) trong Cassandra bằng một ẩn dụ kinh doanh. So sánh nó với việc sắp xếp hàng hóa trong một siêu thị: Thay vì gom tất cả bàn chải vào khu đồ nhựa và kem đánh răng vào khu hóa mỹ phẩm rồi bắt khách hàng đi tìm và kết hợp chúng lại (tương đương phép JOIN trong SQL), siêu thị xếp sẵn các bộ 'kem + bàn chải' vào cùng một kệ để khách lấy ngay (tương đương việc nhân bản dữ liệu ra nhiều bảng để phục vụ đúng câu hỏi truy vấn)."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Trong RDBMS, quy tắc vàng là Chuẩn hóa dữ liệu (Normalization - tránh trùng lặp thông tin). Tại sao trong Cassandra, quy tắc vàng lại là Khử chuẩn hóa (Denormalization - chấp nhận trùng lặp dữ liệu trên nhiều bảng)? Sự khác biệt giữa Partition Key (quyết định dữ liệu nằm ở máy chủ nào) và Clustering Key (quyết định thứ tự sắp xếp vật lý của dữ liệu trên đĩa) đóng vai trò quyết định hiệu năng truy vấn như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Cho tôi một ví dụ thực tế: Thiết kế bảng lưu trữ hóa đơn của khách hàng. Trong SQL, ta chia làm 2 bảng: `orders` (thông tin chung) và `order_items` (chi tiết sản phẩm). Hãy hướng dẫn tôi cách thiết kế lại cấu trúc này trong Cassandra để chỉ cần thực hiện 1 câu lệnh truy vấn duy nhất (không JOIN) là lấy ra được toàn bộ thông tin hóa đơn và chi tiết sản phẩm của một khách hàng cụ thể."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Rủi ro lớn nhất khi lạm dụng việc khử chuẩn hóa (Denormalization) và nhân bản dữ liệu ra nhiều bảng trong Cassandra là gì? Khi thông tin của một khách hàng thay đổi (ví dụ: họ đổi tên hoặc số điện thoại), làm thế nào để đảm bảo tính nhất quán dữ liệu trên tất cả các bảng đã được nhân bản? Phân tích gánh nặng ghi (Write Overhead) lúc này."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một chuyên gia thiết kế dữ liệu Cassandra. Hãy đưa ra một yêu cầu truy vấn thực tế của doanh nghiệp: 'Tôi muốn tìm kiếm các bài đăng của người dùng theo User ID và sắp xếp theo thời gian đăng mới nhất'. Hãy ĐỐ TÔI thiết kế Primary Key gồm những thành phần nào (Partition Key là gì, Clustering Key là gì) để đáp ứng yêu cầu trên. Chờ tôi trả lời rồi đánh giá chi tiết."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**1. Định lý CAP:**
+
+- [https://www.youtube.com/watch?v=k-Yaq8AH194](https://www.youtube.com/watch?v=k-Yaq8AH194) — CAP Theorem Explained. Video ngắn gọn, trực quan giải thích lý do tại sao không thể có cả 3 yếu tố cùng lúc.
+- [https://www.hpl.hp.com/techreports/2009/HPL-2009-304.pdf](https://www.hpl.hp.com/techreports/2009/HPL-2009-304.pdf) — Bài báo gốc về định lý CAP (Dành cho sinh viên muốn đọc sâu).
+
+**2. Kiến trúc HBase & Cassandra:**
+
+- [https://www.youtube.com/watch?v=d_3VvN5M15c](https://www.youtube.com/watch?v=d_3VvN5M15c) — Apache HBase Architecture. Video chi tiết về cách HBase lưu trữ dữ liệu trên HDFS và cơ chế của Region Server.
+- [https://www.youtube.com/watch?v=s532Cg56uPI](https://www.youtube.com/watch?v=s532Cg56uPI) — Apache Cassandra Architecture. Video mô tả cấu trúc vòng tròn (Ring) của Cassandra và giao tiếp Peer-to-Peer.
+
+**3. Thiết kế dữ liệu trong Cassandra:**
+
+- [https://www.youtube.com/watch?v=pxz0Vl55x14](https://www.youtube.com/watch?v=pxz0Vl55x14) — Cassandra Data Modeling Rules. Video hướng dẫn phương pháp tư duy thiết kế bảng dựa trên câu hỏi truy vấn (Query-first).
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+**Prompt 1 — Áp dụng (Định lý CAP trong thực tế doanh nghiệp):**
+
+> "Tôi đang thiết kế hệ thống giỏ hàng cho một trang web thương mại điện tử lớn. Khi cáp kết nối giữa cụm máy chủ cơ sở dữ liệu miền Bắc và miền Nam bị đứt, tôi nên chọn giải pháp: (1) Khóa không cho khách hàng thêm sản phẩm vào giỏ để đảm bảo giỏ hàng hiển thị đồng nhất ở mọi nơi (CP), hay (2) Vẫn cho khách thêm hàng vào giỏ, chấp nhận việc khi họ đổi thiết bị có thể tạm thời chưa thấy món hàng đó cập nhật (AP)? Hãy đóng vai kiến trúc sư hệ thống phân tích ưu nhược điểm kinh doanh của từng lựa chọn."
+
+**Prompt 2 — Thiết kế mô hình dữ liệu (Chuyển đổi từ SQL sang Cassandra):**
+
+> "Tôi có một cơ sở dữ liệu quản lý thư viện bằng SQL gồm 3 bảng chuẩn hóa: `readers` (độc giả), `books` (sách), và `borrow_records` (nhật ký mượn sách với các khóa ngoại liên kết). Hãy đóng vai một chuyên gia Cassandra, hướng dẫn tôi cách thiết kế lại (denormalize) cấu trúc này thành các bảng trong Cassandra để trả lời cho 2 câu hỏi truy vấn cụ thể: (1) Độc giả X đã mượn những cuốn sách nào? (2) Cuốn sách Y hiện đang được những ai mượn? Viết câu lệnh CQL tạo bảng tương ứng."
+
+**Prompt 3 — Phản biện (Tunable Consistency):**
+
+> "Hãy đóng vai một chuyên gia bảo mật và kiểm toán tài chính. Hãy chất vấn tôi về việc sử dụng cấu hình độ nhất quán thấp (ví dụ: `Consistency Level = ONE` hoặc `QUORUM` trong cụm Cassandra gồm 5 nodes) cho các giao dịch chuyển tiền của ngân hàng. Hãy chỉ ra rủi ro xảy ra hiện tượng đọc dữ liệu cũ (Stale Read) hoặc mất mát giao dịch khi có 2 máy chủ đồng thời bị lỗi phần cứng."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. Phân biệt sự khác biệt cốt lõi giữa mô hình giao dịch ACID của RDBMS và mô hình BASE của NoSQL. Tại sao các hệ thống Big Data lại chấp nhận tính chất "Nhất quán cuối cùng" (Eventual Consistency)? *(R/U)*
+2. Trong định lý CAP, tại sao khi xảy ra sự cố phân mảnh mạng (Network Partition - P), một hệ thống lưu trữ phân tán bắt buộc phải chọn giữa tính Nhất quán (C) hoặc tính Khả dụng (A)? Giải thích ngắn gọn cơ chế hoạt động của hệ thống khi chọn CP vs AP. *(R/U)*
+3. Trong Apache Cassandra, hãy phân biệt vai trò của Partition Key và Clustering Key trong một khóa chính (Primary Key). Nếu ta thiết kế khóa chính là `PRIMARY KEY (customer_id, order_date)`, thì dữ liệu được phân bổ và sắp xếp vật lý như thế nào trên cụm máy chủ? *(Ap)*
+4. Giả sử bạn cần thiết kế một ứng dụng theo dõi hành trình xe công nghệ (GPS Tracking). Mỗi xe gửi tọa độ về hệ thống mỗi 5 giây. Bạn nên chọn kiến trúc Master-Slave của HBase hay Peer-to-Peer của Cassandra để đảm bảo hệ thống không có điểm lỗi duy nhất (No Single Point of Failure) và có thể mở rộng ghi tuyến tính khi số lượng xe tăng từ 1,000 lên 100,000 xe? Giải thích lý do dựa trên kiến trúc của hai hệ thống. *(Ap)*
+5. Một kỹ sư dữ liệu thiết kế bảng trong Cassandra để lưu thông tin sản phẩm và quyết định dùng thuộc tính tên sản phẩm làm Partition Key. Tuy nhiên, trong siêu thị có một số sản phẩm cực kỳ hot (như khẩu trang mùa dịch hoặc nước ngọt khuyến mãi) được hàng triệu khách hàng tìm kiếm và mua cùng lúc. Hãy đánh giá thiết kế này. Hiện tượng gì sẽ xảy ra với cụm Cassandra và làm thế nào để khắc phục? *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Viết câu trả lời ngắn gọn cho 5 câu hỏi tự kiểm tra ở Phần 6.
+- **Nhật ký hội thoại AI**: Lưu lại nội dung trao đổi với AI từ 3 prompt thực hành ở Phần 5.
+- **Báo cáo thực hành Lab**: Làm theo hướng dẫn thực hành Cassandra bên dưới, chụp lại ảnh màn hình terminal chạy câu lệnh `SELECT` hiển thị dữ liệu đã chèn thành công trong Cassandra.
+
+---
+
+# Hướng dẫn thực hành Lab (Làm việc với Cassandra trên Docker)
+
+Trong phần lab này, bạn sẽ tự tay khởi chạy một máy chủ Cassandra bằng Docker, truy cập vào giao diện dòng lệnh `cqlsh` để tạo Keyspace (tương đương Database) và thực hành thiết kế bảng theo tư duy NoSQL.
+
+### Bước 1: Khởi chạy Cassandra Container
+
+Tạo hoặc cập nhật file `docker-compose.yml` trong thư mục học tập của bạn:
+
+```yaml
+version: '3'
+services:
+  cassandra-node:
+    image: cassandra:4.1
+    container_name: cassandra_db
+    ports:
+      - "9042:9042"      # Cổng giao tiếp client-node mặc định
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    environment:
+      - CASSANDRA_CLUSTER_NAME=BusinessCluster
+
+volumes:
+  cassandra_data:
+```
+
+Chạy lệnh để khởi động container:
+
+```bash
+docker compose up -d
+```
+
+*Lưu ý: Khởi động Cassandra có thể mất khoảng 30–45 giây để khởi tạo hoàn toàn hệ thống bộ nhớ.*
+
+### Bước 2: Truy cập vào Cassandra Query Language Shell (cqlsh)
+
+Chạy lệnh sau để đi vào terminal tương tác của Cassandra:
+
+```bash
+docker exec -it cassandra_db cqlsh
+```
+
+Nếu kết nối thành công, bạn sẽ thấy dấu nhắc lệnh: `admin@cqlsh>` hoặc tương tự.
+
+### Bước 3: Tạo cấu trúc dữ liệu và thực hành truy vấn (CQL)
+
+Hãy thực hiện tuần tự các câu lệnh sau trong terminal `cqlsh`:
+
+1. **Tạo Keyspace (Không gian khóa) với chiến lược sao lưu đơn giản:**
+   ```sql
+   CREATE KEYSPACE IF NOT EXISTS ecom_analytics
+   WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+   ```
+
+2. **Sử dụng Keyspace vừa tạo:**
+   ```sql
+   USE ecom_analytics;
+   ```
+
+3. **Tạo bảng lưu trữ lịch sử mua sắm của khách hàng:**
+   Ở đây, `customer_id` là **Partition Key** (quyết định vị trí lưu trữ), và `purchase_time` là **Clustering Key** (sắp xếp dữ liệu theo thời gian giảm dần - mới nhất xếp trên).
+   ```sql
+   CREATE TABLE customer_purchases (
+       customer_id text,
+       purchase_time timestamp,
+       item_name text,
+       price decimal,
+       store_location text,
+       PRIMARY KEY (customer_id, purchase_time)
+   ) WITH CLUSTERING ORDER BY (purchase_time DESC);
+   ```
+
+4. **Chèn dữ liệu mẫu (Ghi nhận giao dịch):**
+   ```sql
+   INSERT INTO customer_purchases (customer_id, purchase_time, item_name, price, store_location)
+   VALUES ('CUST001', '2026-06-28 10:00:00', 'Laptop Dell XPS', 1500.00, 'Hanoi');
+
+   INSERT INTO customer_purchases (customer_id, purchase_time, item_name, price, store_location)
+   VALUES ('CUST001', '2026-06-28 10:05:00', 'Chuot khong day Logan', 25.50, 'Hanoi');
+
+   INSERT INTO customer_purchases (customer_id, purchase_time, item_name, price, store_location)
+   VALUES ('CUST002', '2026-06-28 10:10:00', 'Ban phim co Keychron', 89.99, 'HCM');
+   ```
+
+5. **Truy vấn dữ liệu (Đọc dữ liệu cực nhanh theo khóa):**
+   ```sql
+   SELECT * FROM customer_purchases WHERE customer_id = 'CUST001';
+   ```
+
+Hãy chụp lại ảnh màn hình kết quả bảng dữ liệu trả về từ câu lệnh `SELECT` trên để hoàn thành báo cáo bài tập.
+Gõ `exit` để thoát khỏi shell `cqlsh`.

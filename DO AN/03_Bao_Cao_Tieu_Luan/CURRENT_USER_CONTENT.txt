@@ -1,0 +1,208 @@
+P[0]: TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ TPHCM
+KHÓA HỌC BIGDATA UFM_BD2
+P[1]: BÁO CÁO ĐỒ ÁN CUỐI KHÓA BIG DATA
+P[2]: ĐỀ TÀI: 
+P[3]: DỰ ĐOÁN RỦI RO GIAO HÀNG TRỄ
+P[4]: TRONG CHUỖI CUNG ỨNG THIẾT BỊ ĐIỆN TỬ TOÀN CẦU 
+P[5]: CỦA SAMSUNG ELECTRONICS
+P[6]: ⚖️ TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM HỌC THUẬT (ACADEMIC DISCLAIMER):
+Hệ thống mô phỏng và đề tài nghiên cứu này được thực hiện hoàn toàn vì mục đích học thuật trong khuôn khổ môn học Dữ Liệu Lớn Trong Kinh Doanh (Khóa học BigData UFM_BD2). Toàn bộ số liệu và kịch bản vận hành được tạo dựng theo phương pháp mô phỏng học thuật chuẩn hóa (Synthetic Benchmark) dựa trên chuẩn chuỗi cung ứng quốc tế DataCo, không sử dụng dữ liệu bảo mật nội bộ và không đại diện cho phát ngôn chính thức của Tập đoàn Samsung Electronics.
+P[8]: LỜI CẢM ƠN
+P[9]: Lời đầu tiên, em xin gửi lời cảm ơn chân thành và sâu sắc nhất đến Thầy Trần Mạnh Tường, giảng viên trực tiếp giảng dạy và tận tình hướng dẫn môn học BigData. Trong suốt quá trình học tập và hoàn thiện đồ án, Thầy đã luôn dành trọn tâm huyết truyền đạt những kiến thức chuyên sâu về công nghệ cùng những góc nhìn thực tiễn hay.
+P[10]: Em xin bày tỏ lòng biết ơn sâu sắc đến Chương trình Samsung Innovation Campus (SIC) – đơn vị đã dày công thiết kế, xây dựng chương trình đào tạo Dữ liệu lớn thực chiến và trao tặng suất học bổng quý giá, mở ra cơ hội tiếp cận nền tảng công nghệ Big Data tiên tiến cho người học.
+P[11]: Em xin trân trọng cảm ơn Ban Giám hiệu cùng Quý Thầy/Cô Trường Đại học Tài chính - Marketing (UFM) đã chu đáo tổ chức khóa đào tạo BigData UFM_BD2 với môi trường học thuật chuyên nghiệp và sự hỗ trợ tận tâm trong suốt quá trình học tập.
+P[12]: Đặc biệt, em xin gửi lời tri ân chân thành đến Ban Giám hiệu và Quý Thầy/Cô Trường Đại học Quản lý và Công nghệ TPHCM (UMT) – ngôi trường em đang theo học, đã luôn tạo điều kiện thuận lợi, hỗ trợ và là cầu nối vững chắc mang lại cho em cơ hội quý báu được tiếp cận và nhận suất học bổng ý nghĩa này để phát triển năng lực chuyên môn.
+P[13]: Dù bản thân đã dành nhiều tâm huyết nghiên cứu để hoàn thiện đồ án, song bài báo cáo chắc chắn khó tránh khỏi những thiếu sót. Em rất mong tiếp tục nhận được những nhận xét, góp ý và chỉ dẫn quý báu từ Thầy để giải pháp ngày càng hoàn thiện hơn.
+P[14]: Kính chúc Thầy dồi dào sức khỏe, luôn tràn đầy niềm vui, hạnh phúc và gặt hái thêm nhiều thành công rực rỡ trong sự nghiệp giáo dục và nghiên cứu!
+P[15]: TP. Hồ Chí Minh, ngày 22 tháng 10 năm 2026
+Sinh viên thực hiện
+Đinh Nguyễn Huyền Trang
+MSSV: 2403700115
+P[17]: THÔNG TIN CHUNG VỀ ĐỀ TÀI & PHÂN CÔNG NHIỆM VỤ
+P[18]: Tên đề tài nghiên cứu: Dự Đoán Rủi Ro Giao Hàng Trễ (Late Delivery Risk Prediction) Trong Chuỗi Cung Ứng Thiết Bị Điện Tử Toàn Cầu Của Samsung Electronics
+P[19]: Mã số đề tài: Đề tài SCM-01: Lĩnh vực Chuỗi cung ứng & Bán lẻ Công nghệ cao
+P[20]: Đường dẫn Databricks Notebook: File thực thi chính thức Do_An_BigData_Late_Delivery_Databricks.ipynb (Nền tảng Databricks Lakehouse)
+P[21]: Đường dẫn tập dữ liệu nguồn: DataCo Smart Supply Chain Dataset (Kaggle Benchmark) & Enterprise Synthetic Dataset (500.000 dòng, 22 thuộc tính)
+P[22]: Đường dẫn Dashboard Trực tuyến: https://myth-adjacent-polar-gratuit.trycloudflare.com (Truy cập trực tiếp trên mọi thiết bị)
+P[23]: Bảng phân công nhiệm vụ và mức độ hoàn thành
+P[25]: MỤC LỤC BÁO CÁO TIỂU LUẬN
+P[27]: LỜI MỞ ĐẦU & TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM HỌC THUẬT	1
+P[28]: LỜI CẢM ƠN	2
+P[29]: THÔNG TIN CHUNG VỀ ĐỀ TÀI & PHÂN CÔNG NHIỆM VỤ	3
+P[30]: DANH MỤC BẢNG BIỂU (LIST OF TABLES)	5
+P[31]: DANH MỤC HÌNH ẢNH (LIST OF FIGURES)	5
+P[32]: CHƯƠNG 1: TÍNH CẤP THIẾT CỦA ĐỀ TÀI & BÀI TOÁN KINH DOANH 	6
+P[33]: 1.1. Bối cảnh chuỗi cung ứng thiết bị điện tử toàn cầu của Samsung Electronics	6
+P[34]: 1.2. Nỗi đau nghiệp vụ (Pain Points) & Mục tiêu giải pháp Dữ Liệu Lớn	6
+P[35]: 1.3. Ghi chú về nguồn gốc và tính chất của bộ dữ liệu (Data Source Note)	7
+P[36]: 1.4. Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)	7
+P[37]: 1.5. Mô tả tập dữ liệu và từ điển biến cốt lõi (Data Dictionary)	8
+P[38]: CHƯƠNG 2: KIẾN TRÚC MEDALLION LAKEHOUSE & BRONZE LAYER 	9
+P[39]: 2.1. Tổng quan Kiến trúc Medallion Lakehouse 3 tầng	9
+P[40]: 2.2. Nạp dữ liệu vào DBFS và khởi tạo Bronze Delta Table	9
+P[41]: CHƯƠNG 3: LÀM SẠCH SILVER & PHÂN TÍCH SPARK SQL 	10
+P[42]: 3.1. Tiền xử lý dữ liệu & Phòng ngừa rò rỉ dữ liệu (Data Leakage Prevention)	10
+P[43]: 3.2. Phân tích khám phá và tính toán chỉ số kinh doanh bằng Spark SQL	10
+P[44]: CHƯƠNG 4: XÂY DỰNG MÔ HÌNH HỌC MÁY SPARK MLLIB & GOLD LAYER 	13
+P[45]: 4.1. Thiết kế Spark MLlib Pipeline phân tán	13
+P[46]: 4.2. Huấn luyện và Đánh giá Mô hình Thực nghiệm trên Databricks	13
+P[47]: 4.3. Bảng Gold và Cảnh báo Lô hàng Giá trị cao bị Nguy cơ Trễ hạn	14
+P[48]: 4.4. Thử nghiệm Dự báo Thời gian thực cho Lô hàng Mới Xuất xưởng	14
+P[49]: 4.5. Phân tích Tầm quan trọng của các Đặc trưng (Feature Importances)	15
+P[50]: 4.6. Triển khai Hệ thống Dashboard Điều hành Chuỗi Cung ứng (SCM Control Tower)	16
+P[51]: CHƯƠNG 5: Ý NGHĨA KINH DOANH & KHUYẾN NGHỊ QUẢN TRỊ 	18
+P[52]: 5.1. Đánh giá tác động tài chính và hiệu quả vận hành chuỗi cung ứng	18
+P[53]: 5.2. Ba chiến lược hành động đề xuất cho Ban Giám đốc Chuỗi cung ứng	18
+P[54]: 5.3. Những hạn chế còn tồn tại và bài học kinh nghiệm thu nhận	19
+P[55]: TÀI LIỆU THAM KHẢO & PHỤ LỤC DỰ ÁN	19
+P[58]: DANH MỤC BẢNG BIỂU
+P[59]: Bảng 1.1: Bảng phân công nhiệm vụ và mức độ hoàn thành	3
+P[60]: Bảng 1.4: Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)	7
+P[61]: Bảng 1.5: Từ điển 11 biến số cốt lõi trong chuỗi cung ứng (Data Dictionary)	8
+P[62]: Bảng 3.1: Thống kê tỷ lệ trễ hạn theo Phương thức vận chuyển (Shipping Mode)	10
+P[63]: Bảng 3.2: Đánh giá hiệu suất 5 hãng vận tải đối tác 3PL (Carrier Partner)	11
+P[64]: Bảng 3.3: Mối quan hệ giữa cảnh báo cảm biến IoT và nguy cơ giao trễ	11
+P[65]: Bảng 3.4: Xếp hạng rủi ro trễ hẹn bằng Window Function (DENSE_RANK)	12
+P[66]: Bảng 4.1: Bảng tổng hợp kết quả đánh giá kỹ thuật mô hình Random Forest	13
+P[67]: Bảng 4.2: Quản trị các lô hàng giá trị cao trích xuất từ tầng Gold Delta Table	14
+P[68]: Bảng 4.5: Trọng số tầm quan trọng của Top 10 đặc trưng (Feature Importances)	15
+P[70]: DANH MỤC HÌNH ẢNH
+P[71]: Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất từ Databricks	10
+P[72]: Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn	15
+P[73]: Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)	16
+P[74]: Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)	16
+P[75]: Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ (Tab 4: Spark SQL EDA)	17
+P[76]: Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)	17
+P[78]: CHƯƠNG 1: TÍNH CẤP THIẾT CỦA ĐỀ TÀI & BÀI TOÁN KINH DOANH
+P[79]: 1.1. Bối cảnh chuỗi cung ứng thiết bị điện tử toàn cầu của Samsung Electronics
+P[80]: Ngành công nghiệp sản xuất và xuất khẩu thiết bị điện tử công nghệ cao giữ vai trò "huyết mạch" trong nền kinh tế Việt Nam. Trong đó, Tập đoàn Samsung Electronics là nhà đầu tư trực tiếp nước ngoài (FDI) lớn nhất với các siêu tổ hợp nhà máy quy mô toàn cầu: SEVT (Thái Nguyên), SEV (Bắc Ninh) và SEHC (Khu Công nghệ cao TP.HCM). 
+P[81]: Hiện nay, hơn 50% sản lượng điện thoại thông minh và thiết bị thông minh của Samsung trên toàn cầu được sản xuất và xuất khẩu trực tiếp từ Việt Nam đi hơn 120 quốc gia và vùng lãnh thổ, đóng góp gần 20% tổng kim ngạch xuất khẩu của cả nước.
+P[82]: Chuỗi cung ứng toàn cầu của Samsung Electronics sở hữu 4 đặc thù vận hành khắt khe mà ít ngành công nghiệp nào có được:
+P[83]: Giá trị hàng hóa đơn vị cực lớn: 
+P[84]: 	Mỗi pallet thiết bị Flagship (Galaxy S26 Ultra, Galaxy Z Fold) hoặc thùng wafer bán dẫn 3nm Exynos SoC có giá trị từ vài trăm nghìn đến nửa triệu USD. Chi phí bảo hiểm, rủi ro mất mát và chi phí vốn lưu động bị "đóng băng" trên hành trình vận chuyển liên lục địa tạo ra áp lực tài chính khổng lồ.
+P[85]: Vòng đời sản phẩm (Product Lifecycle) siêu ngắn: 
+P[86]: 	Thiết bị điện tử tiêu dùng giảm giá trị thương mại nhanh chóng theo từng tuần. Đặc biệt, các đợt phát hành sản phẩm đồng loạt toàn cầu (Global Launching) đòi hỏi hàng hóa phải có mặt tại các đại lý đúng ngày giờ cam kết; bất kỳ sự chậm trễ nào cũng làm sụt giảm nghiêm trọng doanh thu và thị phần trước các đối thủ cạnh tranh.
+P[87]: Mạng lưới phân phối liên lục địa đa phương thức phức tạp: 
+P[88]: 	Hàng hóa xuất phát từ các nhà máy tại Việt Nam phải trải qua hành trình từ 8.000 đến 15.000 km qua nhiều chặng trung chuyển (Air Direct, Air Consolidated, Ocean FCL) kết hợp các hãng vận tải đối tác lớn (Samsung SDS Cello, DHL, UPS, FedEx) để đến các thị trường trọng điểm như Bắc Mỹ, Tây Âu, Đông Á.
+P[89]: Ràng buộc cam kết chất lượng dịch vụ (SLA) nghiêm ngặt: 
+P[90]: 	Các hợp đồng phân phối B2B với những chuỗi bán lẻ quốc tế (Best Buy, Amazon) và các nhà mạng viễn thông lớn đều quy định mức phạt vi phạm giao trễ từ 5% đến 10% giá trị lô hàng đối với mỗi tuần giao trễ, kèm theo nguy cơ bị hạ xếp hạng nhà cung ứng ưu tiên.
+P[91]: 1.2. Nỗi đau nghiệp vụ (Pain Points) & Mục tiêu giải pháp Dữ Liệu Lớn
+P[92]: 1.2.1. Nỗi đau nghiệp vụ & Những rào cản vận hành cốt lõi
+P[93]: Tắc nghẽn chuỗi logistics xuyên biên giới và rủi ro ngoại quan: 
+P[94]: 	Thời gian vận chuyển thực tế thường xuyên bị kéo dài do tình trạng nghẽn cầu bến tại các cụm cảng quốc tế (Rotterdam, Los Angeles), sự chậm trễ trong quy trình thông quan hải quan hàng công nghệ cao, các biến cố thời tiết cực đoan và quy định kiểm định an toàn nghiêm ngặt đối với pin lithium-ion theo tiêu chuẩn IATA.
+P[97]: Sự phân mảnh dữ liệu và phản ứng thụ động: 
+P[98]: 	Dữ liệu vận chuyển bị phân tán rải rác trên nhiều hệ thống ERP nội bộ, hệ thống quản lý kho (WMS), hệ thống quản lý vận tải (TMS) của các đối tác 3PL và luồng tín hiệu cảm biến IoT (nhiệt độ, va đập). Các hệ thống quản trị truyền thống chỉ mang tính chất "báo cáo quá khứ" (Descriptive): chỉ phát hiện và ghi nhận sự cố khi kiện hàng đã quá hạn giao, đẩy doanh nghiệp vào thế bị động chữa cháy và đối mặt với các khoản phạt hợp đồng đắt đỏ.
+P[99]: Sự bất lực của các công cụ xử lý dữ liệu truyền thống: 
+P[100]: 	Với quy mô hàng trăm nghìn vận đơn phát sinh liên tục mỗi quý cùng hàng triệu thông điệp cảm biến telemetry IoT, các công cụ bảng tính cá nhân như Microsoft Excel hoàn toàn bị tê liệt (giới hạn 1 triệu dòng, không có khả năng tính toán song song, dễ treo máy và mất dữ liệu).
+P[101]: 1.2.2. Mục tiêu giải pháp: Ứng dụng Nền tảng Dữ Liệu Lớn Databricks Lakehouse
+P[102]: Xây dựng Data Pipeline phân tán chuẩn Medallion: 
+P[103]: 	Thiết lập quy trình nạp, làm sạch và chuẩn hóa tự động tập dữ liệu lớn quy mô 500.000 bản ghi trên cụm máy chủ Databricks Lakehouse bằng PySpark, đảm bảo hiệu năng xử lý song song tốc độ cao và loại bỏ hoàn toàn hiện tượng rò rỉ dữ liệu tương lai (Data Leakage).
+P[104]: Phân tích khám phá và trích xuất chỉ số nghiệp vụ thông minh bằng Spark SQL: 
+P[105]: 	Khai thác các kỹ thuật SQL nâng cao (Window Functions, Aggregate Functions) để bóc tách các điểm nghẽn vận tải, định vị các tuyến đường có rủi ro trễ hẹn cao nhất và định lượng tác động của sự cố cảm biến IoT.
+P[106]: Huấn luyện mô hình học máy phân tán (Distributed Machine Learning): Xây dựng pipeline Spark MLlib (Random Forest, Gradient-Boosted Trees) có khả năng dự báo xác suất giao hàng trễ ngay từ thời điểm tạo vận đơn tại cửa kho xưởng.
+P[107]: Số hóa cơ chế ra quyết định và điều phối thông minh: Đề xuất 3 chiến lược hành động cụ thể (Điều hướng đơn hàng động Dynamic Routing, Cảnh báo đối tác trước 48 giờ và Bố trí kho đệm vệ tinh) giúp doanh nghiệp chuyển đổi từ tư duy "thụ động giải quyết hậu quả" sang "chủ động kiểm soát rủi ro từ sớm", giảm từ 25% - 35% tỷ lệ đơn trễ và bảo vệ uy tín thương hiệu Samsung trên trường quốc tế.
+P[109]: 1.3. Ghi chú về nguồn gốc và tính chất của bộ dữ liệu (Data Source Note)
+P[110]: Nhằm đảm bảo tính minh bạch học thuật và tuân thủ các quy định về đạo đức nghiên cứu dữ liệu doanh nghiệp, tác giả làm rõ bản chất và nguồn gốc của tập dữ liệu như sau:
+P[111]: Tính bảo mật doanh nghiệp (Confidentiality & Trade Secret): 
+P[112]: 	Toàn bộ dữ liệu vận đơn chi tiết, thông số định tuyến và lịch sử khách hàng B2B thực tế của Samsung Electronics và Samsung SDS Cello thuộc nhóm bí mật kinh doanh tuyệt mật (Confidential Trade Secret), chịu sự ràng buộc bởi các điều khoản bảo mật thông tin (Non-Disclosure Agreement - NDA) và không được phép công khai ra bên ngoài.
+P[113]: Phương pháp luận xây dựng dữ liệu (Enterprise Simulation Methodology): 
+P[114]: 	Để giải quyết bài toán và đáp ứng chuẩn mực xử lý Dữ liệu lớn (Big Data) của môn học, tập dữ liệu Samsung_Electronics_Supply_Chain_500K.csv (500.000 bản ghi, 22 thuộc tính) được tạo dựng theo phương pháp mô phỏng doanh nghiệp chuẩn hóa (High-Fidelity Enterprise Synthetic SCM Dataset).
+P[115]: Cơ sở thực tiễn và tính chân thực cao: 
+P[116]: 	Tập dữ liệu phản ánh chính xác cấu trúc mạng lưới chuỗi cung ứng thực tế của Samsung tại Việt Nam (các tổ hợp SEVT Thái Nguyên, SEV Bắc Ninh, SEHC TP.HCM) kết nối với các hub công nghệ quốc tế (Gumi Hàn Quốc, Austin Mỹ), danh mục sản phẩm chủ lực (Galaxy S/Fold, TV, Chip bán dẫn 3nm), cự ly vận chuyển liên lục địa (800 - 15.000 km), chỉ số tắc nghẽn cảng biển/sân bay và các cảnh báo cảm biến IoT (quá nhiệt pin lithium, va đập chấn động).
+P[117]: Chuẩn mực đối chiếu học thuật: 
+P[118]: 	Bộ dữ liệu được chuẩn hóa tương thích với cấu trúc biến số của bộ dữ liệu nghiên cứu chuỗi cung ứng mở quốc tế DataCo Smart Supply Chain Dataset (chuẩn Benchmark uy tín trên Kaggle của DataCo Global).
+P[119]: 1.4. Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)
+P[120]: Bảng 1.4: Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)
+P[122]: 1.5. Mô tả tập dữ liệu và từ điển biến cốt lõi (Data Dictionary)
+P[123]: Tập dữ liệu bao gồm 500.000 dòng giao dịch và 22 trường thuộc tính. Dưới đây là bảng từ điển các biến số cốt lõi được sử dụng trong toàn bộ quy trình phân tích và huấn luyện mô hình học máy:
+P[124]: Bảng 1.5: Từ điển 11 biến số cốt lõi trong chuỗi cung ứng (Data Dictionary)
+P[126]: 1.5. Mô tả tập dữ liệu và từ điển biến cốt lõi (Data Dictionary)
+P[127]: Tập dữ liệu bao gồm 500.000 dòng giao dịch và 22 trường thuộc tính. Dưới đây là bảng từ điển các biến số cốt lõi được sử dụng trong toàn bộ quy trình phân tích và huấn luyện mô hình học máy:
+P[128]: CHƯƠNG 2: KIẾN TRÚC HỆ THỐNG MEDALLION LAKEHOUSE TRÊN DATABRICKS
+P[129]: 2.1. Tổng quan Kiến trúc Medallion Lakehouse 3 tầng
+P[130]: Dự án áp dụng mô hình kiến trúc Medallion Lakehouse chuẩn doanh nghiệp trên nền tảng Databricks Community Cloud với Delta Lake nhằm đảm bảo tính toàn vẹn dữ liệu (ACID Transactions), kiểm soát phiên bản (Time Travel) và tối ưu hóa truy vấn phân tán:
+P[131]: Bronze Layer (Raw Ingestion): Lưu trữ tệp dữ liệu thô nguyên bản dưới định dạng Delta Lake thô (raw_electronics_shipping_bronze).
+P[132]: Silver Layer (Cleaned & Curated): Dữ liệu sau khi làm sạch bằng PySpark, lọc bỏ các trường rò rỉ dữ liệu (No Data Leakage), tính toán các chỉ số kinh doanh và bảng tổng hợp.
+P[133]: Gold Layer (ML & Business Insights): Bảng dữ liệu đặc trưng đã qua tiền xử lý bởi Spark MLlib Pipeline và lưu trữ kết quả dự báo xác suất trễ hẹn cùng khuyến nghị phân luồng.
+P[134]: 2.2. Nạp dữ liệu và khởi tạo Bronze Delta Table
+P[135]: Tệp dữ liệu Samsung_Electronics_Supply_Chain_500K.csv được tải lên hệ thống tệp phân tán Databricks File System (DBFS) tại đường dẫn dbfs:/FileStore/tables/. Sau đó, PySpark nạp dữ liệu và ghi vào bảng Delta:
+P[136]: # 1. Đọc tệp CSV 500.000 dòng từ DBFS
+raw_csv_path = "dbfs:/FileStore/tables/Samsung_Electronics_Supply_Chain_500K.csv"
+df_raw = spark.read.format("csv") \
+    .option("header", "true") \
+    .option("inferSchema", "true") \
+    .load(raw_csv_path)
+
+# 2. Lưu trữ dữ liệu thô vào bảng Bronze (Delta Lake)
+bronze_table = "raw_electronics_shipping_bronze"
+df_raw.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(bronze_table)
+P[137]: Kết quả xác nhận từ môi trường Databricks: Đã nạp thành công 500.000 dòng và 22 thuộc tính nghiệp vụ vào bảng Delta raw_electronics_shipping_bronze, bảo toàn nguyên vẹn cấu trúc dữ liệu gốc.
+P[139]: CHƯƠNG 3: TIỀN XỬ LÝ PHÂN TÁN (SILVER LAYER) & PHÂN TÍCH SPARK SQL
+P[140]: 3.1. Tiền xử lý dữ liệu & Phòng ngừa rò rỉ dữ liệu (Data Leakage Prevention)
+P[141]: Trong bài toán học máy dự báo Logistics, một sai lầm phổ biến là đưa các trường thông tin xuất hiện sau khi giao hàng vào mô hình huấn luyện. Tại thời điểm phát hành vận đơn xuất kho, Actual_Transit_Days (Số ngày vận chuyển thực tế) và Delay_Days (Số ngày trễ hẹn) chưa hề tồn tại. Nếu sử dụng chúng, mô hình sẽ bị rò rỉ dữ liệu tương lai (Data Leakage), đạt độ chính xác ảo 100% nhưng hoàn toàn vô dụng khi triển khai thực tế. Do đó, pipeline PySpark loại bỏ triệt để 2 trường này khỏi tập thuộc tính độc lập X và lưu bảng sạch vào cleaned_electronics_shipping_silver với 500.000 dòng.
+P[142]: 3.2. Phân tích khám phá và tính toán KPIs kinh doanh bằng Spark SQL
+P[143]: Bảng 3.1: Thống kê tỷ lệ trễ hạn theo Phương thức vận chuyển (Shipping Mode)
+P[145]: Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất trực tiếp từ Databricks
+P[147]: Bảng 3.2: Đánh giá hiệu suất 5 hãng vận tải đối tác 3PL (Carrier Partner)
+P[148]: Bảng 3.3: Mối quan hệ giữa cảnh báo cảm biến IoT và nguy cơ giao trễ
+P[149]: Nhận định đắt giá: Dữ liệu thực nghiệm chứng minh khi cảm biến ghi nhận va đập mạnh (Shock Alert), tỷ lệ trễ hạn nhảy vọt từ 55,34% lên 97,35% - 97,68%. Nguyên nhân nghiệp vụ là do các lô hàng pin lithium-ion bắt buộc phải kích hoạt quy trình kiểm định an toàn bay vật lý và tái kiểm tra dung lượng pin tại trạm trung chuyển, gây kéo dài thời gian lưu kho ngoài kế hoạch.
+P[151]: Bảng 3.4: Xếp hạng rủi ro trễ hẹn bằng Window Function (DENSE_RANK) theo cơ sở sản xuất
+P[153]: CHƯƠNG 4: XÂY DỰNG VÀ ĐÁNH GIÁ MÔ HÌNH HỌC MÁY PHÂN TÁN (GOLD LAYER)
+P[154]: 4.1. Thiết kế Spark MLlib Pipeline
+P[155]: Quy trình tiền xử lý và đóng gói Pipeline bao gồm các công đoạn phân tán:
+P[156]: StringIndexer & OneHotEncoder: Chuyển đổi 6 biến định danh phân loại (Product_Category, Origin_Facility, Destination_Market, Shipping_Mode, Carrier_Partner, Weather_Condition) sang định dạng số vector.
+P[157]: VectorAssembler: Gom 10 biến liên tục và biến nhị phân thành một đặc trưng vector duy nhất features.
+P[158]: StandardScaler: Chuẩn hóa tỷ lệ đặc trưng (mean = 0, standard deviation = 1) để đảm bảo các thuật toán học máy hội tụ ổn định.
+P[159]: RandomForestClassifier: Khởi tạo mô hình rừng ngẫu nhiên phân tán với 100 cây quyết định (numTrees=100, maxDepth=8, seed=42).
+P[160]: 4.2. Huấn luyện và Đánh giá Mô hình Thực nghiệm trên Databricks
+P[161]: Tập dữ liệu 500.000 dòng được phân chia ngẫu nhiên: 400.445 bản ghi cho tập huấn luyện (80,1%) và 99.555 bản ghi cho tập kiểm thử độc lập (19,9%). Kết quả đánh giá trên tập kiểm thử:
+P[162]: Bảng 4.1: Bảng tổng hợp kết quả đánh giá kỹ thuật mô hình Random Forest
+P[164]: 4.3. Bảng Gold và Cảnh báo Lô hàng Giá trị cao bị Nguy cơ Trễ hạn
+P[165]: Bảng Delta late_delivery_predictions_gold lưu trữ kết quả phân loại và xác suất rủi ro. Các lô hàng có giá trị cực lớn (> 400.000 USD) được hệ thống tự động gán nhãn cảnh báo để kích hoạt giải pháp can thiệp khẩn cấp:
+P[166]: Bảng 4.2: Quản trị các lô hàng giá trị cao trích xuất từ tầng Gold Delta Table
+P[167]: 4.4. Thử nghiệm Dự báo Thời gian thực cho Lô hàng Mới Xuất xưởng
+P[168]: Thực nghiệm mô phỏng đơn hàng mới SEC-TEST-999999: Lô hàng điện thoại Galaxy S26 Ultra 1TB (trị giá $69.950) xuất phát từ SEVT Thái Nguyên đi Bắc Mỹ qua đường biển Ocean Container FCL. Hệ thống đã tính toán và trả về kết quả dự báo prediction = 1.0 (Nguy cơ giao hàng trễ), chứng minh khả năng ứng dụng thực tiễn của mô hình ngay tại cổng xuất xưởng.
+P[170]: 4.5. Phân tích Tầm quan trọng của các Đặc trưng (Feature Importances)
+P[171]: Trích xuất từ mô hình Random Forest trên Databricks xác định 10 yếu tố có ảnh hưởng mạnh nhất đến xác suất trễ hẹn:
+P[172]: Bảng 4.5: Trọng số tầm quan trọng của Top 10 đặc trưng (Feature Importances)
+P[174]: Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn trích xuất từ Databricks
+P[176]: 4.6. Triển khai Hệ thống Bảng Điều Khiển Quản Trị Chuỗi Cung Ứng (Samsung SCM Control Tower Dashboard)
+P[177]: Nhằm chuyển hóa kết quả mô hình Machine Learning từ nền tảng Databricks Lakehouse vào quy trình vận hành tác nghiệp thực tế của Ban Giám đốc Chuỗi cung ứng, tác giả đã phát triển và đóng gói hoàn chỉnh hệ thống Samsung SCM Control Tower Dashboard (phiên bản v2.0 Compact, chuẩn phong cách thiết kế Samsung One UI Light Theme). 
+P[178]: Hệ thống hoạt động theo cơ chế Dual-Mode linh hoạt: vừa kết nối API thời gian thực với backend FastAPI/SQLite WAL mode, vừa hoạt động độc lập dạng Standalone phục vụ báo cáo lưu động. Người dùng và hội đồng phản biện có thể truy cập trải nghiệm trực tiếp hệ thống trên mọi thiết bị qua đường dẫn trực tuyến: https://myth-adjacent-polar-gratuit.trycloudflare.com
+P[180]: Phân hệ 1 - Dự báo & Điều phối Thời gian thực (Live Simulator): 
+P[181]: 	Tính toán xác suất trễ hạn ngay khi phát hành vận đơn tại cổng xuất xưởng, tích hợp bộ nút kịch bản 1-Click Presets và tự động kích hoạt đề xuất điều hướng động (Dynamic Routing) cùng quy trình kiểm định an toàn pin lithium-ion IATA khi cảm biến ghi nhận va đập mạnh.
+P[183]: Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)
+P[202]: Phân hệ 2 - Quản trị Lô hàng Giá trị cao Tầng Gold Delta Table: Theo dõi giám sát độc quyền các lô hàng chip bán dẫn 3nm Exynos SoC và thiết bị công nghệ Flagship (Galaxy S26 Ultra, Galaxy Z Fold7) có giá trị từ $300,000 đến $500,000 USD, hỗ trợ kích hoạt nút thao tác "Điều Phối Khẩn" để chuyển thẳng đơn hàng sang luồng ưu tiên Air Priority.
+P[204]: Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)
+P[206]: Phân hệ 3 & 4 - Sổ Theo dõi Local & Trực quan hóa Số liệu Phân tích Nghiệp vụ (Spark SQL EDA): 
+P[207]: 	Quản lý vận đơn nội bộ trên SQLite WAL mode kết hợp tích hợp trọn vẹn 4 biểu đồ phân tích chuyên sâu từ các truy vấn Spark SQL phân tán trên tập dữ liệu 500.000 dòng (tỷ lệ trễ theo phương thức, xếp hạng rủi ro thị trường DENSE_RANK, cảnh báo cảm biến IoT và cơ cấu trọng số đặc trưng Random Forest).
+P[209]: Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA)
+P[210]: Phân hệ 5 - Số hóa Ba Chiến lược Hành động Quản trị Chuỗi Cung Ứng: 
+P[211]: 	Chuyển hóa 3 khuyến nghị chiến lược quản trị từ báo cáo nghiên cứu thành các thẻ mục tiêu số hóa trên hệ thống, gắn liền với các KPI định lượng: rút ngắn lead-time từ 28 ngày về 4 ngày, miễn trừ phạt hợp đồng SLA, và giao hàng chặng cuối trong vòng 24 giờ từ kho đệm vệ tinh khu vực.
+P[213]: Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)
+P[215]: CHƯƠNG 5: Ý NGHĨA KINH DOANH & ĐỀ XUẤT QUẢN TRỊ CHIẾN LƯỢC
+P[216]: 5.1. Đánh giá tác động tài chính và hiệu quả vận hành chuỗi cung ứng
+P[217]: Để chứng minh tính khả thi và giá trị thực tiễn của giải pháp phân tích dữ liệu lớn trên nền tảng Databricks Lakehouse, tác giả chuyển hóa kết quả mô hình Machine Learning thành các giá trị tài chính định lượng cụ thể cho Tập đoàn Samsung Electronics:
+P[218]: Quy mô thất thoát thực tế trước khi áp dụng mô hình: 
+P[219]: 	Với quy mô 500.000 đơn hàng xuất khẩu hàng năm, tỷ lệ trễ hạn thực tế ghi nhận mức 57,8% (tương đương khoảng 289.000 lô hàng bị chậm trễ tiến độ). Trong các hợp đồng phân phối B2B với các đối tác bán lẻ quốc tế (Best Buy, Amazon, Thế Giới Di Động), điều khoản phạt vi phạm cam kết SLA thường dao động từ 5% đến 10% giá trị hợp đồng, kết hợp chi phí lưu kho phát sinh và đàm phán giải cứu đơn hàng trung bình từ $300 đến $800 USD cho mỗi đơn hàng bị trễ. Tổng thiệt hại kinh tế và tiền phạt SLA ước tính lên tới hơn 86 triệu USD mỗi năm đối với chuỗi phân phối toàn cầu.
+P[220]: Hiệu quả kinh tế kỳ vọng sau khi triển khai hệ thống: 
+P[221]: 	Mô hình Random Forest phân tán trên Databricks đạt ROC-AUC = 0.8873 và Accuracy = 80.68%, cho phép hệ thống phát hiện chính xác hơn 80% các đơn hàng có nguy cơ trễ hẹn ngay từ thời điểm tạo vận đơn tại cửa kho xưởng. Kết hợp với 3 chiến lược hành động tác nghiệp (phân luồng Air Priority cho đơn hàng giá trị cao, thông báo trước 48h để đối tác điều tiết kho đệm miễn trừ phạt SLA, và tái bố trí kho đệm khu vực), hệ thống giúp cắt giảm từ 25% đến 35% tỷ lệ đơn giao trễ. Tổng số tiền tiết kiệm và bảo toàn dòng tiền ước tính đạt từ 21,5 triệu đến 30,1 triệu USD mỗi năm, đồng thời bảo vệ trọn vẹn uy tín thương hiệu trong các đợt phát hành sản phẩm Flagship toàn cầu.
+P[222]: 5.2. Ba chiến lược hành động đề xuất cho Ban Giám đốc Chuỗi cung ứng
+P[223]: Chiến lược 1 - Điều hướng đơn hàng động (Dynamic Order Routing): Đối với các lô hàng linh kiện bán dẫn Wafer 3nm hoặc Smartphone Flagship có giá trị cao (> 50.000 USD) và dự báo xác suất trễ > 65%, hệ thống tự động đề xuất chuyển đổi phương thức vận tải từ Ocean Container sang Air Priority hoặc Air Express ngay tại trạm trung chuyển.
+P[224]: Chiến lược 2 - Cơ chế cảnh báo sớm đối tác bán lẻ B2B trước 48h (Proactive SLA Alert): Tự động gửi thông điệp API cảnh báo đến hệ thống ERP của các đối tác chiến lược (Best Buy, Amazon, Thế Giới Di Động) trước ít nhất 48 giờ để điều chỉnh kế hoạch bán lẻ, giúp giảm thiểu tranh chấp và miễn trừ các khoản phạt vi phạm SLA (5% - 10% giá trị hợp đồng).
+P[225]: Chiến lược 3 - Bố trí kho đệm vệ tinh khu vực (Regional Buffer Hub Repositioning): Tận dụng kết quả Window Function DENSE_RANK() cho thấy Bắc Mỹ và Tây Âu luôn là các thị trường chịu rủi ro cao nhất (~70%), Samsung cần thiết lập các kho đệm vệ tinh tại Los Angeles/Dallas (Mỹ) và Rotterdam/Frankfurt (Châu Âu) để chuyển đổi sang mô hình giao hàng chặng cuối trong 24 giờ.
+P[227]: 5.3. Những hạn chế còn tồn tại và bài học kinh nghiệm thu nhận
+P[228]: Những hạn chế còn tồn tại của đề tài: 
+P[229]: 	Tập dữ liệu hiện tại chưa tích hợp dữ liệu thời tiết vệ tinh thời gian thực (Real-time Satellite Weather Telemetry) theo từng giờ trên hải trình đại dương; thời gian cấp phép thông quan đột xuất tại các quốc gia sở tại vẫn chịu ảnh hưởng bởi biến động thủ tục hành chính địa phương chưa thể tự động hóa 100%.
+P[230]: Bài học kinh nghiệm quý báu của tác giả: 
+P[231]: 	Thứ nhất, làm chủ công nghệ Dữ liệu lớn phân tán trên nền tảng Databricks Lakehouse, tự tin xử lý trơn tru tập dữ liệu 500.000 dòng bằng PySpark và Spark SQL mà không còn e ngại giới hạn dung lượng như bảng tính truyền thống. 
+P[232]: 	Thứ hai, nắm vững kiến trúc Medallion Lakehouse 3 tầng chuẩn doanh nghiệp (Bronze - Silver - Gold), thấu hiểu tầm quan trọng sống còn của việc phòng ngừa rò rỉ dữ liệu tương lai (Data Leakage Prevention). 
+P[233]: 	Thứ ba, rèn luyện tư duy quản trị kinh doanh thực chiến: Big Data không chỉ dừng lại ở các chỉ số độ chính xác thuật toán, mà cốt lõi là chuyển hóa thành các quyết định điều hành khả thi, tiết kiệm hàng triệu USD chi phí và bảo toàn chuỗi cung ứng toàn cầu.
+P[234]: TÀI LIỆU THAM KHẢO & PHỤ LỤC DỰ ÁN
+P[235]: Bộ môn & Giảng viên: Trần Mạnh Tường, Tài liệu hướng dẫn Đồ án Cuối khóa Dữ liệu lớn (project.pdf)
+P[236]: Nền tảng công nghệ: Databricks Documentation, "Delta Lake Architecture and PySpark MLlib Guide", 2024.
+P[237]: Dữ liệu đối chuẩn: DataCo Global, "DataCo Smart Supply Chain Dataset - Benchmark on Logistics & Late Delivery", Kaggle Datasets.
+P[238]: Tài liệu mã nguồn: File Databricks Notebook thực thi hoàn chỉnh: Do_An_BigData_Late_Delivery_Databricks.ipynb và bản xuất HTML: Do_An_BigData_Late_Delivery_Databricks.html.
+P[239]: Tài liệu Quarto & Từ điển dữ liệu: File Do_An_BigData_Late_Delivery.qmd và Data_Codebook_Phu_Luc.qmd trong thư mục 04_Tai_Lieu_QMD/.
+P[240]: Hệ thống Dashboard trực tuyến (Live Demo): Đường dẫn trải nghiệm trực tiếp : 
+P[241]: 	https://myth-adjacent-polar-gratuit.trycloudflare.com

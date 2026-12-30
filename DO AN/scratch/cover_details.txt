@@ -1,0 +1,72 @@
+--- P0 ---
+text: 'TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ TPHCM\nKHÓA HỌC BIGDATA UFM_BD2'
+align: CENTER (1)
+space_before: 50800
+space_after: 50800
+  run text: 'TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ TPHCM', font: Times New Roman, sz: 139700, bold: True, color: 5A5A5A
+  run text: '\n', font: None, sz: None, bold: None, color: None
+  run text: 'KHÓA HỌC BIGDATA UFM_BD2', font: Times New Roman, sz: 139700, bold: True, color: 5A5A5A
+--- P1 ---
+text: 'BÁO CÁO ĐỒ ÁN CUỐI KHÓA BIG DATA'
+align: CENTER (1)
+space_before: 101600
+space_after: 101600
+  run text: 'BÁO CÁO ĐỒ ÁN CUỐI KHÓA BIG DATA', font: Times New Roman, sz: 209550, bold: True, color: 102C57
+--- P2 ---
+text: 'ĐỀ TÀI: \nDỰ ĐOÁN RỦI RO GIAO HÀNG TRỄ\nTRONG CHUỖI CUNG ỨNG THIẾT BỊ ĐIỆN TỬ TOÀN CẦU \nCỦA SAMSUNG ELECTRONICS'
+align: CENTER (1)
+space_before: 25400
+space_after: 127000
+  run text: 'ĐỀ TÀI: ', font: Times New Roman, sz: 152400, bold: True, color: C0392B
+  run text: '\n', font: None, sz: None, bold: None, color: None
+  run text: 'DỰ ĐOÁN RỦI RO GIAO HÀNG TRỄ', font: Times New Roman, sz: 165100, bold: True, color: 102C57
+  run text: '\n', font: None, sz: None, bold: None, color: None
+  run text: 'TRONG CHUỖI CUNG ỨNG THIẾT BỊ ĐIỆN TỬ TOÀN CẦU ', font: Times New Roman, sz: 165100, bold: True, color: 102C57
+  run text: '\n', font: None, sz: None, bold: None, color: None
+  run text: 'CỦA SAMSUNG ELECTRONICS', font: Times New Roman, sz: 165100, bold: True, color: 102C57
+--- P3 ---
+text: '⚖️ TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM HỌC THUẬT (ACADEMIC DISCLAIMER):\nHệ thống mô phỏng và đề tài nghiên cứu này được thực hiện hoàn toàn vì mục đích học thuật trong khuôn khổ môn học Dữ Liệu Lớn (BigData). Toàn bộ số liệu và kịch bản vận hành được tạo dựng theo phương pháp mô phỏng học thuật chuẩn hóa (Synthetic Benchmark) dựa trên chuẩn chuỗi cung ứng quốc tế DataCo, không sử dụng dữ liệu bảo mật nội bộ và KHÔNG đại diện cho phát ngôn chính thức của Tập đoàn Samsung Electronics.'
+align: CENTER (1)
+space_before: 127000
+space_after: 25400
+  run text: '⚖️ TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM HỌC THUẬT (ACADEMIC DISCLAIMER):', font: Times New Roman, sz: 114300, bold: True, color: 5A5A5A
+  run text: '\n', font: None, sz: None, bold: None, color: None
+  run text: 'Hệ thống mô phỏng và đề tài nghiên cứu này được thực hiện hoàn toàn vì mục đích học thuật trong khuôn khổ môn học Dữ Liệu Lớn (BigData). Toàn bộ số liệu và kịch bản vận hành được tạo dựng theo phương pháp mô phỏng học thuật chuẩn hóa (Synthetic Benchmark) dựa trên chuẩn chuỗi cung ứng quốc tế DataCo, không sử dụng dữ liệu bảo mật nội bộ và KHÔNG đại diện cho phát ngôn chính thức của Tập đoàn Samsung Electronics.', font: Times New Roman, sz: 107950, bold: None, color: 6E6E6E
+--- P4 ---
+text: ''
+align: None
+space_before: None
+space_after: None
+  run text: '', font: None, sz: None, bold: None, color: None
+--- Table 0 properties ---
+rows: 10, cols: 2
+Row 0:
+  Cell 0: text='• Giảng viên hướng dẫn:', width=1691640
+  Cell 1: text='Trần Mạnh Tường', width=3549015
+Row 1:
+  Cell 0: text='• Người thực hiện đề tài:', width=1691640
+  Cell 1: text='Đinh Nguyễn Huyền Trang', width=3549015
+Row 2:
+  Cell 0: text='• Mã số sinh viên (MSSV):', width=1691640
+  Cell 1: text='2403700115', width=3549015
+Row 3:
+  Cell 0: text='• Trường đại học:', width=1691640
+  Cell 1: text='Trường Đại học Quản lý và Công nghệ TPHCM', width=3549015
+Row 4:
+  Cell 0: text='• Tên môn học:', width=1691640
+  Cell 1: text='Dữ Liệu Lớn (BigData)', width=3549015
+Row 5:
+  Cell 0: text='• Khóa học đào tạo:', width=1691640
+  Cell 1: text='BigData UFM_BD2 (Samsung Innovation Campus - SIC)', width=3549015
+Row 6:
+  Cell 0: text='• Nền tảng thực thi:', width=1691640
+  Cell 1: text='Databricks Lakehouse Platform \n(Databricks Community Cloud)', width=3549015
+Row 7:
+  Cell 0: text='• Kiến trúc luồng dữ liệu:', width=1691640
+  Cell 1: text='Medallion Lakehouse Architecture \n(Bronze - Silver - Gold Delta Tables)', width=3549015
+Row 8:
+  Cell 0: text='• Quy mô tập dữ liệu:', width=1691640
+  Cell 1: text='500.000 dòng dữ liệu đơn hàng chuỗi cung ứng toàn cầu, 22 trường thuộc tính (133.5 MB)', width=3549015
+Row 9:
+  Cell 0: text='• Link Dashboard Online:', width=1691640
+  Cell 1: text='https://myth-adjacent-polar-gratuit.trycloudflare.com', width=3549015

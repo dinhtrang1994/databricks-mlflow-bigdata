@@ -1,0 +1,191 @@
+---
+title: "Buổi 14 — Lập trình PySpark DataFrame & Trực quan hóa dữ liệu lớn (Sinh viên)"
+subtitle: "Big Data Analytics"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Phân biệt được sự khác biệt về mặt kiến trúc và hiệu năng giữa Pandas DataFrame (xử lý trên 1 máy) và PySpark DataFrame (xử lý phân tán trên cụm máy chủ).
+2. (CLO 3) Viết được mã lệnh PySpark để đọc dữ liệu, thực hiện các phép biến đổi cơ bản (chọn cột, lọc dòng, tạo cột mới, gom nhóm và tính toán thống kê).
+3. (CLO 3) Áp dụng thành thạo các hàm xử lý dữ liệu trống (Null values) và ép kiểu dữ liệu để làm sạch một tập dữ liệu kinh doanh thô.
+4. (CLO 3) Xây dựng và thiết kế được một trang Dashboard báo cáo tương tác trực quan ngay trên Databricks Notebook để trình bày kết quả phân tích cho các nhà quản lý doanh nghiệp.
+
+**Thời gian tự học ước tính:** ~5 giờ
+
+**Hình thức kiểm tra trên lớp:** Đánh giá chéo bài tập thực hành nhóm + Vấn đáp cá nhân về các câu lệnh biến đổi dữ liệu PySpark và khả năng giải thích biểu đồ Dashboard.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Lập trình PySpark DataFrame & Dashboard
+├── 1. PySpark DataFrame API  ⭐⭐⭐
+│   ├── Khái niệm SparkSession  ⭐⭐
+│   ├── So sánh Pandas DataFrame vs. PySpark DataFrame  ⭐⭐⭐
+│   └── Các phép biến đổi cơ bản (select, filter, withColumn, groupBy, join)  ⭐⭐⭐
+├── 2. Làm sạch dữ liệu (Data Cleansing) với PySpark  ⭐⭐⭐
+│   ├── Xử lý dữ liệu thiếu / Null (dropna, fillna)  ⭐⭐⭐
+│   └── Ép kiểu dữ liệu (cast) và các hàm xử lý chuỗi, thời gian  ⭐⭐
+└── 3. Trực quan hóa nâng cao & Thiết kế Dashboard  ⭐⭐⭐
+    ├── Sử dụng các công cụ vẽ biểu đồ tích hợp trên Databricks  ⭐⭐
+    └── Thiết kế và xuất bản Dashboard tương tác (Interactive Dashboards)  ⭐⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo lộ trình tự học dưới đây. Với mỗi chủ đề cốt lõi, sử dụng chuỗi prompt 5 bước để tự học sâu với trợ lý AI.
+
+---
+
+**CHỦ ĐỀ 1: PySpark DataFrame API — Công cụ xử lý dữ liệu lớn phân tán** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *PySpark DataFrame Tutorial* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích sự khác biệt giữa Pandas DataFrame và PySpark DataFrame bằng một ẩn dụ kinh doanh. Ví dụ: Hãy tưởng tượng Pandas giống như một người kế toán làm việc cực kỳ nhanh trên một bảng tính Excel chạy trên máy tính cá nhân của họ. Khi dữ liệu quá lớn vượt quá bộ nhớ máy tính, họ sẽ bị nghẽn. Còn PySpark giống như một vị quản lý phân chia công việc kế toán cho một nhóm 10 nhân viên (cụm máy chủ), mỗi người làm một phần dữ liệu rồi tổng hợp lại. Hãy giải thích cơ chế phối hợp này một cách dễ hiểu nhất."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao PySpark lại áp dụng cơ chế đánh giá trì hoãn (Lazy Evaluation) — tức là khi ta gọi các hàm biến đổi dữ liệu (Transformations) như lọc hay chọn cột, Spark chưa thực thi ngay mà chỉ ghi lại sơ đồ các bước (DAG), và chỉ khi ta gọi một hành động hiển thị kết quả (Actions) như `.show()` hoặc `.collect()` thì Spark mới thực sự tính toán? Lợi ích của việc này đối với tối ưu hóa hiệu năng xử lý dữ liệu lớn là gì?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Một chuỗi siêu thị như Bách Hóa Xanh muốn tính toán tổng số tiền tích lũy của từng khách hàng từ hàng trăm triệu dòng lịch sử giao dịch. Hãy viết một đoạn code PySpark cơ bản sử dụng các hàm `.select()`, `.filter()`, `.groupBy()` và `.agg()` để giải quyết bài toán này từ một DataFrame giả định tên là `df_transactions`."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Lỗi phổ biến nhất khiến chương trình PySpark chạy cực kỳ chậm hoặc bị sập nguồn (Out of Memory - OOM) khi thực hiện phép toán JOIN giữa hai bảng dữ liệu lớn là gì? Hãy giải thích hiện tượng xáo trộn dữ liệu (Data Shuffling) qua mạng mạng lưới giữa các máy chủ và cách giải quyết bằng cơ chế Broadcast Hash Join."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một kỹ sư dữ liệu giàu kinh nghiệm. Hãy đưa ra cho tôi một yêu cầu xử lý dữ liệu: chuyển đổi định dạng ngày tháng từ chuỗi String sang định dạng Date, sau đó tính khoảng cách số ngày giữa hai sự kiện (ví dụ: ngày đặt hàng và ngày giao hàng) bằng PySpark. Đố tôi viết code và chờ tôi phản hồi để nhận xét chi tiết."
+
+---
+
+**CHỦ ĐỀ 2: Làm sạch dữ liệu (Data Cleansing) trong PySpark** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Data Cleaning with PySpark* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích tại sao bước làm sạch dữ liệu (Data Cleansing) lại là bước quan trọng nhất và tốn nhiều thời gian nhất của một dự án phân tích dữ liệu lớn. Hãy ví von việc này giống như khâu sơ chế nguyên liệu thô (loại bỏ phần hỏng, rửa sạch đất cát) trước khi đầu bếp nấu món ăn ngon tại nhà hàng."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Trong PySpark, dữ liệu thiếu (Null/NaN) được xử lý thông qua đối tượng `.na`. Hãy giải thích sự khác biệt và trường hợp áp dụng của phương thức xóa dòng chứa Null (`df.na.drop()`) so với phương thức điền giá trị thay thế (`df.na.fill()`). Nếu ta điền bừa một giá trị mặc định cho cột doanh số bị thiếu, điều đó sẽ làm sai lệch các chỉ số phân tích sau này như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Trong hệ thống đăng ký thông tin khách hàng của một ngân hàng Việt Nam, nhiều người nhập thiếu số điện thoại hoặc viết sai định dạng ngày sinh. Hãy viết code PySpark để: (1) Thay thế các giá trị trống ở cột 'Họ tên' thành 'Không xác định', (2) Loại bỏ các khách hàng có số điện thoại bị Null."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Khi thực hiện ép kiểu dữ liệu bằng hàm `.cast()` trong PySpark (ví dụ chuyển cột 'Giá sản phẩm' từ chuỗi chữ sang số Decimal), nếu gặp các dòng chứa ký tự lạ (như ký hiệu tiền tệ '$' hoặc chữ cái), Spark sẽ trả về kết quả gì? Làm sao để phát hiện và xử lý các dòng bị lỗi ép kiểu này mà không làm sập toàn bộ luồng xử lý dữ liệu lớn?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy đưa ra một bài tập nhỏ yêu cầu tôi viết code PySpark để làm sạch một DataFrame chứa thông tin sản phẩm (có cột giá bị Null, tên sản phẩm bị viết hoa viết thường lộn xộn). Chờ tôi viết các câu lệnh PySpark rồi đánh giá chi tiết."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+1. **Lập trình PySpark DataFrame cho người mới:**
+   - [PySpark DataFrame Tutorial - Complete Guide](https://www.youtube.com/watch?v=s9f8U5_mYoo): Hướng dẫn thực hành viết code PySpark để đọc dữ liệu và sử dụng các câu lệnh thao tác DataFrame cơ bản trên Databricks.
+
+2. **Làm sạch dữ liệu lớn bằng PySpark:**
+   - [Data Cleaning and Transformation with PySpark](https://www.youtube.com/watch?v=F_f4220zGfs): Video chi tiết hướng dẫn xử lý giá trị Null, xử lý kiểu dữ liệu ngày tháng và làm sạch dữ liệu thực tế.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép các prompt sau vào trợ lý AI để chuẩn bị kiến thức:
+
+1. **Prompt 1 (Áp dụng thực tế):**
+   > "Tôi có một câu lệnh SQL như sau: `SELECT Region, SUM(Revenue) FROM sales WHERE Year = 2026 GROUP BY Region`. Hãy hướng dẫn tôi cách viết câu lệnh này bằng cú pháp PySpark DataFrame API."
+
+2. **Prompt 2 (Thiết kế hệ thống):**
+   > "Tôi đang thiết kế một quy trình ETL tự động để làm sạch dữ liệu khách hàng hàng ngày. Hãy viết một hàm Python nhận vào một PySpark DataFrame thô và trả về một DataFrame đã được làm sạch (ép kiểu ngày tháng, xử lý Null ở cột email, định dạng lại số điện thoại). Cung cấp starter template."
+
+3. **Prompt 3 (Phản biện giới hạn):**
+   > "Trong PySpark, tôi có nên lạm dụng hàm `.toPandas()` để chuyển đổi dữ liệu về dạng Pandas DataFrame cho dễ thao tác hay không? Hãy đóng vai một kiến trúc sư dữ liệu để chỉ ra những rủi ro chí mạng về mặt bộ nhớ và hiệu năng của hành động này khi chạy trên dữ liệu lớn."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. **Câu 1 (Remember/Understand):** Giải thích khái niệm Lazy Evaluation trong Apache Spark. Kể tên ít nhất 2 phương thức thuộc nhóm Transformations và 2 phương thức thuộc nhóm Actions trong PySpark. *(R/U)*
+
+2. **Câu 2 (Remember/Understand):** Tại sao việc sử dụng thư viện Pandas truyền thống không phù hợp để xử lý các tập dữ liệu có dung lượng hàng trăm GB đến hàng TB? *(R/U)*
+
+3. **Câu 3 (Apply):** Cho tệp dữ liệu đã được nạp vào biến `df`. Hãy viết câu lệnh PySpark để lọc ra các dòng có cột `Quantity` lớn hơn 5 và cột `Status` bằng 'Completed'. *(Ap)*
+
+   *Starter Template:*
+   ```python
+   # Điền code lọc dữ liệu
+   df_filtered = df.filter((df["..."] > ...) & (df["..."] == "..."))
+   ```
+
+4. **Câu 4 (Apply):** Viết đoạn code PySpark thực hiện việc tính tổng doanh thu (`Revenue`) theo từng vùng (`Region`), sau đó điền giá trị `0` cho các ô bị thiếu (Null) ở cột tổng doanh thu vừa tính. *(Ap)*
+
+   *Starter Template:*
+   ```python
+   from pyspark.sql import functions as F
+
+   # Gom nhóm và tính tổng doanh thu
+   df_grouped = df.groupBy("...").agg(F.sum("...").alias("TotalRevenue"))
+
+   # Điền giá trị 0 cho các giá trị Null
+   df_clean = df_grouped.fillna({"TotalRevenue": ...})
+   ```
+
+5. **Câu 5 (Analyze/Evaluate):** Một công ty muốn xây dựng một báo cáo dashboard cập nhật dữ liệu bán hàng mỗi 5 phút một lần để Ban giám đốc theo dõi. Họ đang phân vân giữa việc tự viết code Python để vẽ biểu đồ rồi gửi email tự động, hay sử dụng tính năng Dashboard tích hợp sẵn trên Databricks Notebook. Hãy đưa ra so sánh và đánh giá để giúp họ lựa chọn giải pháp tối ưu. *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+*   Sinh viên nộp link chia sẻ (Share link) hoặc file xuất bản của Notebook Databricks đã hoàn thiện phần thực hành code PySpark DataFrame.
+*   Notebook bắt buộc phải chứa ít nhất 1 biểu đồ doanh thu theo thời gian và 1 biểu đồ cơ cấu sản phẩm được vẽ trực quan.
+*   Nộp kèm một đoạn văn ngắn (khoảng 150 từ) diễn giải các phát hiện kinh doanh (Insights) rút ra được từ các biểu đồ đã vẽ trong Notebook.

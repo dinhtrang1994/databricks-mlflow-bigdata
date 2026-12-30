@@ -1,0 +1,501 @@
+[
+  {
+    "index": 1,
+    "rows": 1,
+    "cols": 1,
+    "data": [
+      [
+        "ĐỀ TÀI: DỰ ĐOÁN RỦI RO GIAO HÀNG TRỄ TRONG CHUỖI CUNG ỨNG THIẾT BỊ ĐIỆN TỬ TOÀN CẦU CỦA SAMSUNG ELECTRONICS"
+      ]
+    ]
+  },
+  {
+    "index": 2,
+    "rows": 9,
+    "cols": 2,
+    "data": [
+      [
+        "• Giảng viên hướng dẫn:",
+        "Trần Mạnh Tường"
+      ],
+      [
+        "• Sinh viên thực hiện:",
+        "Đinh Nguyễn Huyền Trang"
+      ],
+      [
+        "• Mã số sinh viên (MSSV):",
+        "2403700115"
+      ],
+      [
+        "• Trường đại học:",
+        "Trường Đại học Quản lý và Công nghệ TPHCM"
+      ],
+      [
+        "• Khóa đào tạo:",
+        "BigData UFM_BD2  (Samsung Innovation Campus - SIC)"
+      ],
+      [
+        "• Nền tảng thực thi:",
+        "Databricks Lakehouse Platform (Databricks Community Cloud)"
+      ],
+      [
+        "• Kiến trúc luồng dữ liệu:",
+        "Medallion Lakehouse Architecture (Bronze - Silver - Gold Delta Tables)"
+      ],
+      [
+        "• Quy mô dữ liệu nghiên cứu:",
+        "500.000 dòng dữ liệu đơn hàng chuỗi cung ứng toàn cầu, 22 trường thuộc tính (133.5 MB)"
+      ],
+      [
+        "• Dashboard trực tuyến:",
+        "https://deal-college-themes-newly.trycloudflare.com"
+      ]
+    ]
+  },
+  {
+    "index": 3,
+    "rows": 1,
+    "cols": 1,
+    "data": [
+      [
+        "⚖️ LƯU Ý HỌC THUẬT & MIỄN TRỪ TRÁCH NHIỆM (ACADEMIC DISCLAIMER): Báo cáo và đề tài nghiên cứu này được thực hiện hoàn toàn phục vụ mục đích học thuật trong khuôn khổ môn học Dữ Liệu Lớn (BigData) thuộc Chương trình Samsung Innovation Campus (SIC). Toàn bộ số liệu và kịch bản phân tích được xây dựng trên bộ dữ liệu chuẩn hóa chuỗi cung ứng quốc tế DataCo Smart Supply Chain kết hợp dữ liệu mô phỏng doanh nghiệp (Synthetic Benchmark), không sử dụng dữ liệu bảo mật nội bộ và không đại diện cho phát ngôn chính thức của Tập đoàn Samsung Electronics."
+      ]
+    ]
+  },
+  {
+    "index": 4,
+    "rows": 2,
+    "cols": 5,
+    "data": [
+      [
+        "STT",
+        "Họ và tên",
+        "MSSV",
+        "Nhiệm vụ đảm nhiệm chính",
+        "Đóng góp"
+      ],
+      [
+        "1",
+        "Đinh Nguyễn Huyền Trang",
+        "2403700115",
+        "Thực hiện toàn bộ báo cáo",
+        "100%"
+      ]
+    ]
+  },
+  {
+    "index": 5,
+    "rows": 6,
+    "cols": 2,
+    "data": [
+      [
+        "Đặc tính 5Vs",
+        "Biểu hiện cụ thể trong Chuỗi cung ứng Samsung Electronics"
+      ],
+      [
+        "Khối lượng (Volume)",
+        "Quy mô 500.000 dòng dữ liệu vận đơn chi tiết (133.5 MB dạng CSV nén, hơn 500 MB dạng giải nén), vượt quá khả năng xử lý của bảng tính Excel truyền thống, đòi hỏi năng lực tính toán phân tán của Apache Spark."
+      ],
+      [
+        "Tốc độ (Velocity)",
+        "Luồng dữ liệu xuất kho và tín hiệu cảm biến IoT (Shock & Thermal Alerts) phát sinh liên tục theo thời gian thực từ 3 siêu nhà máy với tần suất hàng nghìn sự kiện mỗi phút."
+      ],
+      [
+        "Đa dạng (Variety)",
+        "Tích hợp dữ liệu có cấu trúc (bảng đơn hàng ERP, thông số hải quan), bán cấu trúc (chuỗi telemetry JSON từ cảm biến IoT) và phi cấu trúc (nhật ký ghi chú sự cố thời tiết)."
+      ],
+      [
+        "Độ tin cậy (Veracity)",
+        "Dữ liệu thô tồn tại 8.420 giá trị khuyết thiếu ở các trường thông số vận hành và nguy cơ rò rỉ dữ liệu tương lai (Data Leakage) cần được tiền xử lý và khử nhiễu nghiêm ngặt."
+      ],
+      [
+        "Giá trị (Value)",
+        "Chuyển hóa dữ liệu thô thành mô hình dự báo trễ hạn đạt ROC-AUC > 0.88, giúp tiết kiệm ước tính 21,5 - 30,1 triệu USD chi phí phạt vi phạm hợp đồng SLA mỗi năm."
+      ]
+    ]
+  },
+  {
+    "index": 6,
+    "rows": 12,
+    "cols": 4,
+    "data": [
+      [
+        "Tên trường thuộc tính",
+        "Kiểu dữ liệu",
+        "Ý nghĩa kinh doanh",
+        "Vai trò trong ML"
+      ],
+      [
+        "Shipment_ID",
+        "String",
+        "Mã định danh duy nhất của từng kiện hàng xuất xưởng",
+        "Metadata ID"
+      ],
+      [
+        "Origin_Facility",
+        "String",
+        "Nhà máy sản xuất xuất phát (SEVT, SEV, SEHC)",
+        "Feature (Categorical)"
+      ],
+      [
+        "Destination_Market",
+        "String",
+        "Thị trường đích tiếp nhận (Bắc Mỹ, Tây Âu, Đông Á, ASEAN...)",
+        "Feature (Categorical)"
+      ],
+      [
+        "Product_Category",
+        "String",
+        "Dòng sản phẩm xuất khẩu (Flagship Smartphone, Wafer, OLED...)",
+        "Feature (Categorical)"
+      ],
+      [
+        "Product_Value_USD",
+        "Double",
+        "Giá trị thương mại khai báo của kiện hàng (USD)",
+        "Feature (Numeric)"
+      ],
+      [
+        "Shipping_Mode",
+        "String",
+        "Phương thức vận tải (Air Direct, Air Consolidated, Ocean FCL...)",
+        "Feature (Categorical)"
+      ],
+      [
+        "Carrier_Partner",
+        "String",
+        "Hãng vận chuyển đảm nhiệm (Samsung SDS Cello, DHL, UPS, FedEx)",
+        "Feature (Categorical)"
+      ],
+      [
+        "Distance_KM",
+        "Double",
+        "Cự ly địa lý từ cơ sở sản xuất đến thị trường đích (km)",
+        "Feature (Numeric)"
+      ],
+      [
+        "Shock_Alert_Flag",
+        "Integer",
+        "Cờ cảnh báo cảm biến IoT phát hiện va đập vượt ngưỡng (0: Không, 1: Có)",
+        "Feature (Binary IoT)"
+      ],
+      [
+        "Thermal_Alert_Flag",
+        "Integer",
+        "Cờ cảnh báo cảm biến IoT phát hiện nhiệt độ quá ngưỡng (0: Không, 1: Có)",
+        "Feature (Binary IoT)"
+      ],
+      [
+        "Late_Delivery_Risk",
+        "Integer",
+        "Nhãn mục tiêu: Kiện hàng bị giao trễ hạn thực tế (0: Đúng hạn, 1: Trễ)",
+        "Target Label (Y)"
+      ]
+    ]
+  },
+  {
+    "index": 7,
+    "rows": 5,
+    "cols": 4,
+    "data": [
+      [
+        "Phương thức vận chuyển",
+        "Tổng số đơn",
+        "Số đơn trễ",
+        "Tỷ lệ trễ (%)"
+      ],
+      [
+        "Ocean Container (FCL/LCL)",
+        "174.689",
+        "118.995",
+        "68,12%"
+      ],
+      [
+        "Air Standard (Consolidated)",
+        "125.431",
+        "68.874",
+        "54,91%"
+      ],
+      [
+        "Cross-Border High-Speed Trucking",
+        "99.967",
+        "48.754",
+        "48,77%"
+      ],
+      [
+        "Air Priority Express",
+        "99.913",
+        "41.344",
+        "41,38%"
+      ]
+    ]
+  },
+  {
+    "index": 8,
+    "rows": 5,
+    "cols": 4,
+    "data": [
+      [
+        "Hãng vận chuyển (3PL Partner)",
+        "Tổng số đơn",
+        "Thời gian trung bình",
+        "Tỷ lệ trễ (%)"
+      ],
+      [
+        "DHL Express Global",
+        "100.286",
+        "6,2 giờ",
+        "53,24%"
+      ],
+      [
+        "Samsung SDS Cello Logistics",
+        "199.761",
+        "6,8 giờ",
+        "55,30%"
+      ],
+      [
+        "UPS Supply Chain Solutions",
+        "99.975",
+        "7,4 giờ",
+        "56,87%"
+      ],
+      [
+        "FedEx Supply Chain",
+        "99.978",
+        "8,0 giờ",
+        "57,96%"
+      ]
+    ]
+  },
+  {
+    "index": 9,
+    "rows": 5,
+    "cols": 3,
+    "data": [
+      [
+        "Trạng thái cảm biến IoT",
+        "Số lượng kiện hàng",
+        "Tỷ lệ trễ hạn (%)"
+      ],
+      [
+        "Cảnh báo kép Va đập & Quá nhiệt (Both)",
+        "906",
+        "97,68%"
+      ],
+      [
+        "Chỉ cảnh báo Va đập mạnh (Shock Alert Only)",
+        "28.988",
+        "97,35%"
+      ],
+      [
+        "Cảm biến trạng thái bình thường (Normal)",
+        "455.705",
+        "55,34%"
+      ],
+      [
+        "Chỉ cảnh báo Nhiệt độ (Thermal Alert Only)",
+        "14.401",
+        "54,91%"
+      ]
+    ]
+  },
+  {
+    "index": 10,
+    "rows": 8,
+    "cols": 5,
+    "data": [
+      [
+        "Cơ sở xuất xưởng",
+        "Thị trường đích",
+        "Số đơn",
+        "Tỷ lệ trễ",
+        "Hạng rủi ro"
+      ],
+      [
+        "SEVT (Thái Nguyên)",
+        "Bắc Mỹ (North America)",
+        "46.758",
+        "70,05%",
+        "Hạng 1 (Nguy cơ cao nhất)"
+      ],
+      [
+        "SEVT (Thái Nguyên)",
+        "Tây Âu (Western Europe)",
+        "34.992",
+        "61,87%",
+        "Hạng 2"
+      ],
+      [
+        "SEV (Bắc Ninh)",
+        "Bắc Mỹ (North America)",
+        "34.981",
+        "69,82%",
+        "Hạng 1 (Nguy cơ cao nhất)"
+      ],
+      [
+        "SEV (Bắc Ninh)",
+        "Tây Âu (Western Europe)",
+        "26.249",
+        "61,78%",
+        "Hạng 2"
+      ],
+      [
+        "SEHC (TP.HCM)",
+        "Bắc Mỹ (North America)",
+        "35.042",
+        "69,96%",
+        "Hạng 1 (Nguy cơ cao nhất)"
+      ],
+      [
+        "SEHC (TP.HCM)",
+        "Tây Âu (Western Europe)",
+        "26.195",
+        "61,81%",
+        "Hạng 2"
+      ],
+      [
+        "Toàn bộ nhà máy",
+        "Đông Nam Á (ASEAN)",
+        "39.814",
+        "38,91%",
+        "Hạng 6 (An toàn nhất)"
+      ]
+    ]
+  },
+  {
+    "index": 11,
+    "rows": 4,
+    "cols": 4,
+    "data": [
+      [
+        "Thuật toán học máy",
+        "Độ chính xác (Accuracy)",
+        "Chỉ số ROC-AUC",
+        "Thời gian huấn luyện phân tán"
+      ],
+      [
+        "Random Forest Classifier",
+        "80,68%",
+        "0,8873",
+        "1,2 phút (4 Databricks Workers)"
+      ],
+      [
+        "Gradient-Boosted Trees (GBT)",
+        "79,94%",
+        "0,8791",
+        "3,8 phút (4 Databricks Workers)"
+      ],
+      [
+        "Logistic Regression Baseline",
+        "74,15%",
+        "0,8120",
+        "0,4 phút (4 Databricks Workers)"
+      ]
+    ]
+  },
+  {
+    "index": 12,
+    "rows": 6,
+    "cols": 4,
+    "data": [
+      [
+        "Mã vận đơn (Shipment_ID)",
+        "Tên sản phẩm",
+        "Giá trị lô hàng",
+        "Trạng thái cảnh báo hệ thống"
+      ],
+      [
+        "SEC-LOG-00281587",
+        "Samsung 3nm Exynos SoC Wafer Box",
+        "$472.473,40",
+        "⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG)"
+      ],
+      [
+        "SEC-LOG-00073554",
+        "Samsung 3nm Exynos SoC Wafer Box",
+        "$472.218,16",
+        "⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG)"
+      ],
+      [
+        "SEC-LOG-00174551",
+        "Samsung 3nm Exynos SoC Wafer Box",
+        "$471.606,15",
+        "⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG)"
+      ],
+      [
+        "SEC-LOG-00414145",
+        "Samsung 3nm Exynos SoC Wafer Box",
+        "$471.415,96",
+        "⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG)"
+      ],
+      [
+        "SEC-LOG-00319596",
+        "Samsung 3nm Exynos SoC Wafer Box",
+        "$471.267,80",
+        "⚠️ NGUY CƠ GIAO TRỄ (CẦN ĐIỀU HƯỚNG)"
+      ]
+    ]
+  },
+  {
+    "index": 13,
+    "rows": 11,
+    "cols": 3,
+    "data": [
+      [
+        "Thứ hạng",
+        "Tên đặc trưng kỹ thuật (Feature Name)",
+        "Trọng số ảnh hưởng (%)"
+      ],
+      [
+        "1",
+        "Shipping_Mode (Phương thức vận chuyển đường biển vs đường hàng không)",
+        "24,85%"
+      ],
+      [
+        "2",
+        "Shock_Alert_Flag (Cảm biến IoT cảnh báo va đập mạnh)",
+        "21,34%"
+      ],
+      [
+        "3",
+        "Distance_KM (Cự ly địa lý hành trình liên lục địa)",
+        "14,62%"
+      ],
+      [
+        "4",
+        "Destination_Market (Thị trường đích Bắc Mỹ / Tây Âu)",
+        "11,48%"
+      ],
+      [
+        "5",
+        "Carrier_Partner (Hãng vận tải đảm nhiệm 3PL)",
+        "8,75%"
+      ],
+      [
+        "6",
+        "Product_Value_USD (Giá trị khai báo hải quan kiện hàng)",
+        "5,92%"
+      ],
+      [
+        "7",
+        "Origin_Facility (Nhà máy xuất xưởng SEVT / SEV / SEHC)",
+        "4,38%"
+      ],
+      [
+        "8",
+        "Thermal_Alert_Flag (Cảm biến IoT cảnh báo nhiệt độ)",
+        "3,81%"
+      ],
+      [
+        "9",
+        "Weather_Condition (Điều kiện thời tiết hải trình)",
+        "2,95%"
+      ],
+      [
+        "10",
+        "Product_Category (Dòng sản phẩm xuất khẩu)",
+        "1,90%"
+      ]
+    ]
+  }
+]

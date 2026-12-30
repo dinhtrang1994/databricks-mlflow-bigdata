@@ -1,0 +1,262 @@
+---
+title: "Buổi 23 — Hệ thống Business Intelligence & Thiết kế Dashboard quản trị với Power BI (Sinh viên)"
+subtitle: "Big Data Analytics & AI — Chương trình Samsung Innovation Campus (SIC)"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Giải thích được định nghĩa, kiến trúc tổng thể và các dịch vụ cấu thành của hệ sinh thái Microsoft Power BI (Power BI Desktop, Power BI Service, Power BI Mobile).
+2. (CLO 3) Nắm vững quy trình luồng dữ liệu chuẩn (Data & Process Workflow) trong Power BI: Từ kết nối đa nguồn dữ liệu (Get Data), tiền xử lý và chuyển đổi dữ liệu (Power Query), mô hình hóa quan hệ dữ liệu (Data Modeling), viết biểu thức đo lường DAX cơ bản, đến xuất bản chia sẻ trên đám mây.
+3. (CLO 3) Phân biệt rành mạch các khối chức năng cấu thành (Building Blocks) của Power BI: Visualizations, Datasets, Reports, Dashboards và Tiles; phân biệt được sự khác nhau căn bản giữa một "Report" (báo cáo phân tích nhiều trang) và một "Dashboard" (bảng điều khiển tổng hợp 1 trang cho lãnh đạo).
+4. (CLO 4) Ứng dụng tư duy kể chuyện bằng dữ liệu (Data Storytelling) để thiết kế bảng điều khiển trực quan hỗ trợ ban giám đốc ra quyết định điều hành; hiểu cách nhúng script R/Python để mở rộng phân tích nâng cao.
+5. (CLO 4) So sánh toàn diện ưu và nhược điểm (trade-off) giữa Microsoft Power BI và Tableau dưới góc độ nhà quản lý doanh nghiệp (chi phí bản quyền, khả năng tích hợp hệ sinh thái Microsoft Office 365, tốc độ xử lý dữ liệu lớn và đường cong học tập).
+
+**Thời gian tự học ước tính:** ~5.0 giờ
+
+**Hình thức kiểm tra trên lớp:** Thuyết minh sơ đồ luồng dữ liệu BI (Data to Dashboard) + So sánh trade-off giải pháp chọn Power BI vs. Tableau cho bài toán thực tế của doanh nghiệp + Mini-case thiết kế bố cục Dashboard tài chính/bán hàng.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Hệ thống Business Intelligence & Microsoft Power BI
+├── 1. Tổng quan & Kiến trúc hệ sinh thái Power BI  ⭐⭐⭐
+│   ├── Business Intelligence (BI) là gì? Tại sao BI là 'bộ não' điều hành doanh nghiệp?  ⭐⭐⭐
+│   ├── Bộ ba dịch vụ: Power BI Desktop, Power BI Service (Cloud) & Power BI Mobile  ⭐⭐⭐
+│   ├── Khả năng kết nối dữ liệu đa nguồn (Excel, SQL Server, Big Data Spark, Web API)  ⭐⭐
+│   └── Quy trình luồng dữ liệu chuẩn 5 bước (Data and Process Workflow)  ⭐⭐⭐
+├── 2. Các khối chức năng cấu thành cốt lõi (Building Blocks)  ⭐⭐⭐
+│   ├── Visualizations (Các dạng biểu đồ và thẻ hiển thị chỉ số KPI)  ⭐⭐⭐
+│   ├── Datasets (Tập dữ liệu đã làm sạch & Mô hình quan hệ Star Schema)  ⭐⭐⭐
+│   ├── Reports vs. Dashboards (Báo cáo chi tiết đa trang vs. Bảng điều khiển lãnh đạo 1 trang)  ⭐⭐⭐
+│   └── Tiles (Các ô thông tin độc lập được ghim từ báo cáo lên Dashboard)  ⭐⭐
+├── 3. Mở rộng tính toán với DAX Formulas & R/Python Scripts  ⭐⭐⭐
+│   ├── Công thức DAX (Data Analysis Expressions): Calculated Column vs. Measure  ⭐⭐⭐
+│   └── Nhúng script Python / R vào Power BI để phân tích thống kê và vẽ biểu đồ nâng cao  ⭐⭐
+└── 4. Đánh giá & So sánh giải pháp: Power BI vs. Tableau  ⭐⭐⭐
+    ├── So sánh chi phí bản quyền & Tổng chi phí sở hữu (TCO)  ⭐⭐⭐
+    ├── Mức độ tích hợp hệ sinh thái doanh nghiệp (Microsoft 365 vs. Salesforce)  ⭐⭐⭐
+    ├── Khả năng xử lý dữ liệu lớn & Trải nghiệm trực quan hóa (Ease of use)  ⭐⭐⭐
+    └── Khung ra quyết định lựa chọn công cụ BI cho doanh nghiệp vừa và nhỏ (SMEs) vs. Tập đoàn lớn  ⭐⭐
+```
+
+*⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm*
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước bắt buộc.
+
+---
+
+### Khái niệm 1: Kiến trúc Power BI & Luồng xử lý dữ liệu chuẩn (Data Workflow) ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *What is Power BI?* (Microsoft Power BI) và *Power BI for Data Analytics - Full Course for Beginners* (Luke Barousse) (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích hệ thống Business Intelligence (BI) và công cụ Microsoft Power BI là gì bằng hình ảnh một 'nhà máy chế biến thực phẩm' hoặc một 'tổng hành dinh chỉ huy quân sự'. Phân biệt rõ vai trò của Power BI Desktop (nhà xưởng chế tạo của kỹ sư phân tích) và Power BI Service (phòng trưng bày trên mây cho ban giám đốc thưởng thức) bằng ngôn ngữ kinh tế dễ hiểu."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao các doanh nghiệp không dùng tiếp Microsoft Excel mà phải đầu tư hàng tỷ đồng chuyển sang giải pháp Power BI? Phân tích 3 điểm khác biệt cốt lõi nhất giữa một bảng tính Excel và một hệ thống Power BI (về dung lượng dữ liệu tối đa, tính năng tự động cập nhật dữ liệu tự động theo lịch - Scheduled Refresh, và cơ chế bảo mật phân quyền theo dòng - Row-level Security)."
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh doanh nghiệp Việt Nam)**
+
+   - Prompt AI:
+
+     > "Hãy mô tả một quy trình luồng dữ liệu 5 bước thực tế tại một chuỗi bán lẻ tại Việt Nam (như Thế Giới Di Động hoặc FPT Shop) khi ứng dụng Power BI: 
+     > 1. Kết nối dữ liệu từ máy tính tiền POS và cơ sở dữ liệu bán hàng.
+     > 2. Chuyển đổi dữ liệu bằng Power Query.
+     > 3. Mô hình hóa dữ liệu (Data Modeling).
+     > 4. Thiết kế báo cáo trực quan.
+     > 5. Xuất bản lên Power BI Service để Tổng giám đốc xem Dashboard trên điện thoại di động mỗi sáng lúc 7:00."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu và giới hạn lớn nhất của Power BI là gì? Hãy đưa ra 1 tình huống cụ thể trong kinh doanh khi doanh nghiệp có dữ liệu giao dịch khổng lồ (hàng trăm triệu dòng mỗi ngày từ Big Data) mà việc tải trực tiếp toàn bộ dữ liệu vào bộ nhớ RAM của Power BI (chế độ Import mode) sẽ bị sập hệ thống hoặc chạy chậm như rùa, và khi đó doanh nghiệp bắt buộc phải chuyển sang chế độ DirectQuery hoặc kết nối qua Azure Synapse / Databricks như thế nào?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai người phỏng vấn vị trí Chuyên viên Phân tích Dữ liệu BI (BI Analyst). Hãy hỏi tôi: 'Khi nào nên dùng chế độ Import Mode và khi nào bắt buộc phải dùng DirectQuery trong Power BI? Hãy phân tích ưu và nhược điểm về tốc độ, chi phí và tính cập nhật thời gian thực của hai chế độ này'. Hãy chờ tôi trả lời rồi chấm điểm câu trả lời của tôi."
+
+---
+
+### Khái niệm 2: Các khối cấu thành cốt lõi (Building Blocks): Report vs. Dashboard ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Power BI Beginner Tutorial* (Learn Skills Daily) (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích sự khác nhau căn bản giữa một 'Report' (Báo cáo) và một 'Dashboard' (Bảng điều khiển) trong Power BI bằng hình ảnh táp-lô hiển thị tốc độ trên xe ô tô và một cuốn sách hướng dẫn kỹ thuật chi tiết của chiếc xe đó. Tại sao rất nhiều người đi làm thường đánh đồng hai khái niệm này với nhau?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Lập bảng đối chiếu chi tiết giữa Power BI Report và Power BI Dashboard theo các tiêu chí: Số trang tối đa, Nơi tạo (Desktop hay Service), Số lượng Dataset nguồn kết nối vào, Khả năng tương tác lọc chéo (Cross-filtering), và Mục đích sử dụng của đối tượng xem (Lãnh đạo cấp cao vs. Chuyên viên tác nghiệp)."
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh điều hành)**
+
+   - Prompt AI:
+
+     > "Một Giám đốc Vận hành chuỗi giao nhận hàng nhanh (như GHTK hoặc Viettel Post) chỉ có 2 phút để nắm bắt tình hình hoạt động mỗi buổi sáng. Hãy thiết kế một bảng điều khiển Dashboard 1 trang duy nhất gồm 4 ô thông tin (Tiles) quan trọng nhất giúp vị giám đốc này biết ngay hệ thống có đang gặp khủng hoảng giao chậm hay quá tải kho không."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm mù lớn nhất khi thiết kế Dashboard kinh doanh là gì? Tại sao việc nhồi nhét quá nhiều chỉ số (hơn 10 biểu đồ chen chúc trên 1 trang Dashboard) lại biến Dashboard thành một 'bãi rác thông tin' và khiến ban giám đốc không thể đưa ra bất kỳ quyết định nào? Nguyên tắc thiết kế 'Golden Triangle' hoặc quy tắc '5-second rule' trong thiết kế Dashboard giải quyết vấn đề này ra sao?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai Trưởng phòng Phân tích Dữ liệu đang duyệt thiết kế báo cáo của nhân viên. Hãy đưa ra một bản phác thảo Dashboard gồm 8 biểu đồ và yêu cầu tôi chỉ ra 3 biểu đồ thừa thãi cần loại bỏ để tối ưu hóa khả năng ra quyết định của Tổng giám đốc. Đừng đưa đáp án trước — hãy phản biện lựa chọn của tôi."
+
+---
+
+### Khái niệm 3: Công thức DAX (Calculated Column vs. Measure) & So sánh Power BI vs. Tableau ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Tableau vs Power BI: Why Power BI Is Taking Over* (Data with Baraa) (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích sự khác nhau cốt lõi giữa Cột tính toán (Calculated Column) và Thước đo động (Measure) trong ngôn ngữ DAX của Power BI bằng một ví dụ thực tế trong kinh doanh bán hàng. Ví dụ: Tại sao tính Tỷ suất lợi nhuận gộp (Profit Margin %) bằng Calculated Column ở từng dòng rồi lấy trung bình cộng lại là một sai lầm toán học tai hại, mà bắt buộc phải dùng Measure?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Bản chất của khái niệm Ngữ cảnh bộ lọc (Filter Context) và Ngữ cảnh dòng (Row Context) trong DAX là gì? Tại sao Measure lại không tiêu tốn dung lượng bộ nhớ lưu trữ ổ đĩa mà chỉ tính toán tức thời (on-the-fly) khi người dùng bấm vào biểu đồ?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh chọn công cụ)**
+
+   - Prompt AI:
+
+     > "Một tập đoàn bán lẻ tại Việt Nam đang phân vân giữa việc mua bản quyền Microsoft Power BI Pro (khoảng 10 USD/người dùng/tháng) và Tableau Creator/Viewer (khoảng 75 USD và 15 USD/người dùng/tháng). Hãy đóng vai một chuyên gia tư vấn công nghệ độc lập, phân tích xem trong trường hợp nào họ nên chọn Power BI và trong trường hợp nào họ nên chọn Tableau."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu chí mạng của ngôn ngữ DAX trong Power BI là gì? Tại sao các chuyên viên kinh tế học DAX thường cảm thấy rất dễ ở 2 tuần đầu tiên nhưng lại rơi vào 'vực thẳm tuyệt vọng' khi phải viết các hàm Time Intelligence phức tạp (như tính doanh thu lũy kế cùng kỳ năm trước YTD, YoY)? Giải pháp thực tế của doanh nghiệp để giải quyết bài toán này là gì?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai Giám đốc Công nghệ (CTO). Hãy đặt cho tôi 2 câu hỏi hóc búa:
+     > 1. Viết công thức DAX tính tổng doanh thu `Total Sales = SUM(...)` và giải thích tại sao không nên kéo thả trực tiếp cột số tiền vào biểu đồ mà luôn phải tạo Measure riêng.
+     > 2. Doanh nghiệp tôi đã mua trọn gói bản quyền Microsoft 365 E5 (đã có sẵn Power BI Pro). Có lý do xác đáng nào để tôi phải chi thêm tiền mua thêm Tableau không?
+     > Hãy chờ tôi trả lời rồi nhận xét chi tiết."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+### Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)
+
+1. **Tổng quan về Microsoft Power BI từ chính hãng**
+   - Video: *What is Power BI?* (Microsoft Power BI)
+   - Link: https://www.youtube.com/watch?v=yKTSLffVGbk
+   - Trọng tâm: Hiểu bức tranh tổng thể về cách Power BI biến dữ liệu rời rạc thành bảng điều khiển thông minh tương tác cao.
+
+2. **Khóa học toàn diện Power BI cho người mới bắt đầu**
+   - Video: *Power BI for Data Analytics - Full Course for Beginners* (Luke Barousse)
+   - Link: https://www.youtube.com/watch?v=FwjaHCVNBWA
+   - Video bổ trợ: *Power BI Beginner Tutorial* (Learn Skills Daily)
+   - Link: https://www.youtube.com/watch?v=fnA-_iDV_LY
+   - Trọng tâm: Thực hành từng bước từ Get Data, Power Query, tạo Model quan hệ đến kéo thả biểu đồ báo cáo hoàn chỉnh.
+
+3. **So sánh chuyên sâu Power BI và Tableau**
+   - Video: *Tableau vs Power BI: Why Power BI Is Taking Over* (Data with Baraa)
+   - Link: https://www.youtube.com/watch?v=C9hO1kbSI98
+   - Trọng tâm: Phân tích khách quan về tính năng, giá cả bản quyền, mức độ thịnh hành và xu hướng tuyển dụng trên thị trường.
+
+### Tài liệu tham khảo học liệu mở (Miễn phí)
+
+- Microsoft Learn: *Power BI Learning Path & Documentation* — [https://learn.microsoft.com/en-us/power-bi/](https://learn.microsoft.com/en-us/power-bi/)
+- DAX Guide by SQLBI: *DAX Functions Reference Guide* — [https://dax.guide/](https://dax.guide/)
+- Gartner Research: *Magic Quadrant for Analytics and Business Intelligence Platforms* — [https://www.gartner.com/en/documents/](https://www.gartner.com/en/documents/)
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép 3 prompt sau vào ChatGPT/Gemini/Claude để thực hành:
+
+1. **Prompt 1: Phân biệt Calculated Column và Measure trong bài toán kinh tế (Áp dụng)**
+
+   > "Tôi có bảng dữ liệu bán hàng `Sales` gồm các cột: `Quantity` (Số lượng), `UnitPrice` (Đơn giá), `UnitCost` (Giá vốn).
+   > Hãy giúp tôi phân tích:
+   > 1. Để tính `Revenue` (Doanh thu của từng dòng đơn hàng), tôi nên tạo Calculated Column hay Measure? Viết công thức DAX tương ứng.
+   > 2. Để tính `Total Profit Margin %` (Tỷ suất lợi nhuận gộp toàn công ty), tại sao nếu tôi tạo Calculated Column `[Profit] / [Revenue]` ở từng dòng rồi lấy hàm Average thì kết quả sẽ SAI BẢN CHẤT KINH TẾ?
+   > 3. Hãy viết công thức Measure chuẩn bằng DAX sử dụng hàm `DIVIDE`, `SUM` để tính đúng tỷ suất lợi nhuận gộp."
+
+2. **Prompt 2: Thiết kế kiến trúc Dashboard quản trị bán lẻ (Thiết kế)**
+
+   > "Chuỗi siêu thị thực phẩm sạch gồm 50 cửa hàng trên toàn quốc muốn xây dựng một Bảng điều khiển quản trị (Executive Dashboard) trên Power BI cho Tổng giám đốc điều hành.
+   > Hãy đóng vai Chuyên gia Tư vấn BI cao cấp:
+   > 1. Đề xuất bố cục trực quan cho 1 trang Dashboard theo quy tắc F-pattern (từ trên xuống dưới, từ trái sang phải).
+   > 2. Liệt kê chính xác 4 thẻ chỉ số KPI cốt lõi ở hàng trên cùng (Card visuals).
+   > 3. Lựa chọn 3 biểu đồ chính ở khu vực trung tâm để hiển thị: Xu hướng doanh số theo tháng, Top 5 nhóm ngành hàng bán chạy nhất, và Bản đồ nhiệt (Filled map) doanh số theo tỉnh thành.
+   > 4. Đề xuất 2 bộ lọc cắt (Slicers) quan trọng nhất để lãnh đạo có thể bấm xem nhanh dữ liệu."
+
+3. **Prompt 3: Phản biện bài toán lựa chọn công nghệ cho Giám đốc Tài chính (Phản biện / Challenge)**
+
+   > "Một công ty sản xuất đồ gia dụng có 300 nhân viên văn phòng. Giám đốc Công nghệ (CIO) đề xuất chi 1,5 tỷ đồng để mua bản quyền Tableau Server vì khen Tableau vẽ biểu đồ tùy biến đẹp hơn. Giám đốc Tài chính (CFO) phản đối và muốn dùng Power BI vì công ty đã có sẵn gói Microsoft 365, chi phí chỉ bằng 1/3.
+   > Đóng vai một chuyên gia tư vấn phản biện độc lập, hãy viết bài phân tích 3 trang lập luận:
+   > 1. Phân tích tổng chi phí sở hữu (TCO) trong 3 năm giữa 2 lựa chọn.
+   > 2. Đánh giá tính khả thi trong việc kết nối dữ liệu và kỹ năng sử dụng của đội ngũ nhân viên kế toán, kinh doanh hiện tại.
+   > 3. Đưa ra phán quyết cuối cùng: Ai đúng, ai sai, và giải pháp trung hòa hợp lý nhất là gì?"
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Sau khi hoàn thành tự học, hãy tự trả lời 5 câu hỏi sau mà không nhìn tài liệu:
+
+1. **(R/U)** Nêu và giải thích ngắn gọn vai trò của 5 khối chức năng cấu thành (Building Blocks) trong hệ thống Microsoft Power BI: Visualizations, Datasets, Reports, Dashboards và Tiles.
+2. **(R/U)** Phân biệt điểm khác nhau cơ bản giữa Power BI Desktop (bản cài đặt trên máy) và Power BI Service (bản đám mây trên web). Chức năng nào chỉ có thể thực hiện trên Desktop, và chức năng nào chỉ có thể thực hiện trên Service?
+3. **(Ap)** Một cửa hàng bán lẻ có bảng dữ liệu `DonHang` gồm 100.000 dòng. Bạn muốn tính chỉ số: *Giá trị đơn hàng trung bình (Average Order Value - AOV)*. Hãy viết công thức DAX dạng Measure để tính chỉ số này dựa trên tổng doanh thu và tổng số lượng đơn hàng duy nhất.
+4. **(Ap)** Trình bày các bước thiết lập một bộ lọc tương tác chéo (Cross-filtering) trên Power BI Report để khi người dùng nhấp chuột vào cột "Khu vực miền Bắc" trên biểu đồ cột thì biểu đồ tròn cơ cấu ngành hàng tự động lọc số liệu tương ứng của riêng miền Bắc.
+5. **(An/Ev)** Dưới góc độ quản trị doanh nghiệp, hãy phân tích sự đánh đổi (trade-off) giữa hai chế độ nạp dữ liệu: **Import Mode** (tải toàn bộ dữ liệu vào bộ nhớ nén VertiPaq) và **DirectQuery** (truy vấn trực tiếp về cơ sở dữ liệu gốc Big Data mỗi khi tương tác). Khi nào thì một giám đốc công nghệ bắt buộc phải từ bỏ tốc độ vượt trội của Import Mode để chuyển sang DirectQuery?
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Hình thức nộp:** File Markdown (`session-23-baocao.md`) hoặc file PDF xuất từ Quarto.
+- **Nội dung bắt buộc:**
+  1. Câu trả lời chi tiết cho 5 câu hỏi ở **Phần 6**.
+  2. Báo cáo phản hồi khi bạn thực hiện **Prompt 1 và Prompt 2** ở Phần 5.
+  3. Bản phác thảo (vẽ tay hoặc tạo trên Power BI) bố cục 1 trang Dashboard quản trị cho bài toán kinh doanh mà bạn tự chọn.
+- **Thời hạn nộp:** Trước 22:00 ngày hôm trước buổi học chính thức.

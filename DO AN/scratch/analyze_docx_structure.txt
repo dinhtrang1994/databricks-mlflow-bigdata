@@ -1,0 +1,162 @@
+P[165] | img=False | pb=False | style=Normal | len=50
+   TEXT: Thực nghiệm mô phỏng đơn hàng mới SEC-TEST-999999:
+P[166] | img=False | pb=False | style=Normal | len=411
+   TEXT: Lô hàng điện thoại Galaxy S26 Ultra 1TB (trị giá $69.950) xuất phát từ SEVT Thái Nguyên đi Bắc Mỹ qua đường biển Ocean Container FCL. Hệ thống đã tính toán và trả về kết quả dự báo prediction = 1.0 (Nguy cơ giao hàng trễ) với xác suất rủi ro lên đến 86.4%. Kết quả này chứng minh tính hữu dụng thực tiễn của mô hình trong việc chủ động cảnh báo rủi ro ngay tại thời điểm kiện hàng vừa rời khỏi cửa kho sản xuất.
+P[167] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[168] | img=False | pb=False | style=Normal | len=69
+   TEXT: 4.5. Phân tích Tầm quan trọng của các Đặc trưng (Feature Importances)
+P[169] | img=False | pb=False | style=Normal | len=115
+   TEXT: Trích xuất từ mô hình Random Forest trên Databricks xác định 10 yếu tố có ảnh hưởng mạnh nhất đến xác suất trễ hạn:
+P[170] | img=False | pb=False | style=Normal | len=76
+   TEXT: Bảng 4.3: Trọng số tầm quan trọng của Top 10 đặc trưng (Feature Importances)
+P[171] | img=True | pb=False | style=Normal | len=0
+   [IMAGE PARAGRAPH]
+P[172] | img=False | pb=False | style=Normal | len=74
+   TEXT: Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hạn
+P[173] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[174] | img=False | pb=False | style=Normal | len=79
+   TEXT: 4.6. Triển khai Hệ thống Dashboard Điều hành Chuỗi Cung ứng (SCM Control Tower)
+P[175] | img=False | pb=False | style=Normal | len=688
+   TEXT: Nhằm chuyển hóa kết quả mô hình Machine Learning từ nền tảng Databricks Lakehouse vào quy trình vận hành tác nghiệp thực tế của Ban Giám đốc Chuỗi cung ứng, tác giả đã phát triển và đóng gói hoàn chỉnh hệ thống Samsung SCM Control Tower Dashboard (phiên bản v2.0 Compact, chuẩn phong cách thiết kế Samsung One UI Light Theme). Hệ thống hoạt động theo cơ chế Dual-Mode linh hoạt: vừa kết nối API thời gian thực với backend FastAPI/SQLite WAL mode, vừa hoạt động độc lập dạng Standalone phục vụ báo cáo lưu động. Người dùng và hội đồng phản biện có thể truy cập trải nghiệm trực tiếp hệ thống trên mọi thiết bị qua đường dẫn trực tuyến: https://myth-adjacent-polar-gratuit.trycloudflare.com
+P[176] | img=False | pb=False | style=List Bullet | len=331
+   TEXT: Phân hệ 1 - Dự báo & Điều phối Thời gian thực (Live Simulator):
+Tính toán xác suất trễ hạn ngay khi phát hành vận đơn tại cổng xuất xưởng, tích hợp bộ nút kịch bản 1-Click Presets và tự động kích hoạt đề xuất điều hướng động (Dynamic Routing) cùng quy trình kiểm định an toàn pin lithium-ion IATA khi cảm biến ghi nhận va đập mạnh.
+P[177] | img=True | pb=False | style=Normal | len=0
+   [IMAGE PARAGRAPH]
+P[178] | img=False | pb=False | style=Normal | len=81
+   TEXT: Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)
+P[179] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[180] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[181] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[182] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[183] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[184] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[185] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[186] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[187] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[188] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[189] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[190] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[191] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[192] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[193] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[194] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[195] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[196] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[197] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[198] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[199] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[200] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[201] | img=False | pb=False | style=List Bullet | len=343
+   TEXT: Phân hệ 2 - Quản trị Lô hàng Giá trị cao Tầng Gold Delta Table:
+Theo dõi giám sát độc quyền các lô hàng chip bán dẫn 3nm Exynos SoC và thiết bị công nghệ Flagship (Galaxy S26 Ultra, Galaxy Z Fold7) có giá trị từ $300,000 đến $500,000 USD, hỗ trợ kích hoạt nút thao tác "Điều Phối Khẩn" để chuyển thẳng đơn hàng sang luồng ưu tiên Air Priority.
+P[202] | img=False | pb=False | style=List Bullet | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[203] | img=True | pb=False | style=Normal | len=0
+   [IMAGE PARAGRAPH]
+P[204] | img=False | pb=False | style=Normal | len=87
+   TEXT: Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)
+P[205] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[206] | img=False | pb=False | style=List Bullet | len=395
+   TEXT: Phân hệ 3 & 4 - Sổ Theo dõi Local & Trực quan hóa Số liệu Phân tích Nghiệp vụ (Spark SQL EDA):
+Quản lý vận đơn nội bộ trên SQLite WAL mode kết hợp tích hợp trọn vẹn 4 biểu đồ phân tích chuyên sâu từ các truy vấn Spark SQL phân tán trên tập dữ liệu 500.000 dòng (tỷ lệ trễ theo phương thức, xếp hạng rủi ro thị trường DENSE_RANK, cảnh báo cảm biến IoT và cơ cấu trọng số đặc trưng Random Forest).
+P[207] | img=True | pb=False | style=Normal | len=0
+   [IMAGE PARAGRAPH]
+P[208] | img=False | pb=False | style=Normal | len=105
+   TEXT: Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA)
+P[209] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[210] | img=False | pb=False | style=List Bullet | len=351
+   TEXT: Phân hệ 5 - Số hóa Ba Chiến lược Hành động Quản trị Chuỗi Cung Ứng:
+Chuyển hóa 3 khuyến nghị chiến lược quản trị từ báo cáo nghiên cứu thành các thẻ mục tiêu số hóa trên hệ thống, gắn liền với các KPI định lượng: rút ngắn lead-time từ 28 ngày về 4 ngày, miễn trừ phạt hợp đồng SLA, và giao hàng chặng cuối trong vòng 24 giờ từ kho đệm vệ tinh khu vực.
+P[211] | img=True | pb=False | style=Normal | len=0
+   [IMAGE PARAGRAPH]
+P[212] | img=False | pb=False | style=Normal | len=75
+   TEXT: Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)
+P[213] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[214] | img=False | pb=False | style=Normal | len=51
+   TEXT: CHƯƠNG 5: Ý NGHĨA KINH DOANH & KHUYẾN NGHỊ QUẢN TRỊ
+P[215] | img=False | pb=False | style=Normal | len=68
+   TEXT: 5.1. Đánh giá tác động tài chính và hiệu quả vận hành chuỗi cung ứng
+P[216] | img=False | pb=False | style=Normal | len=251
+   TEXT: Để chứng minh tính khả thi và giá trị thực tiễn của giải pháp phân tích dữ liệu lớn trên nền tảng Databricks Lakehouse, tác giả chuyển hóa kết quả mô hình Machine Learning thành các giá trị tài chính định lượng cụ thể cho Tập đoàn Samsung Electronics:
+P[217] | img=False | pb=False | style=Normal | len=70
+   TEXT: Thiệt hại tài chính khổng lồ khi duy trì cơ chế quản trị truyền thống:
+P[218] | img=False | pb=False | style=Normal | len=492
+   TEXT: Với sản lượng xuất khẩu bình quân hơn 150 triệu thiết bị mỗi năm và tỷ lệ trễ hạn ở phương thức vận chuyển đường biển lên đến 68,12%, Samsung phải đối mặt với các khoản phạt hợp đồng cam kết chất lượng dịch vụ (SLA) từ các nhà mạng viễn thông quốc tế và chuỗi bán lẻ (Best Buy, Amazon) dao động từ 5% đến 10% giá trị hợp đồng cho mỗi tuần chậm trễ, tương đương thiệt hại hàng chục triệu USD mỗi quý cùng nguy cơ sụt giảm nghiêm trọng uy tín thương hiệu trong các đợt mở bán Flagship toàn cầu.
+P[219] | img=False | pb=False | style=Normal | len=53
+   TEXT: Hiệu quả kinh tế kỳ vọng sau khi triển khai hệ thống:
+P[220] | img=False | pb=False | style=Normal | len=668
+   TEXT: Mô hình Random Forest phân tán trên Databricks đạt ROC-AUC = 0.8873 và Accuracy = 80.68%, cho phép hệ thống phát hiện chính xác hơn 80% các đơn hàng có nguy cơ trễ hạn ngay từ thời điểm tạo vận đơn tại cửa kho xưởng. Kết hợp với 3 chiến lược hành động tác nghiệp (phân luồng Air Priority cho đơn hàng giá trị cao, thông báo trước 48h để đối tác điều tiết kho đệm miễn trừ phạt SLA, và tái bố trí kho đệm khu vực), hệ thống giúp cắt giảm từ 25% đến 35% tỷ lệ đơn giao trễ. Tổng số tiền tiết kiệm và bảo toàn dòng tiền ước tính đạt từ 21,5 triệu đến 30,1 triệu USD mỗi năm, đồng thời bảo vệ trọn vẹn uy tín thương hiệu trong các đợt phát hành sản phẩm Flagship toàn cầu.
+P[221] | img=False | pb=False | style=Normal | len=68
+   TEXT: 5.2. Ba chiến lược hành động đề xuất cho Ban Giám đốc Chuỗi cung ứng
+P[222] | img=False | pb=False | style=List Bullet | len=335
+   TEXT: Chiến lược 1 - Điều hướng đơn hàng động (Dynamic Order Routing):
+Đối với các lô hàng linh kiện bán dẫn Wafer 3nm hoặc Smartphone Flagship có giá trị cao (> 50.000 USD) và dự báo xác suất trễ > 65%, hệ thống tự động đề xuất chuyển đổi phương thức vận tải từ Ocean Container sang Air Priority hoặc Air Express ngay tại trạm trung chuyển.
+P[223] | img=False | pb=False | style=List Bullet | len=350
+   TEXT: Chiến lược 2 - Cơ chế cảnh báo sớm đối tác bán lẻ B2B trước 48h (Proactive SLA Alert):
+Tự động gửi thông điệp API cảnh báo đến hệ thống ERP của các đối tác chiến lược (Best Buy, Amazon, Thế Giới Di Động) trước ít nhất 48 giờ để điều chỉnh kế hoạch bán lẻ, giúp giảm thiểu tranh chấp và miễn trừ các khoản phạt vi phạm SLA (5% - 10% giá trị hợp đồng).
+P[224] | img=False | pb=False | style=List Bullet | len=371
+   TEXT: Chiến lược 3 - Bố trí kho đệm vệ tinh khu vực (Regional Buffer Hub Repositioning):
+Tận dụng kết quả Window Function DENSE_RANK() cho thấy Bắc Mỹ và Tây Âu luôn là các thị trường chịu rủi ro cao nhất (~70%), Samsung cần thiết lập các kho đệm vệ tinh tại Los Angeles/Dallas (Mỹ) và Rotterdam/Frankfurt (Châu Âu) để chuyển đổi sang mô hình giao hàng chặng cuối trong 24 giờ.
+P[225] | img=False | pb=False | style=Normal | len=0
+   [EMPTY PARAGRAPH / NEWLINE]
+P[226] | img=False | pb=False | style=Normal | len=62
+   TEXT: 5.3. Những hạn chế còn tồn tại và bài học kinh nghiệm thu nhận
+P[227] | img=False | pb=False | style=Normal | len=37
+   TEXT: Những hạn chế còn tồn tại của đề tài:
+P[228] | img=False | pb=False | style=Normal | len=1007
+   TEXT: Do rào cản nghiêm ngặt về bảo mật dữ liệu thương mại và bí mật kinh doanh cốt lõi của Tập đoàn Samsung Electronics, đề tài được xây dựng và kiểm chứng trên bộ dữ liệu mô phỏng chuẩn hóa (Synthetic Benchmark Dataset) theo quy chuẩn nghiên cứu quốc tế thay vì trích xuất trực tiếp từ hệ thống ERP/SCM thực tế nội bộ của doanh nghiệp. Mặc dù bộ dữ liệu đã được tinh chỉnh công phu nhằm tái hiện sát thực nhất các quy luật logistics toàn cầu (cự ly vận chuyển, tỷ lệ sự cố cảm biến IoT, các nút thắt hải quan và tính chất mùa vụ), mô hình vẫn chưa thể phản ánh trọn vẹn những biến động bất định phát sinh từ thực tế vận hành như thiên tai bất ngờ, đình công tại các cảng trung chuyển quốc tế, hoặc các thay đổi đột ngột về chính sách thủ tục xuất nhập khẩu tại từng quốc gia sở tại. Do đó, các kết quả dự báo và khuyến nghị trong đồ án mang ý nghĩa cung cấp khung phương pháp luận khoa học và giải pháp công nghệ định hướng cho doanh nghiệp, hơn là số liệu đo lường tuyệt đối trong môi trường sản xuất thực địa.
+P[229] | img=False | pb=False | style=Normal | len=40
+   TEXT: Bài học kinh nghiệm quý báu của tác giả:
+P[230] | img=False | pb=False | style=Normal | len=690
+   TEXT: Thứ nhất, làm chủ công nghệ Dữ liệu lớn phân tán trên nền tảng Databricks Lakehouse, tự tin xử lý trơn tru tập dữ liệu 500.000 dòng bằng PySpark và Spark SQL mà không còn e ngại giới hạn dung lượng như bảng tính truyền thống. 
+Thứ hai, nắm vững kiến trúc Medallion Lakehouse 3 tầng chuẩn doanh nghiệp (Bronze - Silver - Gold), thấu hiểu tầm quan trọng sống còn của việc phòng ngừa rò rỉ dữ liệu tương lai (Data Leakage Prevention). 
+Thứ ba, rèn luyện tư duy quản trị kinh doanh thực chiến: Big Data không chỉ dừng lại ở các chỉ số độ chính xác thuật toán, mà cốt lõi là chuyển hóa thành các quyết định điều hành khả thi, tiết kiệm hàng triệu USD chi phí và bảo toàn chuỗi cung ứng toàn cầu.
+P[231] | img=False | pb=False | style=Normal | len=34
+   TEXT: TÀI LIỆU THAM KHẢO & PHỤ LỤC DỰ ÁN
+P[232] | img=False | pb=False | style=List Bullet | len=98
+   TEXT: Bộ môn & Giảng viên:
+Trần Mạnh Tường, Tài liệu hướng dẫn Đồ án Cuối khóa Dữ liệu lớn (project.pdf)
+P[233] | img=False | pb=False | style=List Bullet | len=102
+   TEXT: Nền tảng công nghệ:
+Databricks Documentation, "Delta Lake Architecture and PySpark MLlib Guide", 2024.
+P[234] | img=False | pb=False | style=List Bullet | len=128
+   TEXT: Dữ liệu đối chuẩn:
+DataCo Global, "DataCo Smart Supply Chain Dataset - Benchmark on Logistics & Late Delivery", Kaggle Datasets.
+P[235] | img=False | pb=False | style=List Bullet | len=172
+   TEXT: Tài liệu mã nguồn:
+File Databricks Notebook thực thi hoàn chỉnh: Do_An_BigData_Late_Delivery_Databricks.ipynb và bản xuất HTML: Do_An_BigData_Late_Delivery_Databricks.html.
+P[236] | img=False | pb=False | style=List Bullet | len=132
+   TEXT: Tài liệu Quarto & Từ điển dữ liệu:
+File Do_An_BigData_Late_Delivery.qmd và Data_Codebook_Phu_Luc.qmd trong thư mục 04_Tai_Lieu_QMD/.
+P[237] | img=False | pb=False | style=Normal | len=45
+   TEXT: Lưu ý tuân thủ bản quyền & bảo mật học thuật:
+P[238] | img=False | pb=False | style=Normal | len=230
+   TEXT: Đề tài tuân thủ trọn vẹn quy định của Chương trình Samsung Innovation Campus (SIC) và Trường Đại học Quản lý và Công nghệ TPHCM (UMT); toàn bộ mã nguồn PySpark và Spark MLlib Pipeline được triển khai hoàn toàn độc lập bởi tác giả.

@@ -1,0 +1,222 @@
+# Chapter Learning Outcomes (CLO) – Chapter 3. Big Data Ingestion
+
+1.  Vận dụng Sqoop và Flume để nhập dữ liệu batch & streaming từ RDBMS, log vào hệ thống Big Data.
+2.  Triển khai chiến lược nhập dữ liệu trên AWS/Azure vào Lakehouse với định dạng bảng mở (Iceberg/Delta).
+3.  Thiết kế và vận hành pipeline xử lý dữ liệu low-code bằng Apache NiFi (Processors, Connections, Process Groups).
+4.  Xây dựng hệ thống nhập dữ liệu streaming với Apache Kafka (Topics, Producers, Consumers, Broker).
+
+# Chapter 3. Big Data Ingestion
+# Unit 1. Data Migration from EDW
+- 1.1. Apache Sqoop Architecture
+    - Data Migration from RDBMS
+    - What is Apache Sqoop?
+    - Sqoop 1 Architecture
+    - Anatomy of a Sqoop Command
+    - Common Subcommand Arguments
+    - Sqoop Usage Examples
+- 1.2. Import and Export
+    - Import a Single Table
+    - Specify the Save Location
+    - Specify a Base Directory Location
+    - Qualifying Import Records
+    - Specifying Text Delimiter
+    - Specifying Data Format
+    - Compression Options
+    - Hadoop Compression Codecs
+    - Incremental Import Append Mode
+    - Incremental Import LastModified
+    - Import Based on Free-form Query
+    - Export Data to RDBMS
+    - Update Existing RDBMS Table
+    - Update or Insert Existing RDBMS Table
+    - Running a Simple SQL Query
+    - Creating Sqoop Jobs
+    - Example Sqoop Job to Import Table
+- 1.3. Apache Flume
+    - What is Apache Flume?
+    - Apache Flume Components
+    - Apache Flume - Event
+    - Apache Flume - Source
+    - Apache Flume - Channel
+    - Apache Flume - Built-in Channel
+    - Apache Flume - Sink
+    - Apache Flume - Agent
+    - Apache Flume - Data Flows
+    - A Simple Data Flow Example
+    - Complex Data Flows - Multi Agent Flow
+    - Complex Data Flows - Multiplexing Flow
+    - Apache Flume vs Sqoop
+    - Setting up an Agent
+    - Apache Flume Configuration File
+    - Example Configuration File
+    - Starting a Flume Agent
+- [Lab1] Data Ingestion with Sqoop for RDBMS (MariaDB)
+- [Lab2] Data Ingestion with Apache Flume
+
+# Unit 2. Data ingestion on Public Cloud
+- 2.1. Lakehouse Architecture
+    - Why Data Ingestion matters in the AI Era
+    - Data Lake vs Data Warehouse
+    - Data Warehouse vs Data Lake
+    - Why Lakehouse?
+    - Understanding the Lakehouse
+    - Lakehouse Architecture Components
+    - Apache Iceberg & Delta Lake
+    - Data Ingestion in the Lakehouse
+    - Cloud-Native Ingestion Services
+    - Benefits of Cloud Lakehouse Ingestion
+    - Core AWS Data Ingestion Services
+    - Core Azure Data Ingestion Services
+    - Architectural & Feature Comparisons
+    - Real-World Use Cases & Integrations
+    - Real-World Ingestion Patterns
+    - Case Study: Databricks Ingestion
+- 2.2. Data Ingestion on AWS
+    - AWS Data Ingestion & ETL
+    - Ingest Data into AWS S3 - Best Practices
+    - Cataloging Data with AWS Glue Crawlers
+    - Transform & Load Data Using AWS Glue Jobs
+    - Automating the Data Pipeline
+    - AWS Glue: What It Is and Does
+    - Getting Started: Glue Setup
+    - AWS Glue Data Catalog
+    - Crawler & Schema Management
+    - Building ETL Jobs with AWS Glue Studio
+    - Automate & Orchestrate Pipelines
+    - Monitor Glue Jobs
+- [Lab3] Data Ingestion on AWS
+- 2.3. Data Ingestion on Azure
+    - Core Azure Ingestion components
+    - Ingest Data into Azure
+    - Azure Data Factory (ADF)
+    - Azure Data Factory: Core Components
+    - Datasets & Linked Services
+    - Pipeline & Activities
+    - Transform with Mapping Data Flows
+    - ADF Pipeline Overview
+    - Orchestrate Ingestion with ADF
+    - Automate the Azure Ingestion Pipeline
+    - Monitoring & Optimization in ADF
+- [Lab4] Data Ingestion on Azure
+
+# Unit 3. Creating Data Pipelines with Apache NiFi
+- 3.1. Apache NiFi Fundamentals
+    - What is Apache NiFi?
+    - Apache NiFi Features
+    - Core Concepts of NiFi
+    - Apache NiFi Architecture
+    - Apache NiFi on a Cluster
+- 3.2. Apache NiFi User Interface
+    - Apache NiFi Data Flow Canvas
+    - NiFi Canvas - Global Menu
+    - NiFi Canvas - Search
+    - NiFi Canvas - Components Toolbar
+    - NiFi Canvas - Status Bar
+    - NiFi Canvas - Navigate Palette
+    - NiFi Canvas - Operate Palette
+- [Lab5] Making Your First Dataflow
+- 3.3. Apache NiFi Processors
+    - Anatomy of a Processor
+    - Adding a Processor to the Canvas
+    - Selecting a Processor
+    - Types of Processors
+        - Data Transformation
+        - Routing and Mediation
+        - Database Access
+        - Attribute Extraction
+        - System Interaction
+        - Data Ingestion
+        - Data Egress / Sending Data
+        - Splitting and Aggregation
+        - HTTP
+        - Amazon Web Services
+- 3.4. Apache NiFi Connections
+    - Connections and Relationships
+    - Buffered Connections
+    - Buffer Queue Detail
+    - FlowFile Details
+    - Emptying the Queue
+    - Connecting Components
+    - Configure Connection Details Tab
+    - Configure Connection Settings Tab
+- [Lab6] Creating Connections
+- 3.5. Creating Data Flows
+    - Anatomy of a Data Flow
+    - Putting a Data Flow Together
+    - Configuring a Processor
+    - Processor Validation
+    - Starting and Stopping Processors
+    - Editing and Debugging Data Flows
+    - Stateful Processors
+    - Removing States from Processor
+    - Parameter Contexts
+    - How Parameter Contexts Work
+- 3.6. Process Group
+    - What is a Process Group?
+    - Anatomy of a Process Group
+    - Create Empty Process Group
+    - Create Process Group from Components
+    - Managing Nested Processor Groups
+    - Input Port and Output Port
+    - Adding Input and Output Ports
+    - Putting It All Together
+    - Creating Templates
+    - Importing Templates
+    - Adding a Template to Data Flow
+    - Manage Templates
+- 3.7. Apache NiFi 2.x
+    - What's New in NiFi 2.x
+    - Key New Features in NiFi 2.x
+    - Major Security Updates in NiFi 2.x
+    - NiFi 1.x vs NiFi 2.x
+    - NiFi vs Other Ingestion Tools
+- [Lab7] Navigating Data Flows
+- [Lab8] Creating and Using Templates
+- [Lab9] Using Processor Groups
+- [Lab10] Setting Back Pressure on Your Connections
+- [Lab11] Working with Hadoop in NiFi
+
+# Unit 4. Apache Kafka
+- 4.1. Apache Kafka Fundamentals
+    - Data Transfer from Message Queue
+    - A Case for a Better Pub/Sub System
+    - Kafka – Messaging System
+    - Typical Underlying Data Flow
+    - What is Apache Kafka?
+    - Why is Kafka suitable for data pipelines?
+    - Why use Apache Kafka?
+    - Basics of Kafka
+    - Brokers
+    - Messages
+    - Topics & Partition
+    - Change the Number of Partitions
+    - Message Order
+    - Topics Replication
+    - Distribution
+    - Topics Replication Ack
+    - Minimum In-Sync Replica
+    - Topics Naming
+- 4.2. Producers and Consumers
+    - Kafka Architecture Overview
+    - Kafka Brokers
+    - Apache Zookeeper
+    - Producers and Consumers
+    - Producers
+    - Consumers
+    - Consumer Group
+    - Increasing Consumer Throughput
+    - Multiple Consumer Groups
+    - Kafka – Storage System
+    - Kafka – Stream Processing
+    - Available Producers and Consumers
+    - Kafka Topics from the Command Line
+    - Create a Kafka Producer
+    - Create a Consumer
+    - Produce Messages
+    - Flume or Kafka?
+    - Flafka = Flume + Kafka
+    - Flume as Kafka Producer
+    - Flume as Kafka Consumer
+    - Flume Using Kafka Channel
+- [Lab12] Creating a Kafka Topic, Producer, and Consumer
+- [Lab13] Sending Messages from Flume to Kafka

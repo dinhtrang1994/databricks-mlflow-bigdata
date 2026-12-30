@@ -1,0 +1,19 @@
+Trang 2: LỜI CẢM ƠN
+Trang 3: THÔNG TIN CHUNG VỀ ĐỀ TÀI & PHÂN CÔNG NHIỆM VỤ
+Trang 4: MỤC LỤC BÁO CÁO TIỂU LUẬN (GẮN LINK HYPERLINK CLICKABLE ĐẦY ĐỦ)
+Trang 5: DANH MỤC BẢNG BIỂU & HÌNH ẢNH (GẮN LINK HYPERLINK CLICKABLE)
+Trang 6: CHƯƠNG 1 (PHẦN 1.1)
+Trang 7: CHƯƠNG 1 (PHẦN 1.2)
+Trang 8: CHƯƠNG 1 (PHẦN 1.3 & 1.4 - BẢNG 1.4 5Vs)
+Trang 9: CHƯƠNG 1 (PHẦN 1.5 - BẢNG 1.5 TỪ ĐIỂN DỮ LIỆU)
+Trang 10: CHƯƠNG 2 (PHẦN 2.1 & 2.2 - KIẾN TRÚC MEDALLION & NẠP BRONZE)
+Trang 11: CHƯƠNG 3 (PHẦN 3.1 & 3.2 - BẢNG 3.1 & HÌNH 3.1 SILVER & SPARK SQL)
+Trang 12: CHƯƠNG 3 (BẢNG 3.2 HÃNG VẬN TẢI & BẢNG 3.3 CẢM BIẾN IOT)
+Trang 13: CHƯƠNG 3 (BẢNG 3.4 - WINDOW FUNCTION DENSE_RANK)
+Trang 14: CHƯƠNG 4 (PHẦN 4.1 & 4.2 - BẢNG 4.1 MÔ HÌNH ML)
+Trang 15: CHƯƠNG 4 (PHẦN 4.3 & 4.4 - BẢNG 4.2 LÔ HÀNG GOLD)
+Trang 16: CHƯƠNG 4 (PHẦN 4.5 - BẢNG 4.5 & HÌNH 4.1 FEATURE IMPORTANCES)
+Trang 17: CHƯƠNG 4 (PHẦN 4.6 - HÌNH 4.2 & HÌNH 4.3 DASHBOARD TAB 1 & 2)
+Trang 18: CHƯƠNG 4 (PHẦN 4.6 TIẾP THEO - HÌNH 4.4 & HÌNH 4.5 DASHBOARD TAB 4 & 5)
+Trang 19: CHƯƠNG 5 (PHẦN 5.1 & 5.2 - HIỆU QUẢ KINH DOANH & 3 CHIẾN LƯỢC)
+Trang 20: CHƯƠNG 5 (PHẦN 5.3) & TÀI LIỆU THAM KHẢO

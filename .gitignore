@@ -1,0 +1,23 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Large binaries, archives, and >100MB datasets
+*.zip
+*.exe
+DO AN/01_Du_Lieu/Samsung_Electronics_Supply_Chain_500K.csv
+
+# OS & Office temp
+.DS_Store
+Thumbs.db
+~$*
+
+# Databricks API tokens (excluded for security, kept locally on disk)
+15.8/TH_miniapp_upload_databrick/config.json
+15.8/TH_miniapp_upload_databrick/toke.txt

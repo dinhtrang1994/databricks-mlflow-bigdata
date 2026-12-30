@@ -1,0 +1,12 @@
+[Unit]
+Description=Bank Interest Calculator FastAPI App
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/var/www/tinhlai.hoiai.net
+ExecStart=/var/www/tinhlai.hoiai.net/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8001
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

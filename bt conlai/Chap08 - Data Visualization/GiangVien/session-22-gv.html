@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi" xml:lang="vi"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Giảng viên">
+
+<title>Buổi 22 — Nền tảng trực quan hóa dữ liệu kinh doanh &amp; Giao diện phân tích Big Data | Kế hoạch Giảng viên</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="session-22-gv_files/libs/clipboard/clipboard.min.js"></script>
+<script src="session-22-gv_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="session-22-gv_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="session-22-gv_files/libs/quarto-html/popper.min.js"></script>
+<script src="session-22-gv_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="session-22-gv_files/libs/quarto-html/anchor.min.js"></script>
+<link href="session-22-gv_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="session-22-gv_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="session-22-gv_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="session-22-gv_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="session-22-gv_files/libs/bootstrap/bootstrap-e69b4b4f7a8b2912a7811e8a28ad5ccc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#buổi-22-nền-tảng-trực-quan-hóa-dữ-liệu-kinh-doanh-giao-diện-phân-tích-big-data" id="toc-buổi-22-nền-tảng-trực-quan-hóa-dữ-liệu-kinh-doanh-giao-diện-phân-tích-big-data" class="nav-link active" data-scroll-target="#buổi-22-nền-tảng-trực-quan-hóa-dữ-liệu-kinh-doanh-giao-diện-phân-tích-big-data"><span class="header-section-number">1</span> Buổi 22: Nền tảng trực quan hóa dữ liệu kinh doanh &amp; Giao diện phân tích Big Data</a>
+  <ul class="collapse">
+  <li><a href="#kế-hoạch-giảng-viên" id="toc-kế-hoạch-giảng-viên" class="nav-link" data-scroll-target="#kế-hoạch-giảng-viên"><span class="header-section-number">1.1</span> Kế hoạch Giảng viên</a></li>
+  <li><a href="#chuẩn-bị-trước-buổi-học" id="toc-chuẩn-bị-trước-buổi-học" class="nav-link" data-scroll-target="#chuẩn-bị-trước-buổi-học"><span class="header-section-number">1.2</span> 1. Chuẩn bị trước buổi học</a>
+  <ul class="collapse">
+  <li><a href="#đọc-bài-nộp-của-sv" id="toc-đọc-bài-nộp-của-sv" class="nav-link" data-scroll-target="#đọc-bài-nộp-của-sv"><span class="header-section-number">1.2.1</span> Đọc bài nộp của SV</a></li>
+  <li><a href="#chuẩn-bị-nội-dung-định-hướng" id="toc-chuẩn-bị-nội-dung-định-hướng" class="nav-link" data-scroll-target="#chuẩn-bị-nội-dung-định-hướng"><span class="header-section-number">1.2.2</span> Chuẩn bị nội dung định hướng</a></li>
+  <li><a href="#chuẩn-bị-kiểm-tra-môi-trường-thực-hành" id="toc-chuẩn-bị-kiểm-tra-môi-trường-thực-hành" class="nav-link" data-scroll-target="#chuẩn-bị-kiểm-tra-môi-trường-thực-hành"><span class="header-section-number">1.2.3</span> Chuẩn bị kiểm tra &amp; Môi trường thực hành</a></li>
+  </ul></li>
+  <li><a href="#clos-buổi-này" id="toc-clos-buổi-này" class="nav-link" data-scroll-target="#clos-buổi-này"><span class="header-section-number">1.3</span> 2. CLOs buổi này</a></li>
+  <li><a href="#kế-hoạch-chi-tiết-trên-lớp-180-phút" id="toc-kế-hoạch-chi-tiết-trên-lớp-180-phút" class="nav-link" data-scroll-target="#kế-hoạch-chi-tiết-trên-lớp-180-phút"><span class="header-section-number">1.4</span> 3. Kế hoạch chi tiết trên lớp (180 phút)</a>
+  <ul class="collapse">
+  <li><a href="#giai-đoạn-1-định-hướng-giải-đáp-40-phút" id="toc-giai-đoạn-1-định-hướng-giải-đáp-40-phút" class="nav-link" data-scroll-target="#giai-đoạn-1-định-hướng-giải-đáp-40-phút"><span class="header-section-number">1.4.1</span> Giai đoạn 1 — Định hướng &amp; Giải đáp (40 phút)</a></li>
+  <li><a href="#giai-đoạn-2-thảo-luận-mini-case-thực-hành-docker-huejupyter-80-phút" id="toc-giai-đoạn-2-thảo-luận-mini-case-thực-hành-docker-huejupyter-80-phút" class="nav-link" data-scroll-target="#giai-đoạn-2-thảo-luận-mini-case-thực-hành-docker-huejupyter-80-phút"><span class="header-section-number">1.4.2</span> Giai đoạn 2 — Thảo luận Mini-Case &amp; Thực hành Docker Hue/Jupyter (80 phút)</a></li>
+  <li><a href="#giai-đoạn-3-kiểm-tra-vấn-đáp-phản-biện-60-phút" id="toc-giai-đoạn-3-kiểm-tra-vấn-đáp-phản-biện-60-phút" class="nav-link" data-scroll-target="#giai-đoạn-3-kiểm-tra-vấn-đáp-phản-biện-60-phút"><span class="header-section-number">1.4.3</span> Giai đoạn 3 — Kiểm tra &amp; Vấn đáp phản biện (60 phút)</a></li>
+  </ul></li>
+  <li><a href="#ngân-hàng-câu-hỏi-vấn-đáp-sâu-phản-biện" id="toc-ngân-hàng-câu-hỏi-vấn-đáp-sâu-phản-biện" class="nav-link" data-scroll-target="#ngân-hàng-câu-hỏi-vấn-đáp-sâu-phản-biện"><span class="header-section-number">1.5</span> 4. Ngân hàng câu hỏi vấn đáp sâu &amp; Phản biện</a>
+  <ul class="collapse">
+  <li><a href="#câu-hỏi-1-trực-quan-hóa-tâm-lý-học-thị-giác" id="toc-câu-hỏi-1-trực-quan-hóa-tâm-lý-học-thị-giác" class="nav-link" data-scroll-target="#câu-hỏi-1-trực-quan-hóa-tâm-lý-học-thị-giác"><span class="header-section-number">1.5.1</span> Câu hỏi 1 (Trực quan hóa &amp; Tâm lý học thị giác)</a></li>
+  <li><a href="#câu-hỏi-2-kiến-trúc-big-data-apache-hue" id="toc-câu-hỏi-2-kiến-trúc-big-data-apache-hue" class="nav-link" data-scroll-target="#câu-hỏi-2-kiến-trúc-big-data-apache-hue"><span class="header-section-number">1.5.2</span> Câu hỏi 2 (Kiến trúc Big Data &amp; Apache Hue)</a></li>
+  <li><a href="#câu-hỏi-3-thực-hành-jupyter-notebook" id="toc-câu-hỏi-3-thực-hành-jupyter-notebook" class="nav-link" data-scroll-target="#câu-hỏi-3-thực-hành-jupyter-notebook"><span class="header-section-number">1.5.3</span> Câu hỏi 3 (Thực hành Jupyter Notebook)</a></li>
+  </ul></li>
+  <li><a href="#hướng-dẫn-giải-bài-tập-thực-hành-tiêu-chuẩn-đánh-giá" id="toc-hướng-dẫn-giải-bài-tập-thực-hành-tiêu-chuẩn-đánh-giá" class="nav-link" data-scroll-target="#hướng-dẫn-giải-bài-tập-thực-hành-tiêu-chuẩn-đánh-giá"><span class="header-section-number">1.6</span> 5. Hướng dẫn giải bài tập thực hành &amp; Tiêu chuẩn đánh giá</a>
+  <ul class="collapse">
+  <li><a href="#bảng-phân-loại-biểu-đồ-chuẩn-cho-5-bài-toán-ở-phần-5" id="toc-bảng-phân-loại-biểu-đồ-chuẩn-cho-5-bài-toán-ở-phần-5" class="nav-link" data-scroll-target="#bảng-phân-loại-biểu-đồ-chuẩn-cho-5-bài-toán-ở-phần-5"><span class="header-section-number">1.6.1</span> Bảng phân loại biểu đồ chuẩn cho 5 bài toán ở Phần 5</a></li>
+  </ul></li>
+  <li><a href="#tổng-kết-giao-nhiệm-vụ-buổi-tiếp-theo" id="toc-tổng-kết-giao-nhiệm-vụ-buổi-tiếp-theo" class="nav-link" data-scroll-target="#tổng-kết-giao-nhiệm-vụ-buổi-tiếp-theo"><span class="header-section-number">1.7</span> 6. Tổng kết &amp; Giao nhiệm vụ buổi tiếp theo</a></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="../session-22-gv.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Buổi 22 — Nền tảng trực quan hóa dữ liệu kinh doanh &amp; Giao diện phân tích Big Data | Kế hoạch Giảng viên</h1>
+<p class="subtitle lead">Big Data Analytics &amp; AI — Chương trình Samsung Innovation Campus (SIC)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Giảng viên </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">19 tháng 10, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="buổi-22-nền-tảng-trực-quan-hóa-dữ-liệu-kinh-doanh-giao-diện-phân-tích-big-data" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Buổi 22: Nền tảng trực quan hóa dữ liệu kinh doanh &amp; Giao diện phân tích Big Data</h1>
+<section id="kế-hoạch-giảng-viên" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="kế-hoạch-giảng-viên"><span class="header-section-number">1.1</span> Kế hoạch Giảng viên</h2>
+<blockquote class="blockquote">
+<p><strong>Cấu trúc buổi học (180 phút):</strong> <code>Định hướng &amp; Giải đáp (~40 phút)</code> <span class="math inline">\(\to\)</span> <code>Thảo luận Mini-Case &amp; Thực hành Docker Hue/Jupyter (~80 phút)</code> <span class="math inline">\(\to\)</span> <code>Kiểm tra Quiz &amp; Vấn đáp phản biện (~60 phút)</code></p>
+</blockquote>
+<hr>
+</section>
+<section id="chuẩn-bị-trước-buổi-học" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="chuẩn-bị-trước-buổi-học"><span class="header-section-number">1.2</span> 1. Chuẩn bị trước buổi học</h2>
+<section id="đọc-bài-nộp-của-sv" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="đọc-bài-nộp-của-sv"><span class="header-section-number">1.2.1</span> Đọc bài nộp của SV</h3>
+<ul class="task-list">
+<li><label><input type="checkbox">Kiểm tra báo cáo tự học của SV trên hệ thống LMS (đặc biệt câu trả lời cho câu hỏi 3 và 5 ở Phần 6 về việc chọn biểu đồ và Zero-baseline).</label></li>
+<li><label><input type="checkbox">Ghi nhận các hiểu nhầm phổ biến: Nhầm lẫn giữa biểu đồ cột (Bar chart - so sánh rời rạc) và biểu đồ phân phối (Histogram - tần số liên tục); lạm dụng biểu đồ tròn (Pie chart) cho dữ liệu nhiều hơn 5 danh mục; chưa hiểu vì sao Hue cần lệnh <code>INVALIDATE METADATA</code>.</label></li>
+<li><label><input type="checkbox">Lập danh sách các SV có câu trả lời xuất sắc hoặc có câu trả lời còn mơ hồ để gọi vấn đáp ngẫu nhiên.</label></li>
+</ul>
+</section>
+<section id="chuẩn-bị-nội-dung-định-hướng" class="level3" data-number="1.2.2">
+<h3 data-number="1.2.2" class="anchored" data-anchor-id="chuẩn-bị-nội-dung-định-hướng"><span class="header-section-number">1.2.2</span> Chuẩn bị nội dung định hướng</h3>
+<ul class="task-list">
+<li><label><input type="checkbox">Chuẩn bị <strong>6–8 slide</strong> tóm tắt:</label>
+<ul>
+<li>Bản chất của trực quan hóa dữ liệu: Giảm tải nhận thức (Cognitive Load) cho người ra quyết định.</li>
+<li>Sơ đồ cây quyết định lựa chọn biểu đồ (The Right Visualizations: Comparison, Composition, Distribution, Relationship).</li>
+<li>Các ví dụ thực tế về “Biểu đồ ngụy tạo” (Misleading Charts: Truncated Axis, 3D Distortion, Inconsistent Scales).</li>
+<li>Vị thế của các công cụ trên Gartner Magic Quadrant for Analytics and BI Platforms.</li>
+<li>Kiến trúc phân tầng: Hadoop HDFS <span class="math inline">\(\to\)</span> Hive/Impala Engine <span class="math inline">\(\to\)</span> Hue/Jupyter Presentation Layer.</li>
+</ul></li>
+</ul>
+</section>
+<section id="chuẩn-bị-kiểm-tra-môi-trường-thực-hành" class="level3" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="chuẩn-bị-kiểm-tra-môi-trường-thực-hành"><span class="header-section-number">1.2.3</span> Chuẩn bị kiểm tra &amp; Môi trường thực hành</h3>
+<ul class="task-list">
+<li><label><input type="checkbox">Khởi động cụm Docker chứa Apache Hue và Jupyter Notebook để sẵn sàng hỗ trợ SV demo trên lớp.</label></li>
+<li><label><input type="checkbox">Bộ câu hỏi trắc nghiệm nhanh trên Quizizz/Kahoot gồm 10 câu về nhận diện lỗi trực quan hóa và thao tác cơ bản trên Hue/Jupyter.</label></li>
+<li><label><input type="checkbox">File dữ liệu thực hành mẫu: <code>ecommerce_sales_sample.csv</code> (đã nạp sẵn vào HDFS).</label></li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="clos-buổi-này" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="clos-buổi-này"><span class="header-section-number">1.3</span> 2. CLOs buổi này</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">CLO</th>
+<th style="text-align: left;">Nội dung</th>
+<th style="text-align: left;">Mức Bloom</th>
+<th style="text-align: left;">SV phải chứng minh được</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>CLO 1</strong></td>
+<td style="text-align: left;">Nguyên lý trực quan hóa, lựa chọn đúng dạng biểu đồ và nhận diện biểu đồ ngụy tạo.</td>
+<td style="text-align: left;">Understand / Apply / Analyze</td>
+<td style="text-align: left;">Chọn đúng dạng đồ thị cho 5 loại quan hệ dữ liệu kinh tế; giải thích rõ vì sao biểu đồ tròn và 3D gây nhiễu nhận thức; phát hiện được lỗi cố ý bóp méo trục tọa độ.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>CLO 2</strong></td>
+<td style="text-align: left;">Sử dụng thành thạo giao diện Hue và Jupyter Notebook để truy vấn và trực quan hóa dữ liệu lớn.</td>
+<td style="text-align: left;">Apply / Analyze</td>
+<td style="text-align: left;">Thao tác được trên Hue Query Editor (chọn Hive/Impala, viết lệnh SELECT, xem schema); giải thích được lý do cần <code>INVALIDATE METADATA</code>; phân biệt được Code Cell và Markdown Cell trong Jupyter.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="kế-hoạch-chi-tiết-trên-lớp-180-phút" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="kế-hoạch-chi-tiết-trên-lớp-180-phút"><span class="header-section-number">1.4</span> 3. Kế hoạch chi tiết trên lớp (180 phút)</h2>
+<hr>
+<section id="giai-đoạn-1-định-hướng-giải-đáp-40-phút" class="level3" data-number="1.4.1">
+<h3 data-number="1.4.1" class="anchored" data-anchor-id="giai-đoạn-1-định-hướng-giải-đáp-40-phút"><span class="header-section-number">1.4.1</span> Giai đoạn 1 — Định hướng &amp; Giải đáp (40 phút)</h3>
+<p><em>GV chủ động — SV lắng nghe và trao đổi</em></p>
+<p><strong>1. Giải đáp nhanh hiểu lầm cốt lõi (15 phút)</strong></p>
+<ul>
+<li><strong>Hiểu lầm 1: “Biểu đồ càng nhiều màu sắc và có hiệu ứng 3D thì càng chuyên nghiệp”.</strong>
+<ul>
+<li><em>GV phân tích:</em> Hiệu ứng 3D làm sai lệch góc nhìn hình học của não bộ. Lát cắt nhỏ ở phía trước trông có vẻ to hơn lát cắt lớn ở phía sau. Trong kinh doanh, biểu đồ xuất sắc là biểu đồ truyền tải thông điệp nhanh nhất trong vòng 5 giây với lượng “mực in không cần thiết” (Data-to-Ink Ratio) thấp nhất.</li>
+</ul></li>
+<li><strong>Hiểu lầm 2: “Hue và Jupyter là những hệ quản trị cơ sở dữ liệu mới”.</strong>
+<ul>
+<li><em>GV phân tích:</em> Hue và Jupyter hoàn toàn không lưu trữ hay xử lý dữ liệu. Chúng chỉ là “bộ mặt” (giao diện tương tác Client/GUI). Dữ liệu vẫn nằm ở HDFS, việc tính toán phân tán vẫn do cụm Hive/Impala/Spark bên dưới đảm nhiệm.</li>
+</ul></li>
+</ul>
+<p><strong>2. Tổng kết cây quyết định chọn biểu đồ kinh doanh (25 phút)</strong></p>
+<ul>
+<li>Trình bày trực quan 4 tình huống nghiệp vụ kinh tế điển hình:
+<ul>
+<li>So sánh các danh mục độc lập <span class="math inline">\(\to\)</span> Bar Chart / Column Chart (luôn có gốc tọa độ 0).</li>
+<li>Xu hướng liên tục theo thời gian <span class="math inline">\(\to\)</span> Line Chart / Area Chart.</li>
+<li>Phân tích cơ cấu cấu thành <span class="math inline">\(\to\)</span> 100% Stacked Bar Chart / Treemap (thay thế cho Pie Chart).</li>
+<li>Tương quan giữa hai chỉ số kinh tế <span class="math inline">\(\to\)</span> Scatter Plot (Biểu đồ phân tán) kết hợp đường xu hướng Trendline.</li>
+</ul></li>
+</ul>
+<hr>
+</section>
+<section id="giai-đoạn-2-thảo-luận-mini-case-thực-hành-docker-huejupyter-80-phút" class="level3" data-number="1.4.2">
+<h3 data-number="1.4.2" class="anchored" data-anchor-id="giai-đoạn-2-thảo-luận-mini-case-thực-hành-docker-huejupyter-80-phút"><span class="header-section-number">1.4.2</span> Giai đoạn 2 — Thảo luận Mini-Case &amp; Thực hành Docker Hue/Jupyter (80 phút)</h3>
+<p><em>SV làm việc nhóm — GV quan sát và phản biện</em></p>
+<p><strong>Nhiệm vụ 1: Phản biện bài toán “Báo cáo doanh số quý của Giám đốc Marketing” (35 phút)</strong></p>
+<ul>
+<li><strong>Bối cảnh:</strong> Giám đốc Marketing trình bày báo cáo lên Hội đồng Quản trị bằng một biểu đồ tròn 12 lát cắt và một biểu đồ cột có trục <span class="math inline">\(Y\)</span> bắt đầu từ 80% để chứng minh doanh số tăng đột phá.</li>
+<li><strong>Nhiệm vụ nhóm (4–5 SV):</strong>
+<ol type="1">
+<li>Chỉ ra 3 lỗi sai nghiêm trọng về mặt trực quan hóa dữ liệu trong báo cáo trên.</li>
+<li>Vẽ lại bằng tay trên giấy A4/bảng trắng phương án thiết kế trực quan hóa chuẩn mực (dùng biểu đồ nào, bố cục ra sao để làm nổi bật KPI thực tế).</li>
+<li>Cử đại diện 1 nhóm lên bảng thuyết trình giải pháp trong 3 phút.</li>
+</ol></li>
+</ul>
+<p><strong>Nhiệm vụ 2: Thực hành tương tác trên giao diện Docker Hue &amp; Jupyter (45 phút)</strong></p>
+<ul>
+<li><strong>Nhiệm vụ trên Apache Hue:</strong>
+<ul>
+<li>Đăng nhập giao diện Hue tại <code>localhost:8888</code>.</li>
+<li>Mở Query Editor <span class="math inline">\(\to\)</span> Hive: Viết câu lệnh truy vấn tổng doanh thu và số lượng đơn hàng theo từng vùng miền từ bảng <code>ecommerce_orders</code>.</li>
+<li>Chuyển sang Query Editor <span class="math inline">\(\to\)</span> Impala: Chạy lại câu lệnh trên và so sánh tốc độ trả về kết quả (độ trễ vài giây của Hive so với vài mili-giây của Impala).</li>
+<li>Thử nghiệm tính năng biểu đồ có sẵn của Hue (Built-in Bar Chart) để hiển thị kết quả.</li>
+</ul></li>
+<li><strong>Nhiệm vụ trên Jupyter Notebook:</strong>
+<ul>
+<li>Khởi tạo notebook mới, tạo 1 Markdown cell tóm tắt ý nghĩa nghiệp vụ và 1 Code cell sử dụng thư viện <code>matplotlib</code> hoặc <code>pandas</code> vẽ biểu đồ cột doanh số.</li>
+</ul></li>
+</ul>
+<hr>
+</section>
+<section id="giai-đoạn-3-kiểm-tra-vấn-đáp-phản-biện-60-phút" class="level3" data-number="1.4.3">
+<h3 data-number="1.4.3" class="anchored" data-anchor-id="giai-đoạn-3-kiểm-tra-vấn-đáp-phản-biện-60-phút"><span class="header-section-number">1.4.3</span> Giai đoạn 3 — Kiểm tra &amp; Vấn đáp phản biện (60 phút)</h3>
+<p><em>Đánh giá năng lực độc lập của Sinh viên</em></p>
+<p><strong>1. Quiz trắc nghiệm nhanh trên hệ thống (15 phút)</strong> - 10 câu trắc nghiệm kiểm tra khả năng nhận diện dạng biểu đồ chuẩn và các phím tắt cốt lõi của Jupyter Notebook.</p>
+<p><strong>2. Vấn đáp cá nhân ngẫu nhiên &amp; Phản biện tình huống (45 phút)</strong> - GV gọi ngẫu nhiên 6–8 SV, mỗi SV trả lời 1 câu hỏi sâu từ Ngân hàng câu hỏi mục 4.</p>
+<hr>
+</section>
+</section>
+<section id="ngân-hàng-câu-hỏi-vấn-đáp-sâu-phản-biện" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="ngân-hàng-câu-hỏi-vấn-đáp-sâu-phản-biện"><span class="header-section-number">1.5</span> 4. Ngân hàng câu hỏi vấn đáp sâu &amp; Phản biện</h2>
+<section id="câu-hỏi-1-trực-quan-hóa-tâm-lý-học-thị-giác" class="level3" data-number="1.5.1">
+<h3 data-number="1.5.1" class="anchored" data-anchor-id="câu-hỏi-1-trực-quan-hóa-tâm-lý-học-thị-giác"><span class="header-section-number">1.5.1</span> Câu hỏi 1 (Trực quan hóa &amp; Tâm lý học thị giác)</h3>
+<blockquote class="blockquote">
+<p><em>“Tại sao khi vẽ biểu đồ cột (Bar chart), trục tung bắt buộc phải bắt đầu từ số 0, nhưng khi vẽ biểu đồ đường (Line chart) theo dõi tỷ giá USD/VND trong 30 ngày, người ta lại thường cắt ngắn trục tung bắt đầu từ 24.000 thay vì từ 0?”</em></p>
+</blockquote>
+<ul>
+<li><strong>Tiêu chuẩn câu trả lời Đạt:</strong> Giải thích được rằng ở biểu đồ cột, não bộ con người so sánh độ cao/chiều dài của cột; nếu cắt trục tung, tỷ lệ chiều dài giữa các cột sẽ sai lệch hoàn toàn so với tỷ lệ số liệu thực tế. Ngược lại, biểu đồ đường tập trung thể hiện độ dốc (Slope) và hướng biến động của xu hướng theo thời gian; nếu để từ 0, đường biến động tỷ giá (vốn chỉ dao động 1–2%) sẽ trở thành một đường thẳng nằm ngang phẳng lì, làm mất đi khả năng nhận diện biến động thị trường.</li>
+<li><strong>Chưa đạt:</strong> Chỉ trả lời chung chung là “do quy ước” hoặc “vẽ cho đẹp mắt”.</li>
+</ul>
+</section>
+<section id="câu-hỏi-2-kiến-trúc-big-data-apache-hue" class="level3" data-number="1.5.2">
+<h3 data-number="1.5.2" class="anchored" data-anchor-id="câu-hỏi-2-kiến-trúc-big-data-apache-hue"><span class="header-section-number">1.5.2</span> Câu hỏi 2 (Kiến trúc Big Data &amp; Apache Hue)</h3>
+<blockquote class="blockquote">
+<p><em>“Khi kỹ sư dữ liệu nạp một bảng dữ liệu mới vào Hive thông qua lệnh HDFS từ dòng lệnh bên ngoài, tại sao người dùng mở Impala Query Editor trên giao diện Hue lại chưa nhìn thấy bảng đó và phải gõ lệnh <code>INVALIDATE METADATA</code>? Cơ chế hoạt động của lệnh này là gì?”</em></p>
+</blockquote>
+<ul>
+<li><strong>Tiêu chuẩn câu trả lời Đạt:</strong> Nêu rõ Impala duy trì một bộ nhớ đệm siêu dữ liệu (Metadata Cache) tại Catalog Service của riêng nó để tăng tốc độ truy vấn thời gian thực. Khi có thay đổi ngoài luồng từ Hive/HDFS, Impala chưa tự động cập nhật được. Lệnh <code>INVALIDATE METADATA</code> buộc Impala xóa bộ nhớ đệm cũ và đồng bộ lại cấu trúc bảng mới nhất từ Hive Metastore.</li>
+<li><strong>Chưa đạt:</strong> Trả lời là lệnh dùng để “xóa dữ liệu bị lỗi” hoặc không giải thích được vai trò của bộ nhớ đệm metadata.</li>
+</ul>
+</section>
+<section id="câu-hỏi-3-thực-hành-jupyter-notebook" class="level3" data-number="1.5.3">
+<h3 data-number="1.5.3" class="anchored" data-anchor-id="câu-hỏi-3-thực-hành-jupyter-notebook"><span class="header-section-number">1.5.3</span> Câu hỏi 3 (Thực hành Jupyter Notebook)</h3>
+<blockquote class="blockquote">
+<p><em>“Cơ chế Out-of-order Execution (thực thi không theo thứ tự tuyến tính) trong Jupyter Notebook mang lại lợi ích gì cho việc khám phá dữ liệu, và nó tiềm ẩn rủi ro sai sót tai hại nào cho một báo cáo phân tích kinh doanh?”</em></p>
+</blockquote>
+<ul>
+<li><strong>Tiêu chuẩn câu trả lời Đạt:</strong> Lợi ích: Cho phép người phân tích linh hoạt thử nghiệm, sửa đổi một hàm hoặc tinh chỉnh một bước làm sạch mà không phải mất thời gian chạy lại các bước nạp dữ liệu nặng nề phía trước. Rủi ro: Trạng thái bộ nhớ của biến số (Kernel state) phụ thuộc vào thứ tự người dùng bấm nút Run chứ không phụ thuộc vào thứ tự trên trang giấy. Nếu chạy cell biến đổi dữ liệu nhiều lần hoặc chạy ngược từ dưới lên trên, kết quả tính toán cuối cùng sẽ bị sai lệch mà người đọc khi xem lướt qua code từ trên xuống dưới không thể tái lập (reproduce) được.</li>
+<li><strong>Chưa đạt:</strong> Không nêu được khái niệm trạng thái Kernel và tính không tái lập được (reproducibility).</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="hướng-dẫn-giải-bài-tập-thực-hành-tiêu-chuẩn-đánh-giá" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="hướng-dẫn-giải-bài-tập-thực-hành-tiêu-chuẩn-đánh-giá"><span class="header-section-number">1.6</span> 5. Hướng dẫn giải bài tập thực hành &amp; Tiêu chuẩn đánh giá</h2>
+<section id="bảng-phân-loại-biểu-đồ-chuẩn-cho-5-bài-toán-ở-phần-5" class="level3" data-number="1.6.1">
+<h3 data-number="1.6.1" class="anchored" data-anchor-id="bảng-phân-loại-biểu-đồ-chuẩn-cho-5-bài-toán-ở-phần-5"><span class="header-section-number">1.6.1</span> Bảng phân loại biểu đồ chuẩn cho 5 bài toán ở Phần 5</h3>
+<ol type="1">
+<li><em>Theo dõi tăng trưởng doanh số hàng ngày trong tháng:</em> <strong>Line Chart</strong> (hoặc Area Chart). Tránh dùng Bar Chart nếu có quá nhiều ngày (30 ngày liên tục gây chật chội).</li>
+<li><em>So sánh thị phần 5 đối thủ cạnh tranh:</em> <strong>Bar Chart</strong> (thanh ngang) hoặc <strong>100% Stacked Bar</strong>. Tuyệt đối tránh dùng 3D Pie Chart.</li>
+<li><em>Phân phối độ tuổi 10.000 khách hàng:</em> <strong>Histogram</strong> (chia bin độ tuổi 5 năm một khoảng) hoặc <strong>Box Plot</strong>. Không dùng biểu đồ đường nối các cá nhân riêng lẻ.</li>
+<li><em>Tương quan chiết khấu và lợi nhuận ròng:</em> <strong>Scatter Plot</strong> (trục <span class="math inline">\(X\)</span> là Chiết khấu %, trục <span class="math inline">\(Y\)</span> là Lợi nhuận ròng).</li>
+<li><em>Tỷ trọng đóng góp của 3 miền:</em> <strong>Donut Chart</strong> (chỉ vì có ít hơn 4 danh mục và chênh lệch rõ ràng) hoặc <strong>Treemap</strong>.</li>
+</ol>
+<hr>
+</section>
+</section>
+<section id="tổng-kết-giao-nhiệm-vụ-buổi-tiếp-theo" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="tổng-kết-giao-nhiệm-vụ-buổi-tiếp-theo"><span class="header-section-number">1.7</span> 6. Tổng kết &amp; Giao nhiệm vụ buổi tiếp theo</h2>
+<ul>
+<li><strong>Tổng kết buổi 22:</strong> Nhấn mạnh thông điệp: “Biểu đồ sinh ra là để người xem hiểu dữ liệu nhanh hơn, không phải để khoe kỹ thuật đồ họa”. Nắm vững vai trò của Hue và Jupyter như những công cụ hỗ trợ giao tiếp với dữ liệu lớn.</li>
+<li><strong>Giao nhiệm vụ buổi 23:</strong>
+<ol type="1">
+<li>Đọc trước file <code>session-23-sv.qmd</code> về hệ thống Business Intelligence và Microsoft Power BI.</li>
+<li>Xem video bài giảng về Power BI Architecture và cài đặt phần mềm Power BI Desktop trên máy tính cá nhân.</li>
+<li>Hoàn thành bài tập tự học trước 22:00 ngày hôm trước buổi học.</li>
+</ol></li>
+</ul>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

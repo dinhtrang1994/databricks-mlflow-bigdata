@@ -1,0 +1,206 @@
+---
+title: "Buổi 13 — Phân tích dữ liệu trên Cloud với Databricks & Spark SQL (Sinh viên)"
+subtitle: "Big Data Analytics"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Giải thích được khái niệm và lợi ích kinh tế của kiến trúc Data Lakehouse so với Data Warehouse và Data Lake truyền thống.
+2. (CLO 3) Đăng ký thành công tài khoản Databricks Community Edition và tự tạo được một cụm máy chủ Spark (Cluster) để chạy thực hành.
+3. (CLO 3) Sử dụng được hệ thống file DBFS (Databricks File System) để upload dữ liệu CSV/JSON của doanh nghiệp lên đám mây.
+4. (CLO 3) Thực hành viết các câu lệnh Spark SQL để khai thác dữ liệu từ các tệp tin đã upload và tạo các biểu đồ trực quan (Charts/Dashboards) ngay trên Notebook mà không cần code lập trình phức tạp.
+
+**Thời gian tự học ước tính:** ~4.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Kiểm tra tài khoản Databricks đã tạo + Demo trực tiếp việc upload dữ liệu lên DBFS và viết ít nhất 3 câu lệnh Spark SQL truy vấn kết quả doanh thu/khách hàng từ dataset thực tế.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Phân tích dữ liệu với Databricks & Spark SQL
+├── 1. Kiến trúc Data Lakehouse  ⭐⭐⭐
+│   ├── Sự khác biệt giữa Data Warehouse, Data Lake và Lakehouse  ⭐⭐⭐
+│   └── Vai trò của Delta Lake (ACID trên Data Lake)  ⭐⭐
+├── 2. Môi trường Databricks Community Edition  ⭐⭐⭐
+│   ├── Cách đăng ký tài khoản miễn phí  ⭐⭐⭐
+│   ├── Khái niệm Compute & Cluster Management  ⭐⭐
+│   └── Giao diện Notebook đa ngôn ngữ (%sql, %python, %md)  ⭐⭐⭐
+├── 3. Quản lý dữ liệu trên Databricks  ⭐⭐
+│   ├── Hệ thống file DBFS (Databricks File System)  ⭐⭐
+│   └── Tạo Database và Managed Tables từ file CSV/JSON  ⭐⭐⭐
+└── 4. Khai thác dữ liệu với Spark SQL  ⭐⭐⭐
+    ├── Truy vấn dữ liệu cơ bản (Select, Filter, Aggregate)  ⭐⭐⭐
+    ├── Xử lý dữ liệu bán cấu trúc (truy vấn JSON lồng nhau)  ⭐⭐
+    └── Trực quan hóa dữ liệu trực tiếp trên Notebook (Charts)  ⭐⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo lộ trình tự học dưới đây. Với mỗi chủ đề cốt lõi, sử dụng chuỗi prompt 5 bước để tự học sâu với trợ lý AI.
+
+---
+
+**CHỦ ĐỀ 1: Kiến trúc Data Lakehouse — Giải pháp tối ưu chi phí dữ liệu** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *What is a Data Lakehouse?* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích kiến trúc Data Lakehouse là gì bằng một ẩn dụ kinh doanh thực tế. Ví dụ: Hãy tưởng tượng Data Warehouse giống như một cửa hàng bách hóa cao cấp (dữ liệu được sắp xếp ngăn nắp, sạch sẽ nhưng rất đắt đỏ để lưu trữ số lượng lớn), còn Data Lake giống như một kho hàng khổng lồ chứa đồ thô (chứa được mọi thứ giá rẻ nhưng rất lộn xộn, khó tìm đồ nhanh). Data Lakehouse giải quyết bài toán này như thế nào để vừa rẻ vừa tiện? Hãy giải thích thật dễ hiểu cho sinh viên ngành Kinh tế."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao các doanh nghiệp hiện nay lại muốn chuyển dịch từ mô hình lưu trữ truyền thống (Data Warehouse riêng biệt kết hợp với Data Lake riêng biệt) sang mô hình nhất quán duy nhất là Data Lakehouse? Điểm khác biệt lớn nhất về chi phí vận hành và tốc độ ra quyết định kinh doanh giữa hai hướng tiếp cận này là gì?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy cho tôi ví dụ về một công ty thương mại điện tử lớn tại Việt Nam (như Shopee hoặc Tiki) nhận được hàng triệu đơn hàng mỗi ngày. Nếu họ sử dụng Data Lakehouse thay vì Data Warehouse truyền thống, họ sẽ tối ưu hóa việc phân tích hành vi khách hàng theo thời gian thực (Real-time Analytics) và cá nhân hóa trải nghiệm mua sắm như thế nào? Đưa ra bài toán cụ thể."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Điểm yếu lớn nhất của Data Lakehouse là gì? Khi nào một doanh nghiệp vừa và nhỏ tuyệt đối KHÔNG NÊN xây dựng hệ thống Data Lakehouse mà nên tiếp tục dùng các cơ sở dữ liệu quan hệ truyền thống (như MySQL, PostgreSQL) hoặc các dịch vụ SaaS đơn giản để tránh lãng phí tiền bạc và nhân lực?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một chuyên gia tư vấn giải pháp dữ liệu cho doanh nghiệp. Hãy đưa ra một tình huống ngắn về một chuỗi cửa hàng bán lẻ thời trang đang gặp khó khăn trong việc quản lý dữ liệu bán hàng. Hãy ĐỐ TÔI xem họ nên chọn Data Warehouse, Data Lake hay Data Lakehouse và giải thích tại sao. Chờ tôi trả lời rồi mới nhận xét chi tiết."
+
+---
+
+**CHỦ ĐỀ 2: Spark SQL & Truy vấn dữ liệu bán cấu trúc (JSON)** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Spark SQL on Databricks* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích sự khác biệt giữa việc viết lệnh SQL thông thường trên cơ sở dữ liệu quan hệ (RDBMS) và viết Spark SQL trên hệ thống Databricks. Sử dụng ẩn dụ về việc một người thủ thư tìm sách thủ công trong một thư viện nhỏ so với một đội ngũ robot được lập trình để tìm sách đồng loạt trên hàng triệu kệ sách ở một kho hàng khổng lồ (phân tán)."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao Spark SQL lại cực kỳ mạnh mẽ khi xử lý dữ liệu bán cấu trúc như tệp tin JSON (vốn có các trường dữ liệu lồng nhau, không đồng đều giữa các dòng) so với SQL truyền thống? Việc hiểu cấu trúc Schema tự động (Schema Inference) trong Spark SQL giúp ích gì cho các nhà phân tích dữ liệu?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Trong các ứng dụng giao đồ ăn tại Việt Nam như GrabFood hay ShopeeFood, dữ liệu chi tiết của một đơn hàng (gồm danh sách các món ăn, ghi chú của khách, thông tin khuyến mãi) thường được lưu dưới dạng JSON lồng nhau. Hãy viết một đoạn code ví dụ bằng Spark SQL để trích xuất thông tin 'Tên món ăn' và 'Số lượng' từ một trường dữ liệu JSON mẫu."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Khi chạy các câu lệnh Spark SQL trên Databricks Community Edition (bản miễn phí), hiệu năng truy vấn sẽ bị ảnh hưởng bởi những yếu tố nào? Làm thế nào để tối ưu hóa truy vấn Spark SQL (ví dụ: tránh dùng các phép JOIN quá nặng trên dữ liệu phân tán lớn hoặc tận dụng phân vùng dữ liệu Partitioning)?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy đóng vai một nhà tuyển dụng kiểm tra kỹ năng phân tích dữ liệu Big Data. Đưa ra một cấu trúc JSON lồng nhau phức tạp của một đơn hàng trực tuyến và ra một bài toán SQL đố tôi trích xuất doanh thu thực tế sau khi đã trừ đi mã giảm giá. Chờ tôi đưa ra câu lệnh SQL rồi mới đánh giá đúng sai."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+1. **Khái niệm Data Lakehouse:**
+   - [What is a Data Lakehouse? - Databricks Official Video](https://www.youtube.com/watch?v=R_0e_R55tUY): Giải thích ngắn gọn về nguồn gốc ra đời và bản chất của kiến trúc Lakehouse.
+
+2. **Đăng ký và Thiết lập Databricks Community Edition:**
+   - [How to Set Up Databricks Community Edition (Free Version)](https://www.youtube.com/watch?v=JcEee64L1_4): Hướng dẫn từng bước từ đăng ký tài khoản miễn phí (tránh bẫy điền thẻ tín dụng) đến việc khởi tạo Cluster và tạo Notebook đầu tiên.
+
+3. **Khai thác dữ liệu bằng Spark SQL:**
+   - [Spark SQL Tutorial for Beginners](https://www.youtube.com/watch?v=eE7yG0u6-fQ): Video thực hành viết các lệnh SQL cơ bản trên Spark để lọc, gom nhóm và phân tích dữ liệu.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy copy các prompt sau vào ChatGPT/Claude để thực hành chuẩn bị kiến thức trước khi lên lớp:
+
+1. **Prompt 1 (Áp dụng thực tế):**
+   > "Tôi có một tệp dữ liệu CSV lưu thông tin giao dịch của khách hàng tại siêu thị, dung lượng khoảng 500MB. Tôi nên tải nó lên DBFS trên Databricks như thế nào và làm thế nào để tạo một table trong Spark SQL từ file này? Hãy hướng dẫn tôi từng bước bằng tiếng Việt."
+
+2. **Prompt 2 (Thiết kế hệ thống):**
+   > "Đề xuất một kiến trúc Data Lakehouse sử dụng Databricks cho một doanh nghiệp bán lẻ có 50 chi nhánh vật lý trên toàn quốc. Làm thế nào dữ liệu từ các máy tính tiền (POS) tại các chi nhánh được đẩy lên đám mây và xử lý hàng ngày bằng Spark SQL?"
+
+3. **Prompt 3 (Phản biện giới hạn):**
+   > "Tôi muốn dùng Databricks Community Edition để chạy một hệ thống báo cáo doanh thu tự động hàng ngày cho công ty của mình. Hãy đóng vai một chuyên gia hệ thống để chỉ ra những lý do tại sao phương án này KHÔNG THỂ triển khai thực tế (gợi ý về giới hạn của bản miễn phí, thời gian sống của cluster, bảo mật dữ liệu) và đề xuất hướng thay thế tối ưu nhất."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. **Câu 1 (Remember/Understand):** Định nghĩa Data Lakehouse. Nó khác biệt như thế nào so với Data Warehouse về mặt loại dữ liệu có thể lưu trữ và chi phí lưu trữ? *(R/U)*
+
+2. **Câu 2 (Remember/Understand):** Cluster trong Databricks là gì? Tại sao chúng ta cần khởi tạo Cluster trước khi có thể chạy bất kỳ dòng code nào trong Notebook? *(R/U)*
+
+3. **Câu 3 (Apply):** Giả sử bạn đã upload file `ecommerce_sales_data.csv` lên thư mục `/FileStore/tables/` trên DBFS. Hãy viết đoạn code Spark SQL để tạo một bảng tạm (Temporary View) tên là `sales_temp` dựa trên file này. *(Ap)*
+
+   *Starter Template:*
+   ```sql
+   -- Điền câu lệnh SQL để tạo table từ file CSV
+   CREATE TEMPORARY VIEW sales_temp
+   USING csv
+   OPTIONS (
+     path "...",
+     header "true",
+     inferSchema "true"
+   );
+   ```
+
+4. **Câu 4 (Apply):** Dựa trên bảng `sales_temp` vừa tạo ở câu trên, hãy viết câu lệnh SQL tính tổng doanh thu (`TotalSales`) và tổng số lượng đơn hàng (`OrderCount`) theo từng danh mục sản phẩm (`Category`) có tổng doanh thu lớn hơn 10,000 USD. Sắp xếp kết quả theo thứ tự doanh thu giảm dần. *(Ap)*
+
+   *Starter Template:*
+   ```sql
+   SELECT 
+       Category,
+       SUM(...) as TotalSales,
+       COUNT(...) as OrderCount
+   FROM ...
+   GROUP BY ...
+   HAVING ...
+   ORDER BY ... DESC;
+   ```
+
+5. **Câu 5 (Analyze/Evaluate):** Một doanh nghiệp nhỏ chỉ có khoảng 10,000 dòng dữ liệu giao dịch mỗi tháng từ một trang web bán hàng. Giám đốc muốn đầu tư xây dựng hệ thống Databricks Lakehouse để làm báo cáo. Là một nhà phân tích, hãy phân tích tính kinh tế (đầu tư công nghệ vs lợi ích mang lại) và đưa ra lời khuyên có nên triển khai Databricks hay không. *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+*   Sinh viên chụp màn hình giao diện Databricks Community Edition đã đăng nhập thành công hiển thị rõ email của mình.
+*   Chụp màn hình Cluster đang ở trạng thái hoạt động (Active).
+*   Chụp màn hình Notebook chứa kết quả chạy thành công các câu lệnh SQL ở Phần 6 (kèm biểu đồ trực quan hóa dữ liệu đã tạo).
+*   Xuất Notebook dưới dạng file PDF hoặc HTML và nộp lên hệ thống học tập trực tuyến của lớp học trước buổi học 24 tiếng.

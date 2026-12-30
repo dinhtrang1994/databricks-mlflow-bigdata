@@ -1,0 +1,18 @@
+PPNC:
+- Bổ sung cột sau tác giả :(lý thuyết nền)
+- cột cuối cùng là tên nghiên cứu
+- xem cột kết luận có phải là kết quả nghiên cứu hay không
+
+BD2
+- thêm cột, thêm hàng ( làm nhiều nhất)
+- tạo database
+- đưa thêm thông tin vào bảng, thêm thông tin 1 cột hoặc nhiều cột, xóa bớt cột, thêm hàng
+- import dữ liệu và tạo mối quan hệ với các bảng
+- quản lý hệ quản trị cơ sở dữ liệu có cấu trúc
+- hệ quản trị cơ sở dữ liệu quan hệ
+- khi làm việc với bigdata
+- tạo mối quan hệ giữa các bảng = primary key và foreign key
+- 
+
+
+-t là số kỳ hạn muốn gửi

@@ -1,0 +1,31 @@
+Bảng 1.1: Bảng Phân công nhiệm vụ và tiến độ hoàn thành đồ án
+Bảng 1.4: Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)
+Bảng 1.5: Từ điển 11 biến số cốt lõi trong chuỗi cung ứng (Data Dictionary)
+Bảng 3.1: So sánh tỷ lệ trễ hạn theo phương thức vận chuyển
+Bảng 3.2: So sánh tỷ lệ trễ hạn giữa các đơn vị vận tải đối tác 3PL
+Bảng 3.3: Tác động của sự cố cảm biến IoT đến tỷ lệ trễ hạn
+Bảng 3.4: Xếp hạng rủi ro trễ hẹn bằng Window Function (DENSE_RANK)
+Bảng 4.1: Bảng so sánh hiệu năng các thuật toán học máy phân tán trên Spark MLlib
+Bảng 4.2: Trích xuất các lô hàng giá trị cao có nguy cơ trễ hạn từ Gold Delta Table
+Bảng 4.5: Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn từ Random Forest
+Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất từ Databricks
+Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn
+Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)
+Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)
+Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ (Tab 4: Spark SQL EDA)
+Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)
+Bảng 1.4: Phân tích đặc tính Dữ liệu lớn theo mô hình 5Vs (Big Data 5Vs Framework)
+Bảng 1.5: Từ điển 11 biến số cốt lõi trong chuỗi cung ứng (Data Dictionary)
+Bảng 3.1: Tỷ lệ trễ hạn theo phương thức vận chuyển
+Hình 3.1: Biểu đồ tỷ lệ trễ hạn theo phương thức vận chuyển trích xuất từ Databricks
+Bảng 3.2: So sánh tỷ lệ trễ hạn giữa các đơn vị vận tải đối tác 3PL
+Bảng 3.3: Mối quan hệ giữa cảnh báo cảm biến IoT và nguy cơ giao trễ
+Bảng 3.4: Xếp hạng rủi ro trễ hẹn bằng Window Function (DENSE_RANK) theo cơ sở sản xuất
+Bảng 4.1: So sánh hiệu năng các thuật toán học máy phân tán trên Spark MLlib
+Bảng 4.2: Quản trị các lô hàng giá trị cao trích xuất từ tầng Gold Delta Table
+Bảng 4.5: Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn từ Random Forest
+Hình 4.1: Biểu đồ Top 10 đặc trưng ảnh hưởng nhiều nhất đến rủi ro trễ hẹn
+Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)
+Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)
+Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA)
+Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)

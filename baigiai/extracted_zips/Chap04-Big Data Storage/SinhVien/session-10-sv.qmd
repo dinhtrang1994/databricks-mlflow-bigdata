@@ -1,0 +1,325 @@
+---
+title: "Buổi 10 — Các giải pháp lưu trữ dữ liệu lớn: On-Premise & Public Cloud (Sinh viên)"
+subtitle: "Big Data Storage"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 1) Trình bày được hạn chế của HDFS truyền thống và cách Apache Kudu giải quyết khoảng trống giữa phân tích dữ liệu dạng lô (Batch) và ghi nhận dữ liệu thời gian thực (Real-time).
+2. (CLO 1) Giải thích được nguyên lý hoạt động của Erasure Coding (EC) so với cơ chế nhân bản (Replication) trong HDFS nhằm tối ưu hóa chi phí lưu trữ phần cứng.
+3. (CLO 2) So sánh được đặc điểm cấu trúc và trường hợp sử dụng của Cloud Object Storage (Amazon S3, Azure Blob, ADLS Gen2) so với On-Premise Storage.
+4. (CLO 2) Áp dụng được chiến lược phân tầng dữ liệu (Hot, Warm, Cold Tiering) để thiết kế hệ thống lưu trữ tối ưu hóa chi phí cho doanh nghiệp.
+5. (CLO 2) Thực hành tạo Bucket, upload và quản lý vòng đời đối tượng (Object Lifecycle) trên môi trường giả lập S3 (MinIO) bằng Docker.
+
+**Thời gian tự học ước tính:** ~5 giờ
+
+**Hình thức kiểm tra trên lớp:** Thảo luận tình huống (mini-case) chọn giải pháp lưu trữ và phân tầng dữ liệu Hot/Warm/Cold cho doanh nghiệp bán lẻ lớn.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Các giải pháp lưu trữ dữ liệu lớn
+├── 1. Lưu trữ On-Premise (Nội bộ doanh nghiệp)  ⭐⭐
+│   ├── HDFS truyền thống & Hạn chế  ⭐⭐
+│   ├── Apache Kudu (Giải pháp lấp đầy khoảng trống)  ⭐⭐⭐
+│   │   ├── Kiến trúc Kudu (Master-Slave, Leader-Follower, Raft Consensus)  ⭐⭐
+│   │   └── Cách lưu trữ dạng cột (Columnar Storage) & Tablet  ⭐⭐⭐
+│   └── Tối ưu hóa lưu trữ HDFS: Erasure Coding (EC)  ⭐⭐⭐
+│       ├── Cơ chế nhân bản (Replication) vs Erasure Coding  ⭐⭐⭐
+│       └── Thuật toán XOR Coding & Striping Blocks  ⭐⭐
+├── 2. Lưu trữ trên đám mây công cộng (Public Cloud Storage)  ⭐⭐⭐
+│   ├── Amazon S3 (AWS)  ⭐⭐⭐
+│   │   ├── Khái niệm Bucket, Object, Key & Region  ⭐⭐⭐
+│   │   └── Các lớp lưu trữ (S3 Storage Classes)  ⭐⭐
+│   ├── Azure Storage (Microsoft)  ⭐⭐
+│   │   ├── Azure Blob Storage  ⭐⭐
+│   │   └── Azure Data Lake Storage Gen2 (ADLS Gen2)  ⭐⭐⭐
+│   └── Cơ chế sao lưu trên Cloud (LRS, ZRS, GRS)  ⭐⭐
+└── 3. Phân tầng và kịch bản sử dụng (Typical Use Cases)  ⭐⭐⭐
+    ├── Bản đồ ánh xạ nhu cầu lưu trữ  ⭐⭐
+    └── Chiến lược phân tầng Hot / Warm / Cold Tiering  ⭐⭐⭐
+```
+
+⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm
+
+---
+
+# Phần 3: Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo lộ trình tự học dưới đây. Với mỗi chủ đề cốt lõi, sử dụng chuỗi prompt 5 bước để tự học sâu với trợ lý AI.
+
+---
+
+**CHỦ ĐỀ 1: Apache Kudu — Lấp đầy khoảng cách giữa HDFS và HBase** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Introduction to Apache Kudu* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Tôi là sinh viên kinh tế chưa học lập trình. Hãy giải thích Apache Kudu là gì bằng một ẩn dụ kinh doanh. So sánh nó với một nhà kho chỉ cho phép xếp thêm hàng vào cuối mà không cho sửa (HDFS) và một cửa hàng tạp hóa cho phép sửa đổi từng món nhỏ lẻ nhưng tìm kiếm số lượng lớn rất chậm (HBase). Kudu đóng vai trò trung hòa như thế nào?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao HDFS lại gặp khó khăn trong việc hỗ trợ các tác vụ phân tích thời gian thực yêu cầu cập nhật dữ liệu liên tục (Updates/Deletes)? Hãy phân tích sự khác biệt về mặt kiến trúc lưu trữ dữ liệu (dạng cột của Kudu so với dạng dòng của HBase) giúp Kudu đạt được hiệu suất cao cho cả hai tác vụ: ghi nhanh (fast inserts/updates) và quét nhanh (fast analytics)?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Hãy cho tôi 2 ví dụ thực tế về cách các công ty công nghệ hoặc tài chính tại Việt Nam sử dụng Apache Kudu. Ví dụ: Làm thế nào một ứng dụng chứng khoán sử dụng Kudu để lưu trữ luồng dữ liệu giao dịch khớp lệnh liên tục trong ngày (Real-time Streaming) và đồng thời cho phép bộ phận phân tích chạy các thuật toán dự báo ngay lập tức?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Điểm yếu chí mạng của Apache Kudu là gì? Tại sao Kudu KHÔNG PHÙ HỢP để thay thế hoàn toàn cho HDFS hay RDBMS truyền thống? Hãy đưa ra một tình huống cụ thể trong doanh nghiệp mà nếu cố tình chọn Kudu làm giải pháp lưu trữ chính sẽ dẫn tới thất bại về mặt chi phí hoặc hiệu năng."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai là một chuyên gia phỏng vấn tuyển dụng kỹ sư dữ liệu. Hãy đưa ra một tình huống thực tế ngắn: Một doanh nghiệp muốn xây dựng hệ thống lưu trữ dữ liệu clickstream của người dùng. Hệ thống cần ghi nhận 10,000 sự kiện/giây và cuối ngày cần chạy báo cáo BI tổng hợp. Hãy ĐỐ TÔI nên chọn HDFS, HBase hay Kudu và giải thích lý do. Chờ tôi trả lời rồi mới nhận xét chi tiết."
+
+---
+
+**CHỦ ĐỀ 2: Erasure Coding (EC) — Cách Big Data tiết kiệm 50% chi phí lưu trữ** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Erasure Coding in HDFS* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích cơ chế Erasure Coding (EC) trong lưu trữ dữ liệu lớn bằng một ẩn dụ đời thường (ví dụ: cách chia nhỏ một bức tranh và tạo ra các mảnh mã hóa dự phòng để dù có mất một vài mảnh vẫn khôi phục được bức tranh gốc). So sánh ẩn dụ này với việc photocopy bức tranh ra làm 3 bản (Replication Factor = 3) để thấy sự tối ưu về không gian."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao cơ chế nhân bản 3 lần (3x Replication) mặc định của HDFS tuy an toàn nhưng lại cực kỳ lãng phí tài nguyên phần cứng (tốn gấp 3 lần dung lượng thật)? Erasure Coding sử dụng thuật toán XOR hoặc Reed-Solomon để đạt được cùng mức độ an toàn dữ liệu nhưng chỉ tốn khoảng 1.5x dung lượng như thế nào? Đổi lại, EC phải đánh đổi (trade-off) những gì về mặt tài nguyên CPU và hiệu năng đọc ghi?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Khi một tập đoàn công nghệ lớn tại Việt Nam (như VNG hay Viettel) quản lý hồ dữ liệu (Data Lake) lên tới hàng chục Petabytes (PB), việc chuyển đổi từ cơ chế lưu trữ Replication sang Erasure Coding giúp họ tiết kiệm được bao nhiêu tiền mua ổ cứng vật lý mỗi năm? Họ thường áp dụng EC cho loại dữ liệu nào (dữ liệu nóng hay dữ liệu lạnh)?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Điểm yếu chí mạng của Erasure Coding là gì? Tại sao người ta tuyệt đối KHÔNG áp dụng Erasure Coding cho các tệp dữ liệu được ghi và thay đổi liên tục (Nóng)? Hãy chỉ ra tình huống phục hồi dữ liệu (Data Reconstruction) khi một máy chủ chứa block dữ liệu EC bị hỏng sẽ gây nghẽn mạng (Network Bottleneck) và CPU của cụm Hadoop như thế nào."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI with prompt:
+
+     > "Đóng vai một chuyên gia hạ tầng Hadoop. Hãy đố tôi một câu hỏi tình huống: Một cụm Hadoop đang lưu trữ 2 nhóm dữ liệu: (1) Log giao dịch cũ của năm 2023 rất ít khi truy cập, (2) Dữ liệu giao dịch của tháng hiện tại đang được truy vấn liên tục bởi hàng trăm báo cáo viên. Hãy ĐỐ TÔI nên áp dụng Replication hay Erasure Coding cho từng nhóm dữ liệu và giải thích tại sao. Chờ tôi trả lời rồi mới đánh giá."
+
+---
+
+**CHỦ ĐỀ 3: Cloud Object Storage & Chiến lược phân tầng dữ liệu (Hot/Warm/Cold)** ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *AWS Amazon S3 Tutorial* (link ở Phần 4).
+   - Dùng AI với prompt:
+
+     > "Hãy giải thích sự khác biệt giữa lưu trữ dạng tệp tin thông thường (File Storage như HDFS) và lưu trữ dạng đối tượng (Object Storage như Amazon S3) bằng một ẩn dụ kinh doanh. Ví dụ: So sánh việc gửi xe có đánh số vị trí cụ thể trong hầm (File Storage) với việc gửi đồ ở quầy lễ tân nhận lại một thẻ số định danh duy nhất (Object Storage). Giải thích thêm khái niệm Hot, Warm, Cold giống như việc để đồ ở bàn làm việc, trong tủ tài liệu hay gửi vào kho lưu trữ ngoại ô."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Dùng AI với prompt:
+
+     > "Tại sao các doanh nghiệp hiện nay có xu hướng chuyển từ lưu trữ On-Premise (HDFS tự vận hành) sang Cloud Object Storage (như Amazon S3 hay Azure ADLS Gen2)? Điểm khác biệt cốt lõi về mặt chi phí vận hành (OpEx) và chi phí đầu tư (CapEx) giữa hai giải pháp này là gì? Giải thích cơ chế decoupled storage and compute (tách biệt lưu trữ và tính toán)."
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Dùng AI với prompt:
+
+     > "Cho tôi 1 ví dụ thực tế về một doanh nghiệp TMĐT tại Việt Nam thiết kế hệ thống phân tầng dữ liệu trên Cloud. Họ lưu trữ ảnh sản phẩm, dữ liệu giao dịch 3 tháng gần nhất, và log truy cập từ 5 năm trước vào các lớp lưu trữ nào của Amazon S3 (S3 Standard, S3 Standard-IA, S3 Glacier) để tối ưu hóa chi phí hàng tháng?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG BỎ QUA**
+
+   - Dùng AI với prompt:
+
+     > "Điểm yếu lớn nhất của Cloud Object Storage là gì? Tại sao chi phí truy xuất dữ liệu (Data Retrieval / Egress Fees) từ các lớp lưu trữ lạnh (Cold/Glacier) lại có thể trở thành một 'bẫy tài chính' khiến hóa đơn tiền điện toán đám mây tăng vọt ngoài tầm kiểm soát? Đưa ra ví dụ cụ thể về một sai lầm phân tầng dữ liệu trong kinh doanh."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Dùng AI với prompt:
+
+     > "Đóng vai một chuyên gia tối ưu hóa chi phí Cloud (FinOps). Hãy đưa ra một bài toán kinh doanh thực tế của một chuỗi cửa hàng tiện lợi: Họ có 10TB dữ liệu video giám sát an ninh cần lưu trữ trong 2 năm theo luật pháp, nhưng chỉ truy cập khi có sự cố (trung bình 1 lần/năm). Hãy ĐỐ TÔI nên chọn lớp lưu trữ nào trên S3 và cảnh báo tôi các loại chi phí ẩn nào sẽ xuất hiện khi tôi cần tải video đó về. Chờ tôi trả lời."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+**1. Công cụ Apache Kudu:**
+
+- [https://www.youtube.com/watch?v=gT8B25Uv-K0](https://www.youtube.com/watch?v=gT8B25Uv-K0) — Introduction to Apache Kudu (Cloudera). Video giải thích rõ lý do ra đời của Kudu và vị trí của nó trong hệ sinh thái Hadoop.
+- [https://kudu.apache.org/docs/index.html](https://kudu.apache.org/docs/index.html) — Tài liệu chính thức của Apache Kudu.
+
+**2. Khái niệm Erasure Coding:**
+
+- [https://www.youtube.com/watch?v=3g812NskRzY](https://www.youtube.com/watch?v=3g812NskRzY) — HDFS Erasure Coding Overview. Giải thích trực quan cách thức hoạt động của thuật toán XOR và Reed-Solomon trong việc giảm dung lượng lưu trữ trên Hadoop.
+
+**3. Cloud Object Storage (S3 & ADLS Gen2):**
+
+- [https://www.youtube.com/watch?v=77lMCkp1874](https://www.youtube.com/watch?v=77lMCkp1874) — AWS S3 Tutorial for Beginners. Hướng dẫn chi tiết cách tạo Bucket, quản lý Object và cấu hình các lớp lưu trữ (Storage Classes).
+- [https://www.youtube.com/watch?v=y3yK685zW8o](https://www.youtube.com/watch?v=y3yK685zW8o) — Azure Data Lake Storage Gen2 (ADLS Gen2) Explained. So sánh sự khác biệt giữa Blob Storage thông thường và lưu trữ phân cấp (Hierarchical Namespace) phục vụ Big Data.
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+**Prompt 1 — Phân loại & Áp dụng (Lựa chọn công nghệ lưu trữ):**
+
+> "Tôi là quản lý dự án cho một ứng dụng ngân hàng số tại Việt Nam. Tôi có 3 loại dữ liệu sau: (1) Dữ liệu số dư tài khoản của khách hàng cập nhật liên tục mỗi giây, (2) Sao kê lịch sử giao dịch của 10 năm qua để phục vụ thanh tra thuế (rất hiếm khi đọc), (3) Ảnh chụp chứng minh nhân dân/CCCD lúc đăng ký tài khoản (chỉ đọc khi xác minh danh tính). Hãy đóng vai kỹ sư dữ liệu lớn tư vấn cho tôi nên lưu trữ từng loại dữ liệu này vào đâu (chọn trong số: HDFS, Kudu, HBase, Amazon S3 Standard, Amazon S3 Glacier). Giải thích rõ lợi ích kinh tế của từng lựa chọn."
+
+**Prompt 2 — Thiết kế kiến trúc (Chiến lược Lifecycle trên Cloud):**
+
+> "Hãy đóng vai một giải pháp kiến trúc sư (Solutions Architect). Viết cho tôi một kịch bản cấu hình vòng đời đối tượng (Lifecycle Policy) trên Amazon S3 cho một doanh nghiệp thương mại điện tử. Mục tiêu là tự động chuyển đổi dữ liệu log truy cập trang web (đầu vào khoảng 100GB/ngày): Lưu tại lớp Standard trong 30 ngày đầu, chuyển sang Standard-IA (Infrequent Access) trong 60 ngày tiếp theo, sau đó chuyển sang Glacier Deep Archive và tự động xóa bỏ hoàn toàn sau 1 năm. Hãy giải thích cơ chế này giúp doanh nghiệp tiết kiệm chi phí như thế nào."
+
+**Prompt 3 — Phản biện (HDFS On-Premise vs Cloud Object Storage):**
+
+> "Hãy đóng vai một CFO (Giám đốc Tài chính) cực kỳ khắt khe về chi phí. Tôi là kỹ sư dữ liệu đang đề xuất chuyển toàn bộ hệ thống lưu trữ 2PB dữ liệu của công ty từ cụm máy chủ vật lý chạy HDFS đặt tại công ty (On-Premise) lên Amazon S3. Hãy đặt ra 3 câu hỏi chất vấn hóc búa nhất về mặt tài chính (tập trung vào chi phí ẩn như phí truy xuất mạng Egress, chi phí API Call, và rủi ro bị khóa nhà cung cấp - Vendor Lock-in) để thử thách đề xuất của tôi."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. Tại sao nói Apache Kudu ra đời để giải quyết khoảng trống hiệu năng giữa HDFS và Apache HBase? Hãy nêu 2 điểm khác biệt cốt lõi về khả năng hỗ trợ truy vấn ngẫu nhiên (random read/write) và truy vấn phân tích quét khối lượng lớn (analytical scan). *(R/U)*
+2. Giải thích cơ chế hoạt động của Erasure Coding với cấu hình mã hóa $6+3$ (6 blocks dữ liệu, 3 blocks dự phòng). Nếu có tối đa bao nhiêu máy chủ (DataNodes) bị hỏng đồng thời thì dữ liệu vẫn được đảm bảo an toàn và khôi phục được? *(R/U)*
+3. Giả sử một công ty bán lẻ trực tuyến tại Việt Nam lưu trữ toàn bộ hóa đơn điện tử trên Amazon S3. Họ muốn cấu hình sao cho dữ liệu hóa đơn của năm hiện tại được truy xuất tức thì, dữ liệu của các năm trước được lưu trữ với chi phí rẻ nhất nhưng khi cần kiểm tra thuế vẫn có thể lấy ra trong vòng 3-5 giờ. Nhóm hãy đề xuất sự kết hợp của các lớp lưu trữ S3 nào để đáp ứng yêu cầu này. *(Ap)*
+4. Hãy lập bảng so sánh sự khác biệt giữa Azure Blob Storage thông thường và Azure Data Lake Storage Gen2 (ADLS Gen2) tập trung vào đặc tính "Hierarchical Namespace" (Thư mục phân cấp). Đặc tính này giúp tối ưu hóa hiệu năng của các truy vấn Big Data (như chạy Spark/Hive trên thư mục) như thế nào so với cơ chế Flat Namespace của Blob Storage? *(Ap)*
+5. Một startup công nghệ quyết định đưa toàn bộ log hệ thống (khoảng 500GB/ngày) lên lớp lưu trữ Amazon S3 Glacier Instant Retrieval để tiết kiệm chi phí lưu trữ. Tuy nhiên, hàng ngày họ vẫn chạy các truy vấn phân tích liên tục trên lượng log này để vẽ biểu đồ real-time dashboard. Hãy đánh giá quyết định thiết kế này dưới góc nhìn tối ưu hóa chi phí (FinOps). Lựa chọn này có thực sự tiết kiệm không? Tại sao? *(An/Ev)*
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Vở ghi chép tự học**: Trình bày câu trả lời ngắn gọn cho 5 câu hỏi tự kiểm tra ở Phần 6 vào file ghi chép cá nhân.
+- **Nhật ký hội thoại AI**: Lưu lại nội dung trao đổi với AI từ 3 prompt thực hành ở Phần 5.
+- **Báo cáo thực hành Lab**: Thực hiện theo hướng dẫn bên dưới, chụp lại ảnh màn hình giao diện quản trị MinIO hiển thị bucket đã tạo và nội dung file đã upload thành công.
+
+---
+
+# Hướng dẫn thực hành Lab (Môi trường giả lập S3 với MinIO)
+
+Để giúp bạn làm quen với khái niệm Object Storage và S3 API mà không cần tốn chi phí trên AWS Cloud, chúng ta sẽ sử dụng **MinIO** — một hệ thống lưu trữ đối tượng mã nguồn mở, tương thích hoàn toàn với các câu lệnh và thư viện của Amazon S3.
+
+### Bước 1: Khởi chạy MinIO bằng Docker Compose
+
+Tạo một file tên `docker-compose.yml` trong thư mục học tập của bạn:
+
+```yaml
+version: '3'
+services:
+  minio-s3:
+    image: minio/minio:RELEASE.2024-01-18T22-51-58Z
+    container_name: minio_s3
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"      # Cổng cho API (S3 tương thích)
+      - "9001:9001"      # Cổng cho Giao diện quản trị (Console)
+    environment:
+      MINIO_ROOT_USER: minio_admin_user
+      MINIO_ROOT_PASSWORD: minio_admin_password
+    command: server /data --console-address ":9001"
+
+volumes:
+  minio_data:
+```
+
+Chạy lệnh để khởi động dịch vụ:
+
+```bash
+docker compose up -d
+```
+
+### Bước 2: Trải nghiệm giao diện quản trị (Console)
+
+1. Mở trình duyệt web và truy cập vào địa chỉ: `http://localhost:9001`
+2. Đăng nhập bằng tài khoản:
+   - **Username:** `minio_admin_user`
+   - **Password:** `minio_admin_password`
+3. Nhấp vào nút **Create Bucket** và tạo một bucket tên là `business-records`.
+
+### Bước 3: Thực hành tương tác với S3 API bằng Python (Tự học lập trình qua starter code)
+
+Chúng ta sẽ viết một đoạn code Python ngắn sử dụng thư viện `boto3` (thư viện chuẩn của AWS) để kết nối và tự động tải một file dữ liệu lên bucket vừa tạo.
+
+1. Cài đặt thư viện cần thiết trên máy của bạn (hoặc chạy trong môi trường ảo):
+   ```bash
+   pip install boto3
+   ```
+
+2. Tạo file `s3_demo.py` và dán đoạn code dưới đây:
+
+   ```python
+   import boto3
+   from botocore.client import Config
+
+   # 1. Cấu hình kết nối tới MinIO (Giả lập Amazon S3)
+   s3_client = boto3.client(
+       's3',
+       endpoint_url='http://localhost:9000',
+       aws_access_key_id='minio_admin_user',
+       aws_secret_access_key='minio_admin_password',
+       config=Config(signature_version='s3v4'),
+       region_name='us-east-1'
+   )
+
+   bucket_name = 'business-records'
+   file_name = 'report.txt'
+   file_content = "Bao cao doanh thu thang 10: 500,000 USD. Du lieu duoc luu tru tren Object Storage."
+
+   # 2. Tạo một file tạm thời trên máy
+   with open(file_name, 'w', encoding='utf-8') as f:
+       f.write(file_content)
+   print(f"Đã tạo file tạm thời: {file_name}")
+
+   try:
+       # 3. Upload file lên bucket 'business-records' với Key là 'raw_data/october_report.txt'
+       object_key = 'raw_data/october_report.txt'
+       s3_client.upload_file(file_name, bucket_name, object_key)
+       print(f"Thành công! Đã tải file lên S3 với vị trí (Key): {object_key}")
+
+       # 4. Kiểm tra danh sách đối tượng trong bucket
+       response = s3_client.list_objects_v2(Bucket=bucket_name)
+       print("\nDanh sách các đối tượng hiện có trong bucket:")
+       for obj in response.get('Contents', []):
+           print(f" - Key: {obj['Key']} | Kích thước: {obj['Size']} bytes")
+
+   except Exception as e:
+       print(f"Đã xảy ra lỗi: {e}")
+   ```
+
+3. Chạy file python:
+   ```bash
+   python s3_demo.py
+   ```
+
+4. Truy cập lại giao diện Web `http://localhost:9001`, vào phần **Object Browser** $\rightarrow$ `business-records` để kiểm tra xem thư mục ảo `raw_data/` và tệp `october_report.txt` đã xuất hiện chưa. Chụp ảnh màn hình kết quả này để nộp bài.

@@ -1,0 +1,158 @@
+---
+title: "Buổi 21 — Phân cụm Khách hàng (K-Means) & Xây dựng Hệ thống Gợi ý (ALS) | Kế hoạch Giảng viên"
+subtitle: "Big Data Modeling and AI"
+author: "Giảng viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# BUỔI 21: PHÂN CỤM KHÁCH HÀNG (K-MEANS) & HỆ THỐNG GỢI Ý (ALS)
+## 📋 Kế hoạch Giảng viên
+
+> **Cấu trúc buổi học (180 phút):**
+> `Định hướng & Demo Recommender Engine (~40 phút)` $\to$ `Thực hành Docker Lab: RFM Segmentation & Gợi ý sản phẩm (~80 phút)` $\to$ `Kiểm tra Demo & Vấn đáp phản biện (~60 phút)`
+
+---
+
+## 1. Chuẩn bị trước buổi học
+
+### Đọc bài nộp của SV
+
+- [ ] Kiểm tra báo cáo nộp bài của sinh viên trên hệ thống (kết quả chạy thử thuật toán ALS, bảng câu trả lời 5 câu hỏi tự kiểm tra ở Phần 6).
+- [ ] Ghi nhận các hiểu nhầm phổ biến: Nhầm lẫn giữa Content-Based và Collaborative Filtering; chưa hiểu bản chất tại sao ma trận User-Item lại được phân rã thành tích của 2 ma trận nhân tố tiềm ẩn (Latent Factors).
+- [ ] Chuẩn bị danh sách các nhóm sinh viên để điều phối thảo luận bài toán Khởi đầu nguội (Cold-Start Problem).
+
+### Chuẩn bị nội dung định hướng
+
+- [ ] Chuẩn bị **6–8 slide** tóm tắt:
+  - Bản chất học không giám sát: Tự động phát hiện cấu trúc ẩn trong dữ liệu khách hàng.
+  - Sơ đồ K-Means: Tìm trọng tâm cụm, độ đo Silhouette Score và phương pháp Elbow.
+  - So sánh trực quan: Content-Based (khớp thuộc tính) vs. Collaborative Filtering (khớp hành vi cộng đồng).
+  - Cơ chế Phân rã ma trận (Matrix Factorization) của thuật toán ALS trong PySpark.
+
+### Chuẩn bị kiểm tra
+
+- [ ] Bộ dữ liệu đánh giá sản phẩm thực tế: `ecommerce_ratings_subset.csv` (gồm 10,000 lượt rating từ 1-5 sao của người dùng trên sàn thương mại điện tử).
+- [ ] Kịch bản đố code nhanh: Yêu cầu sinh viên trích xuất Top 3 sản phẩm được gợi ý cho một khách hàng cụ thể (`userId = 42`) và giải thích lý do gợi ý.
+
+---
+
+## 2. CLOs buổi này
+
+| CLO | Nội dung | Mức Bloom | SV phải chứng minh được |
+| :--- | :--- | :--- | :--- |
+| **CLO 4** | Vận dụng thuật toán Phân cụm K-Means và Lọc cộng tác ALS để giải quyết bài toán phân khúc thị trường và cá nhân hóa trải nghiệm người dùng. | Understand / Apply / Evaluate | Chạy được mô hình K-Means và diễn giải được ý nghĩa kinh doanh của các cụm RFM; Cấu hình và huấn luyện được mô hình ALS trên PySpark; Đề xuất được giải pháp thực tế xử lý bài toán Cold-Start. |
+
+---
+
+## 3. Kế hoạch chi tiết trên lớp (180 phút)
+
+---
+
+### ⏱️ GIAI ĐOẠN 1 — Định hướng & Demo Recommender Engine (40 phút)
+*GV chủ động — SV lắng nghe và quan sát*
+
+**1. Giải đáp nhanh hiểu lầm phổ biến (15 phút)**
+
+- **Hiểu lầm 1: "Hệ thống gợi ý chỉ cần tính toán xem sản phẩm nào bán chạy nhất rồi gợi ý cho tất cả mọi người".**
+  - *GV phân tích:* Đó là gợi ý đại trà (Non-personalized Popularity ranking). Hệ thống AI thực thụ phải cá nhân hóa (Personalization): Người thích công nghệ sẽ thấy đồ gia dụng thông minh, người thích làm đẹp sẽ thấy mỹ phẩm, ngay cả khi họ chưa từng tìm kiếm trực tiếp sản phẩm đó.
+- **Hiểu lầm 2: "K-Means tự biết nên chia thành bao nhiêu cụm".**
+  - *GV phân tích:* K-Means là thuật toán bán tự động, người phân tích kinh doanh phải tự quyết định số cụm $K$ ban đầu. Việc kết hợp giữa chỉ số toán học (Elbow/Silhouette) và tính khả thi trong chiến dịch Marketing thực tế là kỹ năng quyết định thành bại.
+
+**2. Live Demo của Giảng viên (25 phút)**
+
+- Trực tiếp chạy mô hình ALS trên PySpark:
+  - Nhập ma trận đánh giá người dùng - sản phẩm.
+  - Gọi hàm `model.recommendForAllUsers(3)` để hiển thị bảng gợi ý.
+  - Demo cách lấy ra vector biểu diễn tiềm ẩn của User (`model.userFactors`) và Item (`model.itemFactors`) để giải thích trực quan về không gian tiềm ẩn (Latent Factor Space).
+
+---
+
+### ⏱️ GIAI ĐOẠN 2 — Thực hành Docker Lab: RFM Segmentation & Gợi ý sản phẩm (80 phút)
+*SV làm việc nhóm — GV hỗ trợ và phản biện*
+
+**Bài toán thực hành kết hợp:**
+*Một sàn thương mại điện tử cung cấp 2 tập dữ liệu:*
+
+1. *Tập dữ liệu lịch sử đơn hàng (`orders.csv`): Gồm Mã khách hàng, Ngày mua, Tổng giá trị.*
+2. *Tập dữ liệu đánh giá sản phẩm (`ratings.csv`): Gồm `userId`, `productId`, `rating`.*
+
+- **Phân nhóm:** Chia lớp thành các nhóm 3–4 SV.
+- **Yêu cầu thực hành:**
+  - **Phần A (Phân khúc khách hàng):**
+    1. Tính toán 3 chỉ số RFM (Recency, Frequency, Monetary) cho từng khách hàng.
+    2. Chuẩn hóa đặc trưng bằng `StandardScaler` và chạy `KMeans(k=3)`.
+    3. In tọa độ trọng tâm và đặt tên nhãn kinh doanh cho 3 cụm (VIP, Thân thiết, Ngủ quên).
+  - **Phần B (Hệ thống gợi ý ALS):**
+    1. Huấn luyện mô hình `ALS` trên tập dữ liệu đánh giá sản phẩm với `coldStartStrategy="drop"`.
+    2. Xuất danh sách Top 3 sản phẩm gợi ý cho nhóm 'Khách hàng VIP'.
+    3. **Thảo luận tình huống Cold-Start:** Đề xuất giải pháp giao diện khi một người dùng mới lần đầu mở ứng dụng.
+- **Vai trò của GV:** Hướng dẫn các nhóm xử lý lỗi cú pháp khi join bảng dữ liệu và hỗ trợ giải thích ý nghĩa các trọng tâm cụm.
+
+---
+
+### ⏱️ GIAI ĐOẠN 3 — Kiểm tra Demo & Vấn đáp phản biện (60 phút)
+*Đánh giá năng lực độc lập của Sinh viên*
+
+**1. Kiểm tra Demo Notebook trên máy chiếu (30 phút)**
+
+- GV gọi ngẫu nhiên 3 nhóm lên trình bày:
+  - Nhóm 1: Trình bày kết quả phân cụm RFM và giải thích lý do chọn $K=3$.
+  - Nhóm 2: Chạy hàm `recommendForAllUsers` và thuyết minh bảng kết quả.
+  - Nhóm 3: Trình bày giải pháp xử lý Cold-Start cho người dùng mới.
+
+**2. Bộ câu hỏi vấn đáp sâu (30 phút)**
+
+- GV chất vấn các câu hỏi phân tích kinh tế (xem Mục 4).
+
+---
+
+## 4. Bộ câu hỏi vấn đáp sâu & Tiêu chí đánh giá
+
+### Câu hỏi vấn đáp của Giảng viên
+
+1. **Câu hỏi về Ẩn số Tiềm ẩn (Latent Factors) trong ALS:**
+   > *"Khi ta đặt tham số `rank=10` trong mô hình ALS, thuật toán đã nén sở thích của người dùng và đặc tính của sản phẩm thành 10 con số. Dưới góc nhìn kinh doanh thời trang, 10 con số này có thể đại diện cho những yếu tố tiềm ẩn nào?"*
+
+   - *Đáp án kỳ vọng:* Các con số này đại diện cho các thuộc tính ngầm không được gắn nhãn trực tiếp, ví dụ: Phong cách (cổ điển vs. hiện đại), Phân khúc giá (bình dân vs. xa xỉ), Độ tuổi phù hợp, Tính tiện dụng, v.v. Thuật toán tự động học ra các mối tương quan này từ hành vi mua sắm chung của hàng triệu khách hàng.
+
+2. **Câu hỏi về Giải quyết Bài toán Khởi đầu nguội (Cold-Start):**
+   > *"Khi một sản phẩm mới tinh vừa được nhập kho và đăng lên sàn, chưa có ai mua hay đánh giá, hệ thống ALS hoàn toàn không thể gợi ý sản phẩm này. Nếu bạn là Giám đốc Tăng trưởng (Growth Director), bạn sẽ giải quyết vấn đề này bằng những cách nào?"*
+
+   - *Đáp án kỳ vọng:* (1) Áp dụng Hybrid Recommender: Dùng Content-Based dựa trên danh mục/thương hiệu/mô tả của sản phẩm mới để gợi ý cho người có sở thích tương tự; (2) Chiến lược quảng cáo khám phá (Exploration vs. Exploitation): Dành 5–10% vị trí banner trang chủ để hiển thị sản phẩm mới; (3) Tặng voucher giảm giá sâu cho những khách hàng đầu tiên dùng thử và đánh giá.
+
+3. **Câu hỏi về Độ đo Silhouette trong K-Means:**
+   > *"Chỉ số Silhouette Score dao động từ -1 đến +1. Nếu sau khi chạy K-Means với $K=4$, bạn tính được Silhouette Score = -0.15, con số này có ý nghĩa gì và bạn sẽ phải làm gì tiếp theo?"*
+
+   - *Đáp án kỳ vọng:* Silhouette Score âm chứng tỏ các điểm dữ liệu bị gán nhầm cụm (khoảng cách đến các điểm trong cùng cụm lớn hơn khoảng cách đến cụm lân cận), tức là cấu trúc phân cụm hoàn toàn thất bại. Ta cần kiểm tra lại khâu làm sạch dữ liệu, loại bỏ ngoại lai (Outliers), chuẩn hóa lại thang đo và thử nghiệm lại với các giá trị $K$ khác.
+
+---
+
+## 5. Các sai lầm phổ biến của sinh viên và cách chữa
+
+1. **Sai lầm:** Quên chuẩn hóa dữ liệu trước khi chạy K-Means, dẫn đến việc biến có độ lớn số học cao nhất (như Tổng tiền `Monetary` hàng triệu đồng) chi phối 99% kết quả phân cụm, làm biến `Recency` (vài ngày) bị vô hiệu hóa hoàn toàn.
+   - *Cách chữa:* Cho sinh viên xem trực tiếp kết quả phân cụm trước và sau khi dùng `StandardScaler` để thấy sự khác biệt rõ rệt.
+2. **Sai lầm:** Đánh giá mô hình ALS trên tập Test mà không cấu hình `coldStartStrategy="drop"`, dẫn đến việc hàm `evaluate()` trả về `NaN` do tập Test chứa các user/item chưa từng xuất hiện trong tập Train.
+   - *Cách chữa:* Hướng dẫn sinh viên thêm thuộc tính `coldStartStrategy="drop"` vào hàm khởi tạo ALS.
+
+---
+
+## 6. Tổng kết toàn bộ Chương 7 & Định hướng đồ án môn học
+
+- **Tổng kết Chương 7:** Sinh viên đã hoàn thành bức tranh trọn vẹn của Khoa học Dữ liệu lớn:
+  - Buổi 18: Nền tảng tư duy mô hình hóa & Thuật toán học máy kinh điển.
+  - Buổi 19: Hệ sinh thái MLOps Cloud & Cấu trúc dữ liệu phân tán Spark MLlib.
+  - Buổi 20: Tự động hóa chu trình dự báo Phân loại & Hồi quy với Spark MLlib Pipeline.
+  - Buổi 21: Cá nhân hóa trải nghiệm với Phân cụm K-Means & Hệ thống gợi ý ALS.
+- **Định hướng Đồ án / Capstone Project:** Khuyến khích sinh viên kết hợp toàn bộ chuỗi kỹ năng từ các chương trước (HDFS $\to$ Spark SQL $\to$ Spark ML Pipeline $\to$ Visualization) để giải quyết một bài toán dữ liệu kinh doanh hoàn chỉnh.

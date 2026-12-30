@@ -1,0 +1,289 @@
+---
+title: "Phân cụm Khách hàng (K-Means) & Xây dựng Hệ thống Gợi ý Sản phẩm (ALS)"
+subtitle: "Buổi 21 — Big Data Modeling and AI"
+date: today
+lang: vi
+format:
+  beamer:
+    aspectratio: 169
+    theme: Madrid
+    colortheme: seahorse
+    fontsize: 10pt
+    toc: false
+    slide-level: 2
+    pdf-engine: lualatex
+---
+
+## Mục tiêu bài học
+
+Sau buổi học, sinh viên có thể:
+
+1. Trình bày được nguyên lý hoạt động và **từng bước thực hiện** của thuật toán Phân cụm K-Means trong PySpark và ứng dụng thuật toán này vào bài toán Phân khúc khách hàng theo mô hình RFM.
+2. Đọc hiểu và sử dụng được chỉ số Silhouette Score và phương pháp Điểm uốn (Elbow Method) để xác định số lượng cụm tối ưu ($K$) phục vụ chiến lược Marketing.
+3. So sánh được hai phương pháp xây dựng Hệ thống gợi ý: Lọc dựa trên nội dung (Content-Based) và Lọc cộng tác (Collaborative Filtering).
+4. Xây dựng và thực thi được mô hình Phân rã ma trận sử dụng thuật toán ALS (Alternating Least Squares) trong PySpark MLlib để tự động gợi ý Top-N sản phẩm và xử lý bài toán Cold-Start.
+
+> **Hình thức kiểm tra buổi này:** Thuyết minh sơ đồ luồng dữ liệu gợi ý (User-Item Matrix) + Trình bày kết quả phân cụm RFM và giải pháp xử lý Cold-Start.
+
+---
+
+## Bản đồ kiến thức
+
+```text
+Phân cụm K-Means & Hệ thống Gợi ý ALS trên Big Data
+├── 1. Phân cụm khách hàng với K-Means trong Spark       ⭐⭐⭐
+│   ├── Nguyên lý hội tụ trọng tâm & Khoảng cách Euclidean ⭐⭐⭐
+│   ├── Chuẩn hóa đặc trưng (StandardScaler) trước khi gom cụm ⭐⭐⭐
+│   ├── Đánh giá chất lượng cụm: Silhouette Score & Elbow Method ⭐⭐⭐
+│   └── Ứng dụng thực tế: Phân khúc khách hàng RFM (VIP, Churn) ⭐⭐⭐
+├── 2. Tổng quan về Hệ thống gợi ý (Recommender Systems) ⭐⭐⭐
+│   ├── So sánh Content-Based vs. Collaborative Filtering ⭐⭐⭐
+│   ├── Dữ liệu phản hồi tường minh (Explicit) vs. Ngầm định (Implicit) ⭐⭐⭐
+│   └── Thách thức Khởi đầu nguội (Cold-Start Problem)  ⭐⭐⭐
+└── 3. Thuật toán Lọc cộng tác ALS trong PySpark        ⭐⭐⭐
+    ├── Phân rã ma trận (Matrix Factorization) & Không gian tiềm ẩn ⭐⭐⭐
+    ├── Cấu hình PySpark ALS (rank, maxIter, regParam)  ⭐⭐⭐
+    ├── Tạo danh sách gợi ý cá nhân hóa: recommendForAllUsers ⭐⭐⭐
+    └── Cấu hình chiến lược xử lý dữ liệu mới: coldStartStrategy='drop' ⭐⭐
+```
+
+---
+
+## Thuật toán 1: Phân cụm K-Means — Ý tưởng & Từng bước thực hiện trên Spark
+
+**Ý tưởng cốt lõi:**
+Gom $N$ khách hàng thành $K$ phân khúc sao cho các khách hàng trong cùng phân khúc có hành vi mua sắm gần nhau nhất theo khoảng cách Euclidean.
+
+**Từng bước thực hiện thuật toán K-Means trên Apache Spark:**
+
+1. **Bước 1 (Khởi tạo K-Means||):** Spark chọn $K$ trọng tâm ban đầu bằng thuật toán song song $K\text{-Means}\parallel$ (cải tiến từ K-Means++ để giảm số vòng lặp).
+2. **Bước 2 (Gán điểm phân tán):** Mỗi Executor tính khoảng cách từ các điểm trong phân vùng của mình đến $K$ trọng tâm và gán vào cụm gần nhất.
+3. **Bước 3 (Tổng hợp & Cập nhật):** Driver tổng hợp tổng tọa độ và số lượng điểm trong từng cụm qua phép toán `reduce`, tính lại tọa độ trọng tâm mới.
+4. **Bước 4 (Kiểm tra hội tụ):** Lặp lại bước 2–3 đến khi độ dịch chuyển trọng tâm nhỏ hơn ngưỡng $\epsilon$ hoặc hết `maxIter`.
+- Mã nguồn mẫu: `Chap07/Code/11_spark_kmeans_rfm.py`.
+
+---
+
+## Xác định số cụm tối ưu: Elbow Method & Silhouette Score
+
+Làm sao để biết doanh nghiệp nên chia khách hàng thành 3, 4 hay 5 phân khúc?
+
+**1. Phương pháp Điểm uốn (Elbow Method):**
+
+- Chạy K-Means với các giá trị $K$ từ 2 đến 10 và vẽ đồ thị tổng sai số WSSSE theo $K$.
+- Điểm mà tại đó tốc độ giảm của WSSSE chững lại rõ rệt (uốn khúc như khuỷu tay) chính là giá trị $K$ tối ưu.
+
+**2. Chỉ số Silhouette Score ($S \in [-1, 1]$):**
+
+- Đo lường độ tương đồng của một điểm với cụm của chính nó so với cụm lân cận.
+- $S \approx +1$: Điểm dữ liệu được phân vào cụm rất chuẩn xác và cách xa các cụm khác.
+- $S \approx 0$: Điểm dữ liệu nằm ngay tại ranh giới mong manh giữa hai cụm.
+- $S < 0$: Điểm dữ liệu bị gán nhầm cụm (phân cụm thất bại).
+
+---
+
+## Ứng dụng K-Means: Mô hình Phân khúc Khách hàng RFM
+
+Mô hình kinh điển trong Marketing phân tích 3 chỉ số hành vi:
+
+1. **Recency ($R$):** Số ngày kể từ lần mua hàng gần nhất (Càng nhỏ $\to$ Càng tương tác tốt).
+2. **Frequency ($F$):** Tổng số lần mua hàng trong năm (Càng lớn $\to$ Càng trung thành).
+3. **Monetary ($M$):** Tổng số tiền đã chi tiêu (Càng lớn $\to$ Doanh thu càng cao).
+
+```python
+from pyspark.ml.clustering import KMeans
+from pyspark.ml.feature import VectorAssembler, StandardScaler
+
+assembler = VectorAssembler(inputCols=["recency", "frequency", "monetary"], outputCol="raw_rfm")
+scaler    = StandardScaler(inputCol="raw_rfm", outputCol="scaled_rfm", withStd=True, withMean=True)
+kmeans    = KMeans(featuresCol="scaled_rfm", k=3, seed=42)
+```
+
+---
+
+## Diễn giải ý nghĩa kinh doanh của 3 Cụm RFM
+
+| Cụm | Đặc trưng dữ liệu chuẩn | Nhãn kinh doanh | Chiến lược Marketing nhắm mục tiêu |
+| :--- | :--- | :--- | :--- |
+| **Cụm 0** | $R$ thấp (mới mua), $F$ rất cao, $M$ rất cao | **Khách hàng VIP / Hoàng gia** | Chăm sóc đặc quyền 1-1, quà tri ân sinh nhật, không cần giảm giá sâu |
+| **Cụm 1** | $R$ rất cao (lâu chưa mua), $F$ thấp, $M$ thấp | **Khách hàng Ngủ quên / Nguy cơ mất** | Gửi email "Chúng tôi nhớ bạn" kèm voucher giảm giá 30% kích hoạt lại |
+| **Cụm 2** | $R$ thấp (mới mua gần đây), $F$ thấp, $M$ vừa | **Khách hàng Mới tiềm năng** | Chuỗi tin nhắn hướng dẫn sử dụng sản phẩm, kích cầu mua lần 2 |
+
+---
+
+## Tổng quan về Hệ thống gợi ý (Recommender Systems)
+
+**Tại sao Hệ thống gợi ý là "Cỗ máy in tiền" của Big Data?**
+
+- 35% doanh số của Amazon đến từ các gợi ý liên quan ("Customers who bought this also bought...").
+- 75% thời lượng xem phim trên Netflix được kích hoạt từ thuật toán gợi ý trang chủ.
+- Giúp giải quyết bài toán "Quá tải thông tin" (Information Overload) khi sàn có hàng triệu sản phẩm.
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                 Hệ thống Gợi ý (Recommender)                │
+├──────────────────────────────┬──────────────────────────────┤
+│ 1. Content-Based Filtering   │ 2. Collaborative Filtering   │
+│ - Lọc theo thuộc tính item   │ - Lọc cộng tác hành vi User  │
+│ - Dựa trên Metadata sản phẩm │ - Phân rã ma trận User-Item  │
+└──────────────────────────────┴──────────────────────────────┘
+```
+
+---
+
+## So sánh: Content-Based vs. Collaborative Filtering
+
+| Tiêu chí | Content-Based Filtering | Collaborative Filtering |
+| :--- | :--- | :--- |
+| **Cơ chế gợi ý** | Khớp các đặc tính mô tả sản phẩm (thể loại, đạo diễn, thương hiệu) | Phân tích hành vi tương đồng giữa những người dùng có chung sở thích |
+| **Dữ liệu yêu cầu** | Hồ sơ thuộc tính chi tiết của sản phẩm (Metadata) | Chỉ cần ma trận tương tác User-Item (Ai đã mua/xem cái gì) |
+| **Khám phá mới** | Kém (Chỉ gợi ý các món tương tự món đã mua) | Rất tốt (Gợi ý được các món lạ mà nhóm cùng gu yêu thích) |
+| **Độc lập User** | Gợi ý độc lập, không cần cộng đồng | Phụ thuộc hoàn toàn vào hành vi của cộng đồng người dùng |
+
+> ⚠️ Analogy: Content-Based giống như nhân viên bán hàng khuyên: "Bạn vừa mua iPhone 15 thì nên mua thêm Ốp lưng iPhone 15"; Collaborative Filtering giống như câu chuyện: "Những người mua iPhone 15 cũng thường mua thêm Đồng hồ Apple Watch và Tai nghe AirPods".
+
+---
+
+## Phản hồi tường minh (Explicit) vs. Ngầm định (Implicit)
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│ 1. Explicit Feedback (Phản hồi Tường minh)                             │
+│    - Chấm sao 1-5, bấm Like / Dislike, viết bài đánh giá review        │
+│    - Đặc điểm: Chính xác nhưng cực kỳ hiếm (chỉ 1-2% người dùng làm)   │
+├────────────────────────────────────────────────────────────────────────┤
+│ 2. Implicit Feedback (Phản hồi Ngầm định)                              │
+│    - Lượt click, thời gian xem video, thao tác thêm vào giỏ hàng       │
+│    - Đặc điểm: Cực kỳ dồi dào, hệ thống tự động thu thập 24/7          │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+**Thực tế kinh doanh:** Các sàn thương mại điện tử hiện nay (Shopee, TikTok Shop) chủ yếu sử dụng **Implicit Feedback** vì mọi thao tác cuộn trang, dừng lại xem ảnh 3 giây đều được ghi nhận tự động vào Data Lake.
+
+---
+
+## Thuật toán 2: Phân rã Ma trận ALS — Ý tưởng & Công thức toán
+
+**Ý tưởng Matrix Factorization:**
+Xấp xỉ ma trận đánh giá khổng lồ $R_{M \times N}$ bằng tích của 2 ma trận nhân tố tiềm ẩn có kích thước nhỏ hơn rất nhiều:
+
+$$R \approx U \times V^T$$
+
+- $U$ ($M \times k$): Ma trận sở thích tiềm ẩn của $M$ người dùng.
+- $V$ ($N \times k$): Ma trận đặc tính tiềm ẩn của $N$ sản phẩm.
+- $k$ (`rank`): Số lượng nhân tố tiềm ẩn ($k \ll \min(M, N)$, thường chọn $k = 10 \sim 50$).
+
+**Hàm mục tiêu tối thiểu hóa (Loss Function có điều chuẩn L2):**
+$$\min_{U, V} \sum_{(u, i) \in R} \left( r_{ui} - u_u^T v_i \right)^2 + \lambda \left( \sum_u \|u_u\|^2 + \sum_i \|v_i\|^2 \right)$$
+
+- Mã nguồn mẫu: `Chap07/Code/12_spark_als_recommender.py`.
+
+---
+
+## Thuật toán 2: Phân rã Ma trận ALS — Từng bước thực hiện trên Spark
+
+```text
+[ 1. Khởi tạo ngẫu nhiên ma trận Item V ]
+                    │
+                    ▼
+[ 2. Cố định V: Giải bài toán bình phương tối thiểu tìm U ]
+                    │
+                    ▼
+[ 3. Cố định U: Giải bài toán bình phương tối thiểu tìm V ]
+                    │
+                    ▼
+[ 4. Kiểm tra hội tụ RMSE? ] ──(Chưa)──> Quay lại Bước 2
+                    │ (Đã hội tụ)
+                    ▼
+[ 5. Dự báo điểm số: r_hat_ui = u_u . v_i & Sinh Top-N gợi ý ]
+```
+
+**Tại sao gọi là "Alternating" (Xen kẽ)?**
+Khi cố định một ma trận, bài toán trở thành hồi quy tuyến tính bình phương tối thiểu (Least Squares) độc lập cho từng user/item, cho phép Spark giải song song hoàn hảo trên hàng nghìn Worker nodes!
+
+---
+
+## Cấu hình Mô hình ALS trong PySpark MLlib
+
+```python
+from pyspark.ml.recommendation import ALS
+
+als = ALS(
+    rank=10,                 # Số lượng nhân tố tiềm ẩn (Latent Factors k)
+    maxIter=15,              # Số vòng lặp tối ưu xen kẽ
+    regParam=0.1,            # Tham số điều chuẩn L2 chống Overfitting
+    userCol="userId",        # Cột mã định danh người dùng
+    itemCol="productId",     # Cột mã định danh sản phẩm
+    ratingCol="rating",      # Cột điểm đánh giá
+    coldStartStrategy="drop" # Bỏ qua user/item mới trong test để không bị lỗi NaN
+)
+
+model = als.fit(train_df)
+# Tự động xuất Top 3 gợi ý tốt nhất cho toàn bộ khách hàng
+top3_recs = model.recommendForAllUsers(3)
+```
+
+> ⚠️ Bắt buộc: Luôn đặt `coldStartStrategy="drop"` khi đánh giá mô hình với `RegressionEvaluator` để tránh trả về `NaN`!
+
+---
+
+## Thách thức Khởi đầu nguội (Cold-Start Problem) & Giải pháp
+
+**Vấn đề:** Khi một người dùng mới đăng ký tài khoản (chưa có lịch sử mua sắm) hoặc sản phẩm mới nhập kho (chưa có ai mua), mô hình ALS không thể tính toán vector tiềm ẩn.
+
+**3 Chiến lược xử lý Cold-Start trong doanh nghiệp:**
+
+1. **Khảo sát sở thích ban đầu (Onboarding Quiz):** Khi người dùng mở app lần đầu, hiển thị màn hình chọn 3 chủ đề yêu thích (như Spotify cho chọn ca sĩ yêu thích).
+2. **Gợi ý theo độ phổ biến (Popularity Ranking):** Tạm thời gợi ý danh sách Top 10 sản phẩm bán chạy nhất trong tuần hoặc sản phẩm đang có khuyến mãi lớn.
+3. **Mô hình Lai (Hybrid Recommender):** Dùng thông tin nhân khẩu học (Độ tuổi, Vị trí IP/GPS) và đặc tính sản phẩm (Content-Based) ban đầu, sau đó chuyển dần sang ALS khi đã tích lũy đủ dữ liệu tương tác.
+
+---
+
+## Tóm tắt nội dung bài học
+
+| Thuật toán / Khái niệm | Cơ chế hoạt động | File mã nguồn minh họa |
+| :--- | :--- | :--- |
+| **K-Means Clustering** | Phân cụm lặp dựa trên khoảng cách Euclidean | `Chap07/Code/11_spark_kmeans_rfm.py` |
+| **Silhouette Score** | Đo độ gắn kết nội bộ cụm và phân tách giữa các cụm | `Chap07/Code/11_spark_kmeans_rfm.py` |
+| **Collaborative Filtering** | Khớp sở thích của người dùng có hành vi tương đồng | `Chap07/Code/12_spark_als_recommender.py` |
+| **ALS Matrix Factorization** | Phân rã ma trận $R \approx U \times V^T$ xen kẽ | `Chap07/Code/12_spark_als_recommender.py` |
+| **Cold-Start Strategy** | Xử lý User mới / Item mới bằng Onboarding & Hybrid | Chiến lược 3 bước |
+
+---
+
+## Câu hỏi ôn tập trên lớp
+
+**Remember / Understand:**
+
+1. Trình bày sự khác nhau giữa Phản hồi tường minh (Explicit) và Phản hồi ngầm định (Implicit). Tại sao các ứng dụng video ngắn (TikTok/Reels) chủ yếu dùng Implicit?
+2. Tại sao tham số `coldStartStrategy="drop"` lại bắt buộc phải có khi đánh giá mô hình ALS trong PySpark?
+
+**Apply / Analyze:**
+
+3. *Tình huống phân khúc thị trường:* Sau khi chạy K-Means ($K=3$) trên dữ liệu RFM, bạn phát hiện ra một nhóm khách hàng có $R$ rất cao (hơn 180 ngày không mua), nhưng trước đó có $F$ và $M$ rất cao. Đây là nhóm khách hàng gì và bạn sẽ thiết kế chiến dịch tiếp thị nào để giữ chân họ?
+4. *Bài toán kiến trúc hệ thống:* Một sàn thương mại điện tử vừa nhập về 1,000 mẫu giày thể thao mới tinh chưa có bất kỳ lượt mua nào. Hãy đề xuất giải pháp kỹ thuật để sản phẩm mới này vẫn có cơ hội xuất hiện trong mục gợi ý của khách hàng phù hợp.
+
+---
+
+## Tổng kết Chương 7 & Định hướng Capstone Project
+
+**Tổng kết bức tranh Big Data AI (Chương 7):**
+
+1. **Buổi 18:** Nền tảng tư duy mô hình hóa & 7 Thuật toán học máy kinh điển (`01_` đến `07_`).
+2. **Buổi 19:** Hệ sinh thái MLOps Cloud & Cấu trúc dữ liệu phân tán Spark MLlib (`08_`).
+3. **Buổi 20:** Tự động hóa chu trình dự báo Phân loại & Hồi quy với Spark MLlib Pipeline (`09_`, `10_`).
+4. **Buổi 21:** Cá nhân hóa trải nghiệm với Phân cụm K-Means & Hệ thống gợi ý ALS (`11_`, `12_`).
+
+**Định hướng Đồ án Capstone Project:**
+
+- Vận dụng trọn vẹn chuỗi công nghệ: Thu thập dữ liệu $\to$ Lưu trữ HDFS $\to$ Tiền xử lý Spark SQL $\to$ Huấn luyện Spark ML Pipeline $\to$ Đánh giá & Trực quan hóa kết quả kinh doanh.
+
+---
+
+## Bài tập về nhà
+
+**File bài tập thực hành:** `Chap07/SinhVien/session-21-sv.qmd` (Phần 5 & Phần 6).
+
+**Thư mục mã nguồn mẫu:** `Chap07/Code/11_spark_kmeans_rfm.py` & `12_spark_als_recommender.py`.
+
+> Hoàn thành toàn bộ câu hỏi tự kiểm tra và sẵn sàng báo cáo đồ án Big Data môn học.

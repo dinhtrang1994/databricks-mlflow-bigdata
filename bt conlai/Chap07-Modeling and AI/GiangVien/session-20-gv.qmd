@@ -1,0 +1,150 @@
+---
+title: "Buổi 20 — Xây dựng Machine Learning Pipeline với Spark MLlib: Phân loại & Hồi quy | Kế hoạch Giảng viên"
+subtitle: "Big Data Modeling and AI"
+author: "Giảng viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# BUỔI 20: XÂY DỰNG MACHINE LEARNING PIPELINE VỚI SPARK MLLIB: PHÂN LOẠI & HỒI QUY
+## 📋 Kế hoạch Giảng viên
+
+> **Cấu trúc buổi học (180 phút):**
+> `Định hướng & Demo Spark Pipeline (~40 phút)` $\to$ `Thực hành Docker Lab: Xây dựng Churn Prediction Pipeline (~80 phút)` $\to$ `Kiểm tra Notebook & Vấn đáp (~60 phút)`
+
+---
+
+## 1. Chuẩn bị trước buổi học
+
+### Đọc bài nộp của SV
+
+- [ ] Kiểm tra báo cáo nộp bài của sinh viên trên hệ thống (ảnh chụp kết quả chạy đoạn code Starter Pipeline và phần trả lời 5 câu hỏi tự kiểm tra ở Phần 6).
+- [ ] Ghi nhận các lỗi code phổ biến: Quên gọi `fit()` trước khi `transform()`, truyền trực tiếp tên cột chuỗi vào mô hình mà không qua `VectorAssembler`, lỗi `handleInvalid` trong `StringIndexer`.
+- [ ] Phân loại mức độ thành thạo code PySpark của các nhóm để phân bổ thời gian hỗ trợ kỹ thuật trên lớp.
+
+### Chuẩn bị nội dung định hướng
+
+- [ ] Chuẩn bị **6–8 slide** tóm tắt:
+  - So sánh quy trình: Lập trình ML rời rạc vs. Đóng gói Spark ML Pipeline.
+  - Vòng đời: `DataFrame` $\to$ `Estimator.fit()` $\to$ `PipelineModel` (Transformer) $\to$ `transform()` $\to$ `Predictions`.
+  - Giải thích các công cụ Feature Engineering: `StringIndexer`, `OneHotEncoder`, `VectorAssembler`, `StandardScaler`.
+  - Cách đọc các chỉ số đánh giá: ROC-AUC, Precision/Recall, RMSE, R-squared ($R^2$).
+
+### Chuẩn bị kiểm tra
+
+- [ ] Cung cấp tệp dữ liệu thực hành lớn: `telecom_customer_churn_large.csv` (khoảng 50,000 dòng) trên môi trường HDFS/Docker của lớp.
+- [ ] Chuẩn bị kịch bản đố code nhanh: Yêu cầu sinh viên thay đổi thuật toán trong Pipeline từ `LogisticRegression` sang `RandomForestClassifier` hoặc `GBTClassifier` và so sánh AUC.
+
+---
+
+## 2. CLOs buổi này
+
+| CLO | Nội dung | Mức Bloom | SV phải chứng minh được |
+| :--- | :--- | :--- | :--- |
+| **CLO 3** | Thiết kế và thực thi Machine Learning Pipeline phân tán trên PySpark để huấn luyện mô hình Phân loại và Hồi quy. | Understand / Apply / Evaluate | Viết được code PySpark hoàn chỉnh gồm các stage Feature Engineering; Khởi tạo và khớp `Pipeline(stages=[...])`; Xuất được bảng dự báo xác suất và tính toán chỉ số ROC-AUC / RMSE. |
+
+---
+
+## 3. Kế hoạch chi tiết trên lớp (180 phút)
+
+---
+
+### ⏱️ GIAI ĐOẠN 1 — Định hướng & Demo Spark Pipeline (40 phút)
+*GV chủ động — SV lắng nghe và quan sát*
+
+**1. Giải đáp nhanh hiểu lầm kỹ thuật phổ biến (15 phút)**
+
+- **Hiểu lầm 1: "Có thể đưa nhiều cột riêng rẽ trực tiếp vào thuật toán Spark MLlib".**
+  - *GV giải thích:* Không giống như thư viện Scikit-learn (nhận ma trận numpy 2 chiều), Spark MLlib bắt buộc tất cả các biến độc lập phải được gói gọn vào duy nhất một cột kiểu `Vector` (thường đặt tên là `features`) thông qua `VectorAssembler`.
+- **Hiểu lầm 2: "Tại sao `Pipeline` sau khi `fit()` lại biến thành một `PipelineModel`?".**
+  - *GV giải thích:* `Pipeline` là một bản vẽ thiết kế (Estimator); khi nhận dữ liệu để học, nó tạo ra một dây chuyền hoàn chỉnh `PipelineModel` (Transformer). Dây chuyền này có thể được lưu xuống đĩa (`model.save()`) và mang sang hệ thống khác để dự báo dữ liệu mới ngay lập tức.
+
+**2. Live Demo của Giảng viên (25 phút)**
+
+- Mở Jupyter Notebook trên cụm Docker Spark của lớp.
+- Demo luồng chạy từ tệp CSV thô $\to$ `StringIndexer` $\to$ `VectorAssembler` $\to$ `StandardScaler` $\to$ `LogisticRegression` $\to$ `BinaryClassificationEvaluator`.
+- Trực tiếp thay đổi một siêu tham số (Hyperparameter) như `regParam` hoặc `maxIter` và cho SV quan sát sự thay đổi của chỉ số ROC-AUC.
+
+---
+
+### ⏱️ GIAI ĐOẠN 2 — Thực hành Docker Lab: Xây dựng Churn Prediction Pipeline (80 phút)
+*SV thực hành theo nhóm — GV quan sát và hỗ trợ*
+
+**Bài toán thực hành:**
+*Một nhà mạng viễn thông cung cấp tập dữ liệu 50,000 khách hàng với các thông tin: Thời gian sử dụng dịch vụ (Tenure), Loại hợp đồng (Month-to-month, One year, Two year), Hình thức thanh toán, Cước phí hàng tháng, Tổng cước đã trả, và Nhãn Churn (0: Ở lại, 1: Rời mạng).*
+
+- **Phân nhóm:** Chia lớp thành các nhóm 3–4 SV.
+- **Yêu cầu thực hành:**
+  1. Phân chia tập dữ liệu thành `train_df` (80%) và `test_df` (20%) bằng lệnh `randomSplit([0.8, 0.2], seed=42)`.
+  2. Xây dựng một `Pipeline` hoàn chỉnh bao gồm xử lý chuỗi phân loại, gom vector đặc trưng, và chuẩn hóa thang đo.
+  3. Huấn luyện mô hình `LogisticRegression` trên `train_df` và đánh giá trên `test_df`.
+  4. **Thử thách nâng cao:** Thử thay thế bằng `RandomForestClassifier(numTrees=20, maxDepth=5)` và so sánh xem mô hình nào mang lại ROC-AUC cao hơn.
+  5. Xuất danh sách 10 khách hàng có xác suất rời mạng cao nhất (`probability` của nhãn 1 cao nhất) để bàn giao cho phòng Marketing.
+- **Vai trò của GV:** Đi từng bàn hướng dẫn các nhóm debug lỗi thiếu bộ nhớ hoặc lỗi không tương thích kiểu dữ liệu.
+
+---
+
+### ⏱️ GIAI ĐOẠN 3 — Kiểm tra Notebook & Vấn đáp (60 phút)
+*Đánh giá năng lực thực tế của Sinh viên*
+
+**1. Kiểm tra Notebook trực tiếp tại bàn (30 phút)**
+
+- GV gọi ngẫu nhiên 4 nhóm lên máy chiếu:
+  - Đại diện nhóm trình bày cấu trúc các stage trong Pipeline.
+  - Chạy lại lệnh dự báo và in ra chỉ số ROC-AUC trước mặt GV.
+  - Giải thích ý nghĩa của tham số `weightCol` hoặc `threshold` trong thực tế kinh doanh.
+
+**2. Bộ câu hỏi vấn đáp sâu (30 phút)**
+
+- GV đặt câu hỏi chất vấn để kiểm tra mức độ hiểu bản chất (xem Mục 4).
+
+---
+
+## 4. Bộ câu hỏi vấn đáp sâu & Tiêu chí đánh giá
+
+### Câu hỏi vấn đáp của Giảng viên
+
+1. **Câu hỏi về Data Leakage trong Pipeline:**
+   > *"Tại sao ta phải đưa `StandardScaler` vào bên trong `Pipeline` rồi gọi `pipeline.fit(train_df)` thay vì tính toán giá trị trung bình (Mean) và độ lệch chuẩn (Std) trên toàn bộ tập dữ liệu trước khi chia train/test?"*
+
+   - *Đáp án kỳ vọng:* Nếu chuẩn hóa trên toàn bộ dữ liệu trước khi chia, thông tin thống kê của tập Test (tập dữ liệu tương lai mà mô hình chưa được phép biết) đã bị rò rỉ vào tập Train. Điều này dẫn đến kết quả đánh giá trên tập Test bị lạc quan tếu (quá cao so với thực tế). Đưa vào Pipeline đảm bảo scaler chỉ học thống kê từ tập Train và áp dụng phép biến đổi đó sang tập Test.
+
+2. **Câu hỏi về Ứng dụng Xác suất Dự báo trong Marketing:**
+   > *"Mô hình Logistic Regression xuất ra cột `probability` dạng vector `[P(0), P(1)]`. Nếu ngân sách marketing chỉ đủ để tặng quà tri ân cho 1,000 khách hàng trong số 100,000 khách hàng, bạn sẽ dùng cột xác suất này để lọc ra danh sách khách hàng như thế nào thay vì chỉ nhìn vào cột `prediction` (0 hoặc 1) mặc định?"*
+
+   - *Đáp án kỳ vọng:* Cột `prediction` mặc định phân loại nhãn 1 khi xác suất $P(1) \ge 0.5$. Tuy nhiên với ngân sách hạn hẹp, ta sắp xếp (sort) toàn bộ bảng dữ liệu theo $P(1)$ giảm dần và lấy đúng top 1,000 khách hàng có xác suất rời mạng cao nhất (ví dụ $P(1) \ge 0.82$) để tối ưu hóa chi phí chiến dịch.
+
+3. **Câu hỏi về Đánh giá Mô hình Hồi quy (RMSE vs. MAE):**
+   > *"Khi đánh giá mô hình dự báo doanh số bán hàng bằng `RegressionEvaluator`, sự khác nhau giữa RMSE và MAE là gì? Khi nào RMSE phạt nặng hơn các sai số dự báo lớn?"*
+
+   - *Đáp án kỳ vọng:* MAE tính trung bình độ lệch tuyệt đối (tất cả sai số đều được đối xử bình đẳng). RMSE bình phương các sai số trước khi lấy căn bậc hai, do đó nó phạt rất nặng các điểm dự báo sai lệch lớn (Outliers). Trong kinh doanh, nếu sai số lớn gây tổn thất cấp số nhân (như hết hàng tồn kho mùa Tết), RMSE là chỉ số đáng tin cậy hơn.
+
+---
+
+## 5. Các sai lầm phổ biến của sinh viên và cách chữa
+
+1. **Sai lầm:** Quên chia tập dữ liệu và đánh giá mô hình trực tiếp trên chính tập dữ liệu đã dùng để huấn luyện (`train_df`).
+   - *Cách chữa:* Giải thích quy tắc vàng trong Machine Learning: Đánh giá trên tập huấn luyện giống như cho học sinh thi lại đúng đề ôn tập đã có đáp án — điểm luôn cao nhưng không đo lường được khả năng thực tế.
+2. **Sai lầm:** Sinh viên nghĩ rằng `VectorAssembler` tự động chuyển đổi chuỗi chữ thành số.
+   - *Cách chữa:* Nhấn mạnh: `VectorAssembler` chỉ nhận các cột số thực; các cột văn bản bắt buộc phải đi qua `StringIndexer` hoặc `OneHotEncoder` trước.
+
+---
+
+## 6. Tổng kết & Giao nhiệm vụ buổi tới
+
+- **Tóm lược buổi 20:** Hoàn thành kỹ năng cốt lõi nhất của Big Data AI: Tự động hóa toàn bộ quy trình từ dữ liệu thô sang mô hình dự báo phân loại và hồi quy với Spark MLlib Pipeline.
+- **Giao nhiệm vụ Buổi 21:**
+  1. Đọc trước file `session-21-sv.qmd`.
+  2. Tìm hiểu thuật toán Phân cụm K-Means và cách xác định số cụm tối ưu $K$ (Elbow Method & Silhouette Score).
+  3. Tìm hiểu nguyên lý Hệ thống gợi ý sản phẩm sử dụng thuật toán Lọc cộng tác (Collaborative Filtering với PySpark ALS).

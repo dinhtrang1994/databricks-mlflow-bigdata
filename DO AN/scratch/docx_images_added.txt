@@ -1,0 +1,6 @@
+Line 967:         '03_Bao_Cao_Tieu_Luan/images/hinh_3_1_chart_shipping_mode_delay.png',
+Line 1282:         '03_Bao_Cao_Tieu_Luan/images/hinh_4_1_feature_importances.png',
+Line 1298:         '03_Bao_Cao_Tieu_Luan/images/dashboard_tab1_ai_prediction.png',
+Line 1306:         '03_Bao_Cao_Tieu_Luan/images/dashboard_tab2_gold_table.png',
+Line 1319:         '03_Bao_Cao_Tieu_Luan/images/dashboard_tab4_analytics_charts.png',
+Line 1327:         '03_Bao_Cao_Tieu_Luan/images/dashboard_tab5_strategies.png',

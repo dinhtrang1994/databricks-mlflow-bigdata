@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi" xml:lang="vi"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sinh viên">
+
+<title>Buổi 23 — Hệ thống Business Intelligence &amp; Thiết kế Dashboard quản trị với Power BI (Sinh viên)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="session-23-sv_files/libs/clipboard/clipboard.min.js"></script>
+<script src="session-23-sv_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="session-23-sv_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="session-23-sv_files/libs/quarto-html/popper.min.js"></script>
+<script src="session-23-sv_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="session-23-sv_files/libs/quarto-html/anchor.min.js"></script>
+<link href="session-23-sv_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="session-23-sv_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="session-23-sv_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="session-23-sv_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="session-23-sv_files/libs/bootstrap/bootstrap-e69b4b4f7a8b2912a7811e8a28ad5ccc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#phần-1-thông-tin-chung" id="toc-phần-1-thông-tin-chung" class="nav-link active" data-scroll-target="#phần-1-thông-tin-chung"><span class="header-section-number">1</span> Phần 1: Thông tin chung</a></li>
+  <li><a href="#phần-2-cấu-trúc-tri-thức-cốt-lõi" id="toc-phần-2-cấu-trúc-tri-thức-cốt-lõi" class="nav-link" data-scroll-target="#phần-2-cấu-trúc-tri-thức-cốt-lõi"><span class="header-section-number">2</span> Phần 2: Cấu trúc tri thức cốt lõi</a></li>
+  <li><a href="#hướng-dẫn-tự-học-chi-tiết" id="toc-hướng-dẫn-tự-học-chi-tiết" class="nav-link" data-scroll-target="#hướng-dẫn-tự-học-chi-tiết"><span class="header-section-number">3</span> Hướng dẫn tự học chi tiết</a>
+  <ul class="collapse">
+  <li><a href="#khái-niệm-1-kiến-trúc-power-bi-luồng-xử-lý-dữ-liệu-chuẩn-data-workflow" id="toc-khái-niệm-1-kiến-trúc-power-bi-luồng-xử-lý-dữ-liệu-chuẩn-data-workflow" class="nav-link" data-scroll-target="#khái-niệm-1-kiến-trúc-power-bi-luồng-xử-lý-dữ-liệu-chuẩn-data-workflow"><span class="header-section-number">3.0.1</span> Khái niệm 1: Kiến trúc Power BI &amp; Luồng xử lý dữ liệu chuẩn (Data Workflow) ⭐⭐⭐</a></li>
+  <li><a href="#khái-niệm-2-các-khối-cấu-thành-cốt-lõi-building-blocks-report-vs.-dashboard" id="toc-khái-niệm-2-các-khối-cấu-thành-cốt-lõi-building-blocks-report-vs.-dashboard" class="nav-link" data-scroll-target="#khái-niệm-2-các-khối-cấu-thành-cốt-lõi-building-blocks-report-vs.-dashboard"><span class="header-section-number">3.0.2</span> Khái niệm 2: Các khối cấu thành cốt lõi (Building Blocks): Report vs.&nbsp;Dashboard ⭐⭐⭐</a></li>
+  <li><a href="#khái-niệm-3-công-thức-dax-calculated-column-vs.-measure-so-sánh-power-bi-vs.-tableau" id="toc-khái-niệm-3-công-thức-dax-calculated-column-vs.-measure-so-sánh-power-bi-vs.-tableau" class="nav-link" data-scroll-target="#khái-niệm-3-công-thức-dax-calculated-column-vs.-measure-so-sánh-power-bi-vs.-tableau"><span class="header-section-number">3.0.3</span> Khái niệm 3: Công thức DAX (Calculated Column vs.&nbsp;Measure) &amp; So sánh Power BI vs.&nbsp;Tableau ⭐⭐⭐</a></li>
+  </ul></li>
+  <li><a href="#phần-4-tài-nguyên-học-tập-chi-tiết" id="toc-phần-4-tài-nguyên-học-tập-chi-tiết" class="nav-link" data-scroll-target="#phần-4-tài-nguyên-học-tập-chi-tiết"><span class="header-section-number">4</span> Phần 4: Tài nguyên học tập chi tiết</a>
+  <ul class="collapse">
+  <li><a href="#video-bài-giảng-trực-tiếp-bắt-buộc-xem-trước-khi-lên-lớp" id="toc-video-bài-giảng-trực-tiếp-bắt-buộc-xem-trước-khi-lên-lớp" class="nav-link" data-scroll-target="#video-bài-giảng-trực-tiếp-bắt-buộc-xem-trước-khi-lên-lớp"><span class="header-section-number">4.0.1</span> Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)</a></li>
+  <li><a href="#tài-liệu-tham-khảo-học-liệu-mở-miễn-phí" id="toc-tài-liệu-tham-khảo-học-liệu-mở-miễn-phí" class="nav-link" data-scroll-target="#tài-liệu-tham-khảo-học-liệu-mở-miễn-phí"><span class="header-section-number">4.0.2</span> Tài liệu tham khảo học liệu mở (Miễn phí)</a></li>
+  </ul></li>
+  <li><a href="#phần-5-bài-tập-thực-hành-nhỏ-với-ai" id="toc-phần-5-bài-tập-thực-hành-nhỏ-với-ai" class="nav-link" data-scroll-target="#phần-5-bài-tập-thực-hành-nhỏ-với-ai"><span class="header-section-number">5</span> Phần 5: Bài tập thực hành nhỏ với AI</a></li>
+  <li><a href="#phần-6-bộ-câu-hỏi-tự-kiểm-tra" id="toc-phần-6-bộ-câu-hỏi-tự-kiểm-tra" class="nav-link" data-scroll-target="#phần-6-bộ-câu-hỏi-tự-kiểm-tra"><span class="header-section-number">6</span> Phần 6: Bộ câu hỏi tự kiểm tra</a></li>
+  <li><a href="#phần-7-yêu-cầu-ghi-chép-và-nộp-bài" id="toc-phần-7-yêu-cầu-ghi-chép-và-nộp-bài" class="nav-link" data-scroll-target="#phần-7-yêu-cầu-ghi-chép-và-nộp-bài"><span class="header-section-number">7</span> Phần 7: Yêu cầu ghi chép và nộp bài</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="../session-23-sv.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Buổi 23 — Hệ thống Business Intelligence &amp; Thiết kế Dashboard quản trị với Power BI (Sinh viên)</h1>
+<p class="subtitle lead">Big Data Analytics &amp; AI — Chương trình Samsung Innovation Campus (SIC)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Sinh viên </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">19 tháng 10, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="phần-1-thông-tin-chung" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Phần 1: Thông tin chung</h1>
+<p><strong>Mục tiêu học tập:</strong></p>
+<ol type="1">
+<li>(CLO 3) Giải thích được định nghĩa, kiến trúc tổng thể và các dịch vụ cấu thành của hệ sinh thái Microsoft Power BI (Power BI Desktop, Power BI Service, Power BI Mobile).</li>
+<li>(CLO 3) Nắm vững quy trình luồng dữ liệu chuẩn (Data &amp; Process Workflow) trong Power BI: Từ kết nối đa nguồn dữ liệu (Get Data), tiền xử lý và chuyển đổi dữ liệu (Power Query), mô hình hóa quan hệ dữ liệu (Data Modeling), viết biểu thức đo lường DAX cơ bản, đến xuất bản chia sẻ trên đám mây.</li>
+<li>(CLO 3) Phân biệt rành mạch các khối chức năng cấu thành (Building Blocks) của Power BI: Visualizations, Datasets, Reports, Dashboards và Tiles; phân biệt được sự khác nhau căn bản giữa một “Report” (báo cáo phân tích nhiều trang) và một “Dashboard” (bảng điều khiển tổng hợp 1 trang cho lãnh đạo).</li>
+<li>(CLO 4) Ứng dụng tư duy kể chuyện bằng dữ liệu (Data Storytelling) để thiết kế bảng điều khiển trực quan hỗ trợ ban giám đốc ra quyết định điều hành; hiểu cách nhúng script R/Python để mở rộng phân tích nâng cao.</li>
+<li>(CLO 4) So sánh toàn diện ưu và nhược điểm (trade-off) giữa Microsoft Power BI và Tableau dưới góc độ nhà quản lý doanh nghiệp (chi phí bản quyền, khả năng tích hợp hệ sinh thái Microsoft Office 365, tốc độ xử lý dữ liệu lớn và đường cong học tập).</li>
+</ol>
+<p><strong>Thời gian tự học ước tính:</strong> ~5.0 giờ</p>
+<p><strong>Hình thức kiểm tra trên lớp:</strong> Thuyết minh sơ đồ luồng dữ liệu BI (Data to Dashboard) + So sánh trade-off giải pháp chọn Power BI vs.&nbsp;Tableau cho bài toán thực tế của doanh nghiệp + Mini-case thiết kế bố cục Dashboard tài chính/bán hàng.</p>
+<hr>
+</section>
+<section id="phần-2-cấu-trúc-tri-thức-cốt-lõi" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Phần 2: Cấu trúc tri thức cốt lõi</h1>
+<pre class="text"><code>Hệ thống Business Intelligence &amp; Microsoft Power BI
+├── 1. Tổng quan &amp; Kiến trúc hệ sinh thái Power BI  ⭐⭐⭐
+│   ├── Business Intelligence (BI) là gì? Tại sao BI là 'bộ não' điều hành doanh nghiệp?  ⭐⭐⭐
+│   ├── Bộ ba dịch vụ: Power BI Desktop, Power BI Service (Cloud) &amp; Power BI Mobile  ⭐⭐⭐
+│   ├── Khả năng kết nối dữ liệu đa nguồn (Excel, SQL Server, Big Data Spark, Web API)  ⭐⭐
+│   └── Quy trình luồng dữ liệu chuẩn 5 bước (Data and Process Workflow)  ⭐⭐⭐
+├── 2. Các khối chức năng cấu thành cốt lõi (Building Blocks)  ⭐⭐⭐
+│   ├── Visualizations (Các dạng biểu đồ và thẻ hiển thị chỉ số KPI)  ⭐⭐⭐
+│   ├── Datasets (Tập dữ liệu đã làm sạch &amp; Mô hình quan hệ Star Schema)  ⭐⭐⭐
+│   ├── Reports vs. Dashboards (Báo cáo chi tiết đa trang vs. Bảng điều khiển lãnh đạo 1 trang)  ⭐⭐⭐
+│   └── Tiles (Các ô thông tin độc lập được ghim từ báo cáo lên Dashboard)  ⭐⭐
+├── 3. Mở rộng tính toán với DAX Formulas &amp; R/Python Scripts  ⭐⭐⭐
+│   ├── Công thức DAX (Data Analysis Expressions): Calculated Column vs. Measure  ⭐⭐⭐
+│   └── Nhúng script Python / R vào Power BI để phân tích thống kê và vẽ biểu đồ nâng cao  ⭐⭐
+└── 4. Đánh giá &amp; So sánh giải pháp: Power BI vs. Tableau  ⭐⭐⭐
+    ├── So sánh chi phí bản quyền &amp; Tổng chi phí sở hữu (TCO)  ⭐⭐⭐
+    ├── Mức độ tích hợp hệ sinh thái doanh nghiệp (Microsoft 365 vs. Salesforce)  ⭐⭐⭐
+    ├── Khả năng xử lý dữ liệu lớn &amp; Trải nghiệm trực quan hóa (Ease of use)  ⭐⭐⭐
+    └── Khung ra quyết định lựa chọn công cụ BI cho doanh nghiệp vừa và nhỏ (SMEs) vs. Tập đoàn lớn  ⭐⭐</code></pre>
+<p><em>⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm</em></p>
+<hr>
+</section>
+<section id="hướng-dẫn-tự-học-chi-tiết" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Hướng dẫn tự học chi tiết</h1>
+<p>Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước bắt buộc.</p>
+<hr>
+<section id="khái-niệm-1-kiến-trúc-power-bi-luồng-xử-lý-dữ-liệu-chuẩn-data-workflow" class="level3" data-number="3.0.1">
+<h3 data-number="3.0.1" class="anchored" data-anchor-id="khái-niệm-1-kiến-trúc-power-bi-luồng-xử-lý-dữ-liệu-chuẩn-data-workflow"><span class="header-section-number">3.0.1</span> Khái niệm 1: Kiến trúc Power BI &amp; Luồng xử lý dữ liệu chuẩn (Data Workflow) ⭐⭐⭐</h3>
+<ol type="1">
+<li><p><strong>Bước 1: Hình dung ban đầu (Định nghĩa &amp; Ẩn dụ)</strong></p>
+<ul>
+<li><p>Xem video: <em>What is Power BI?</em> (Microsoft Power BI) và <em>Power BI for Data Analytics - Full Course for Beginners</em> (Luke Barousse) (link ở Phần 4).</p></li>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Hãy giải thích hệ thống Business Intelligence (BI) và công cụ Microsoft Power BI là gì bằng hình ảnh một ‘nhà máy chế biến thực phẩm’ hoặc một ‘tổng hành dinh chỉ huy quân sự’. Phân biệt rõ vai trò của Power BI Desktop (nhà xưởng chế tạo của kỹ sư phân tích) và Power BI Service (phòng trưng bày trên mây cho ban giám đốc thưởng thức) bằng ngôn ngữ kinh tế dễ hiểu.”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 2: Đào sâu bản chất &amp; Khởi nguồn</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Tại sao các doanh nghiệp không dùng tiếp Microsoft Excel mà phải đầu tư hàng tỷ đồng chuyển sang giải pháp Power BI? Phân tích 3 điểm khác biệt cốt lõi nhất giữa một bảng tính Excel và một hệ thống Power BI (về dung lượng dữ liệu tối đa, tính năng tự động cập nhật dữ liệu tự động theo lịch - Scheduled Refresh, và cơ chế bảo mật phân quyền theo dòng - Row-level Security).”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 3: Ứng dụng &amp; Thực tế (bối cảnh doanh nghiệp Việt Nam)</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+“Hãy mô tả một quy trình luồng dữ liệu 5 bước thực tế tại một chuỗi bán lẻ tại Việt Nam (như Thế Giới Di Động hoặc FPT Shop) khi ứng dụng Power BI:
+<ol type="1">
+<li>Kết nối dữ liệu từ máy tính tiền POS và cơ sở dữ liệu bán hàng.</li>
+<li>Chuyển đổi dữ liệu bằng Power Query.</li>
+<li>Mô hình hóa dữ liệu (Data Modeling).</li>
+<li>Thiết kế báo cáo trực quan.</li>
+<li>Xuất bản lên Power BI Service để Tổng giám đốc xem Dashboard trên điện thoại di động mỗi sáng lúc 7:00.”</li>
+</ol>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 4: Giới hạn &amp; Điểm mù</strong> ← <strong>BẮT BUỘC — KHÔNG ĐƯỢC BỎ</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Điểm yếu và giới hạn lớn nhất của Power BI là gì? Hãy đưa ra 1 tình huống cụ thể trong kinh doanh khi doanh nghiệp có dữ liệu giao dịch khổng lồ (hàng trăm triệu dòng mỗi ngày từ Big Data) mà việc tải trực tiếp toàn bộ dữ liệu vào bộ nhớ RAM của Power BI (chế độ Import mode) sẽ bị sập hệ thống hoặc chạy chậm như rùa, và khi đó doanh nghiệp bắt buộc phải chuyển sang chế độ DirectQuery hoặc kết nối qua Azure Synapse / Databricks như thế nào?”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 5: Thực hành &amp; Tự kiểm tra (AI làm giám khảo)</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Đóng vai người phỏng vấn vị trí Chuyên viên Phân tích Dữ liệu BI (BI Analyst). Hãy hỏi tôi: ‘Khi nào nên dùng chế độ Import Mode và khi nào bắt buộc phải dùng DirectQuery trong Power BI? Hãy phân tích ưu và nhược điểm về tốc độ, chi phí và tính cập nhật thời gian thực của hai chế độ này’. Hãy chờ tôi trả lời rồi chấm điểm câu trả lời của tôi.”</p>
+</blockquote></li>
+</ul></li>
+</ol>
+<hr>
+</section>
+<section id="khái-niệm-2-các-khối-cấu-thành-cốt-lõi-building-blocks-report-vs.-dashboard" class="level3" data-number="3.0.2">
+<h3 data-number="3.0.2" class="anchored" data-anchor-id="khái-niệm-2-các-khối-cấu-thành-cốt-lõi-building-blocks-report-vs.-dashboard"><span class="header-section-number">3.0.2</span> Khái niệm 2: Các khối cấu thành cốt lõi (Building Blocks): Report vs.&nbsp;Dashboard ⭐⭐⭐</h3>
+<ol type="1">
+<li><p><strong>Bước 1: Hình dung ban đầu (Định nghĩa &amp; Ẩn dụ)</strong></p>
+<ul>
+<li><p>Xem video: <em>Power BI Beginner Tutorial</em> (Learn Skills Daily) (link ở Phần 4).</p></li>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Hãy giải thích sự khác nhau căn bản giữa một ‘Report’ (Báo cáo) và một ‘Dashboard’ (Bảng điều khiển) trong Power BI bằng hình ảnh táp-lô hiển thị tốc độ trên xe ô tô và một cuốn sách hướng dẫn kỹ thuật chi tiết của chiếc xe đó. Tại sao rất nhiều người đi làm thường đánh đồng hai khái niệm này với nhau?”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 2: Đào sâu bản chất &amp; Khởi nguồn</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Lập bảng đối chiếu chi tiết giữa Power BI Report và Power BI Dashboard theo các tiêu chí: Số trang tối đa, Nơi tạo (Desktop hay Service), Số lượng Dataset nguồn kết nối vào, Khả năng tương tác lọc chéo (Cross-filtering), và Mục đích sử dụng của đối tượng xem (Lãnh đạo cấp cao vs.&nbsp;Chuyên viên tác nghiệp).”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 3: Ứng dụng &amp; Thực tế (bối cảnh điều hành)</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Một Giám đốc Vận hành chuỗi giao nhận hàng nhanh (như GHTK hoặc Viettel Post) chỉ có 2 phút để nắm bắt tình hình hoạt động mỗi buổi sáng. Hãy thiết kế một bảng điều khiển Dashboard 1 trang duy nhất gồm 4 ô thông tin (Tiles) quan trọng nhất giúp vị giám đốc này biết ngay hệ thống có đang gặp khủng hoảng giao chậm hay quá tải kho không.”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 4: Giới hạn &amp; Điểm mù</strong> ← <strong>BẮT BUỘC — KHÔNG ĐƯỢC BỎ</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Điểm mù lớn nhất khi thiết kế Dashboard kinh doanh là gì? Tại sao việc nhồi nhét quá nhiều chỉ số (hơn 10 biểu đồ chen chúc trên 1 trang Dashboard) lại biến Dashboard thành một ‘bãi rác thông tin’ và khiến ban giám đốc không thể đưa ra bất kỳ quyết định nào? Nguyên tắc thiết kế ‘Golden Triangle’ hoặc quy tắc ‘5-second rule’ trong thiết kế Dashboard giải quyết vấn đề này ra sao?”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 5: Thực hành &amp; Tự kiểm tra (AI làm giám khảo)</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Đóng vai Trưởng phòng Phân tích Dữ liệu đang duyệt thiết kế báo cáo của nhân viên. Hãy đưa ra một bản phác thảo Dashboard gồm 8 biểu đồ và yêu cầu tôi chỉ ra 3 biểu đồ thừa thãi cần loại bỏ để tối ưu hóa khả năng ra quyết định của Tổng giám đốc. Đừng đưa đáp án trước — hãy phản biện lựa chọn của tôi.”</p>
+</blockquote></li>
+</ul></li>
+</ol>
+<hr>
+</section>
+<section id="khái-niệm-3-công-thức-dax-calculated-column-vs.-measure-so-sánh-power-bi-vs.-tableau" class="level3" data-number="3.0.3">
+<h3 data-number="3.0.3" class="anchored" data-anchor-id="khái-niệm-3-công-thức-dax-calculated-column-vs.-measure-so-sánh-power-bi-vs.-tableau"><span class="header-section-number">3.0.3</span> Khái niệm 3: Công thức DAX (Calculated Column vs.&nbsp;Measure) &amp; So sánh Power BI vs.&nbsp;Tableau ⭐⭐⭐</h3>
+<ol type="1">
+<li><p><strong>Bước 1: Hình dung ban đầu (Định nghĩa &amp; Ẩn dụ)</strong></p>
+<ul>
+<li><p>Xem video: <em>Tableau vs Power BI: Why Power BI Is Taking Over</em> (Data with Baraa) (link ở Phần 4).</p></li>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Hãy giải thích sự khác nhau cốt lõi giữa Cột tính toán (Calculated Column) và Thước đo động (Measure) trong ngôn ngữ DAX của Power BI bằng một ví dụ thực tế trong kinh doanh bán hàng. Ví dụ: Tại sao tính Tỷ suất lợi nhuận gộp (Profit Margin %) bằng Calculated Column ở từng dòng rồi lấy trung bình cộng lại là một sai lầm toán học tai hại, mà bắt buộc phải dùng Measure?”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 2: Đào sâu bản chất &amp; Khởi nguồn</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Bản chất của khái niệm Ngữ cảnh bộ lọc (Filter Context) và Ngữ cảnh dòng (Row Context) trong DAX là gì? Tại sao Measure lại không tiêu tốn dung lượng bộ nhớ lưu trữ ổ đĩa mà chỉ tính toán tức thời (on-the-fly) khi người dùng bấm vào biểu đồ?”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 3: Ứng dụng &amp; Thực tế (bối cảnh chọn công cụ)</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Một tập đoàn bán lẻ tại Việt Nam đang phân vân giữa việc mua bản quyền Microsoft Power BI Pro (khoảng 10 USD/người dùng/tháng) và Tableau Creator/Viewer (khoảng 75 USD và 15 USD/người dùng/tháng). Hãy đóng vai một chuyên gia tư vấn công nghệ độc lập, phân tích xem trong trường hợp nào họ nên chọn Power BI và trong trường hợp nào họ nên chọn Tableau.”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 4: Giới hạn &amp; Điểm mù</strong> ← <strong>BẮT BUỘC — KHÔNG ĐƯỢC BỎ</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+<p>“Điểm yếu chí mạng của ngôn ngữ DAX trong Power BI là gì? Tại sao các chuyên viên kinh tế học DAX thường cảm thấy rất dễ ở 2 tuần đầu tiên nhưng lại rơi vào ‘vực thẳm tuyệt vọng’ khi phải viết các hàm Time Intelligence phức tạp (như tính doanh thu lũy kế cùng kỳ năm trước YTD, YoY)? Giải pháp thực tế của doanh nghiệp để giải quyết bài toán này là gì?”</p>
+</blockquote></li>
+</ul></li>
+<li><p><strong>Bước 5: Thực hành &amp; Tự kiểm tra (AI làm giám khảo)</strong></p>
+<ul>
+<li><p>Prompt AI:</p>
+<blockquote class="blockquote">
+“Đóng vai Giám đốc Công nghệ (CTO). Hãy đặt cho tôi 2 câu hỏi hóc búa:
+<ol type="1">
+<li>Viết công thức DAX tính tổng doanh thu <code>Total Sales = SUM(...)</code> và giải thích tại sao không nên kéo thả trực tiếp cột số tiền vào biểu đồ mà luôn phải tạo Measure riêng.</li>
+<li>Doanh nghiệp tôi đã mua trọn gói bản quyền Microsoft 365 E5 (đã có sẵn Power BI Pro). Có lý do xác đáng nào để tôi phải chi thêm tiền mua thêm Tableau không? Hãy chờ tôi trả lời rồi nhận xét chi tiết.”</li>
+</ol>
+</blockquote></li>
+</ul></li>
+</ol>
+<hr>
+</section>
+</section>
+<section id="phần-4-tài-nguyên-học-tập-chi-tiết" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Phần 4: Tài nguyên học tập chi tiết</h1>
+<section id="video-bài-giảng-trực-tiếp-bắt-buộc-xem-trước-khi-lên-lớp" class="level3" data-number="4.0.1">
+<h3 data-number="4.0.1" class="anchored" data-anchor-id="video-bài-giảng-trực-tiếp-bắt-buộc-xem-trước-khi-lên-lớp"><span class="header-section-number">4.0.1</span> Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)</h3>
+<ol type="1">
+<li><strong>Tổng quan về Microsoft Power BI từ chính hãng</strong>
+<ul>
+<li>Video: <em>What is Power BI?</em> (Microsoft Power BI)</li>
+<li>Link: https://www.youtube.com/watch?v=yKTSLffVGbk</li>
+<li>Trọng tâm: Hiểu bức tranh tổng thể về cách Power BI biến dữ liệu rời rạc thành bảng điều khiển thông minh tương tác cao.</li>
+</ul></li>
+<li><strong>Khóa học toàn diện Power BI cho người mới bắt đầu</strong>
+<ul>
+<li>Video: <em>Power BI for Data Analytics - Full Course for Beginners</em> (Luke Barousse)</li>
+<li>Link: https://www.youtube.com/watch?v=FwjaHCVNBWA</li>
+<li>Video bổ trợ: <em>Power BI Beginner Tutorial</em> (Learn Skills Daily)</li>
+<li>Link: https://www.youtube.com/watch?v=fnA-_iDV_LY</li>
+<li>Trọng tâm: Thực hành từng bước từ Get Data, Power Query, tạo Model quan hệ đến kéo thả biểu đồ báo cáo hoàn chỉnh.</li>
+</ul></li>
+<li><strong>So sánh chuyên sâu Power BI và Tableau</strong>
+<ul>
+<li>Video: <em>Tableau vs Power BI: Why Power BI Is Taking Over</em> (Data with Baraa)</li>
+<li>Link: https://www.youtube.com/watch?v=C9hO1kbSI98</li>
+<li>Trọng tâm: Phân tích khách quan về tính năng, giá cả bản quyền, mức độ thịnh hành và xu hướng tuyển dụng trên thị trường.</li>
+</ul></li>
+</ol>
+</section>
+<section id="tài-liệu-tham-khảo-học-liệu-mở-miễn-phí" class="level3" data-number="4.0.2">
+<h3 data-number="4.0.2" class="anchored" data-anchor-id="tài-liệu-tham-khảo-học-liệu-mở-miễn-phí"><span class="header-section-number">4.0.2</span> Tài liệu tham khảo học liệu mở (Miễn phí)</h3>
+<ul>
+<li>Microsoft Learn: <em>Power BI Learning Path &amp; Documentation</em> — <a href="https://learn.microsoft.com/en-us/power-bi/">https://learn.microsoft.com/en-us/power-bi/</a></li>
+<li>DAX Guide by SQLBI: <em>DAX Functions Reference Guide</em> — <a href="https://dax.guide/">https://dax.guide/</a></li>
+<li>Gartner Research: <em>Magic Quadrant for Analytics and Business Intelligence Platforms</em> — <a href="https://www.gartner.com/en/documents/">https://www.gartner.com/en/documents/</a></li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="phần-5-bài-tập-thực-hành-nhỏ-với-ai" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Phần 5: Bài tập thực hành nhỏ với AI</h1>
+<p>Hãy sao chép 3 prompt sau vào ChatGPT/Gemini/Claude để thực hành:</p>
+<ol type="1">
+<li><p><strong>Prompt 1: Phân biệt Calculated Column và Measure trong bài toán kinh tế (Áp dụng)</strong></p>
+<blockquote class="blockquote">
+“Tôi có bảng dữ liệu bán hàng <code>Sales</code> gồm các cột: <code>Quantity</code> (Số lượng), <code>UnitPrice</code> (Đơn giá), <code>UnitCost</code> (Giá vốn). Hãy giúp tôi phân tích:
+<ol type="1">
+<li>Để tính <code>Revenue</code> (Doanh thu của từng dòng đơn hàng), tôi nên tạo Calculated Column hay Measure? Viết công thức DAX tương ứng.</li>
+<li>Để tính <code>Total Profit Margin %</code> (Tỷ suất lợi nhuận gộp toàn công ty), tại sao nếu tôi tạo Calculated Column <code>[Profit] / [Revenue]</code> ở từng dòng rồi lấy hàm Average thì kết quả sẽ SAI BẢN CHẤT KINH TẾ?</li>
+<li>Hãy viết công thức Measure chuẩn bằng DAX sử dụng hàm <code>DIVIDE</code>, <code>SUM</code> để tính đúng tỷ suất lợi nhuận gộp.”</li>
+</ol>
+</blockquote></li>
+<li><p><strong>Prompt 2: Thiết kế kiến trúc Dashboard quản trị bán lẻ (Thiết kế)</strong></p>
+<blockquote class="blockquote">
+“Chuỗi siêu thị thực phẩm sạch gồm 50 cửa hàng trên toàn quốc muốn xây dựng một Bảng điều khiển quản trị (Executive Dashboard) trên Power BI cho Tổng giám đốc điều hành. Hãy đóng vai Chuyên gia Tư vấn BI cao cấp:
+<ol type="1">
+<li>Đề xuất bố cục trực quan cho 1 trang Dashboard theo quy tắc F-pattern (từ trên xuống dưới, từ trái sang phải).</li>
+<li>Liệt kê chính xác 4 thẻ chỉ số KPI cốt lõi ở hàng trên cùng (Card visuals).</li>
+<li>Lựa chọn 3 biểu đồ chính ở khu vực trung tâm để hiển thị: Xu hướng doanh số theo tháng, Top 5 nhóm ngành hàng bán chạy nhất, và Bản đồ nhiệt (Filled map) doanh số theo tỉnh thành.</li>
+<li>Đề xuất 2 bộ lọc cắt (Slicers) quan trọng nhất để lãnh đạo có thể bấm xem nhanh dữ liệu.”</li>
+</ol>
+</blockquote></li>
+<li><p><strong>Prompt 3: Phản biện bài toán lựa chọn công nghệ cho Giám đốc Tài chính (Phản biện / Challenge)</strong></p>
+<blockquote class="blockquote">
+“Một công ty sản xuất đồ gia dụng có 300 nhân viên văn phòng. Giám đốc Công nghệ (CIO) đề xuất chi 1,5 tỷ đồng để mua bản quyền Tableau Server vì khen Tableau vẽ biểu đồ tùy biến đẹp hơn. Giám đốc Tài chính (CFO) phản đối và muốn dùng Power BI vì công ty đã có sẵn gói Microsoft 365, chi phí chỉ bằng 1/3. Đóng vai một chuyên gia tư vấn phản biện độc lập, hãy viết bài phân tích 3 trang lập luận:
+<ol type="1">
+<li>Phân tích tổng chi phí sở hữu (TCO) trong 3 năm giữa 2 lựa chọn.</li>
+<li>Đánh giá tính khả thi trong việc kết nối dữ liệu và kỹ năng sử dụng của đội ngũ nhân viên kế toán, kinh doanh hiện tại.</li>
+<li>Đưa ra phán quyết cuối cùng: Ai đúng, ai sai, và giải pháp trung hòa hợp lý nhất là gì?”</li>
+</ol>
+</blockquote></li>
+</ol>
+<hr>
+</section>
+<section id="phần-6-bộ-câu-hỏi-tự-kiểm-tra" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Phần 6: Bộ câu hỏi tự kiểm tra</h1>
+<p>Sau khi hoàn thành tự học, hãy tự trả lời 5 câu hỏi sau mà không nhìn tài liệu:</p>
+<ol type="1">
+<li><strong>(R/U)</strong> Nêu và giải thích ngắn gọn vai trò của 5 khối chức năng cấu thành (Building Blocks) trong hệ thống Microsoft Power BI: Visualizations, Datasets, Reports, Dashboards và Tiles.</li>
+<li><strong>(R/U)</strong> Phân biệt điểm khác nhau cơ bản giữa Power BI Desktop (bản cài đặt trên máy) và Power BI Service (bản đám mây trên web). Chức năng nào chỉ có thể thực hiện trên Desktop, và chức năng nào chỉ có thể thực hiện trên Service?</li>
+<li><strong>(Ap)</strong> Một cửa hàng bán lẻ có bảng dữ liệu <code>DonHang</code> gồm 100.000 dòng. Bạn muốn tính chỉ số: <em>Giá trị đơn hàng trung bình (Average Order Value - AOV)</em>. Hãy viết công thức DAX dạng Measure để tính chỉ số này dựa trên tổng doanh thu và tổng số lượng đơn hàng duy nhất.</li>
+<li><strong>(Ap)</strong> Trình bày các bước thiết lập một bộ lọc tương tác chéo (Cross-filtering) trên Power BI Report để khi người dùng nhấp chuột vào cột “Khu vực miền Bắc” trên biểu đồ cột thì biểu đồ tròn cơ cấu ngành hàng tự động lọc số liệu tương ứng của riêng miền Bắc.</li>
+<li><strong>(An/Ev)</strong> Dưới góc độ quản trị doanh nghiệp, hãy phân tích sự đánh đổi (trade-off) giữa hai chế độ nạp dữ liệu: <strong>Import Mode</strong> (tải toàn bộ dữ liệu vào bộ nhớ nén VertiPaq) và <strong>DirectQuery</strong> (truy vấn trực tiếp về cơ sở dữ liệu gốc Big Data mỗi khi tương tác). Khi nào thì một giám đốc công nghệ bắt buộc phải từ bỏ tốc độ vượt trội của Import Mode để chuyển sang DirectQuery?</li>
+</ol>
+<hr>
+</section>
+<section id="phần-7-yêu-cầu-ghi-chép-và-nộp-bài" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Phần 7: Yêu cầu ghi chép và nộp bài</h1>
+<ul>
+<li><strong>Hình thức nộp:</strong> File Markdown (<code>session-23-baocao.md</code>) hoặc file PDF xuất từ Quarto.</li>
+<li><strong>Nội dung bắt buộc:</strong>
+<ol type="1">
+<li>Câu trả lời chi tiết cho 5 câu hỏi ở <strong>Phần 6</strong>.</li>
+<li>Báo cáo phản hồi khi bạn thực hiện <strong>Prompt 1 và Prompt 2</strong> ở Phần 5.</li>
+<li>Bản phác thảo (vẽ tay hoặc tạo trên Power BI) bố cục 1 trang Dashboard quản trị cho bài toán kinh doanh mà bạn tự chọn.</li>
+</ol></li>
+<li><strong>Thời hạn nộp:</strong> Trước 22:00 ngày hôm trước buổi học chính thức.</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

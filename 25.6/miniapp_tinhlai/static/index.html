@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Cụ Tính Lãi Gửi Ngân Hàng | tinhlai.hoiai.net</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-money-bill-trend-up"></i>
+                <span>TÍNH LÃI NGÂN HÀNG</span>
+            </div>
+            <p class="subtitle">Tính toán lãi đơn, lãi kép thông minh & trực quan hóa biểu đồ</p>
+        </header>
+
+        <main class="grid-layout">
+            <!-- Left Panel: Inputs -->
+            <section class="card input-card">
+                <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Thông số gửi tiết kiệm</h2>
+                
+                <form id="calc-form" onsubmit="event.preventDefault(); calculateInterest();">
+                    <!-- Method of compound (Highlight Red) -->
+                    <div class="form-group highlight-red">
+                        <label for="interest-method"><i class="fa-solid fa-calculator"></i> Phương pháp tính lãi</label>
+                        <select id="interest-method" class="form-select custom-select-red" onchange="toggleMethodFields()">
+                            <option value="lai_don">Lãi Đơn (Simple Interest)</option>
+                            <option value="lai_kep" selected>Lãi Kép (Compound Interest)</option>
+                        </select>
+                    </div>
+
+                    <!-- Principal amount -->
+                    <div class="form-group">
+                        <label for="principal-input"><i class="fa-solid fa-wallet"></i> Số tiền gửi ban đầu (VND)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="principal-input" placeholder="Ví dụ: 100,000,000" required>
+                            <span class="input-addon">₫</span>
+                        </div>
+                        <span id="principal-formatted" class="formatted-preview">0 ₫</span>
+                    </div>
+
+                    <!-- Compound Frequency (m) -->
+                    <div class="form-group" id="compound-frequency-group">
+                        <label for="compound-frequency"><i class="fa-solid fa-arrows-spin"></i> Kỳ hạn ghép lãi (m)</label>
+                        <select id="compound-frequency" class="form-select">
+                            <option value="365">Hằng ngày (365 lần/năm)</option>
+                            <option value="52">Hằng tuần (52 lần/năm)</option>
+                            <option value="12" selected>Hằng tháng (12 lần/năm)</option>
+                            <option value="4">Hằng quý (4 lần/năm)</option>
+                            <option value="2">Nửa năm (2 lần/năm)</option>
+                            <option value="1">Hằng năm (1 lần/năm)</option>
+                        </select>
+                    </div>
+
+                    <!-- Interest rate -->
+                    <div class="form-group">
+                        <label for="interest-rate"><i class="fa-solid fa-percent"></i> Lãi suất gửi (% / năm)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="interest-rate" step="0.01" min="0" max="100" placeholder="Ví dụ: 6.5" required>
+                            <span class="input-addon">%</span>
+                        </div>
+                    </div>
+
+                    <!-- Duration & Unit -->
+                    <div class="form-group">
+                        <label for="duration-input"><i class="fa-solid fa-calendar-days"></i> Kì hạn gửi tiền</label>
+                        <div class="duration-row">
+                            <input type="number" id="duration-input" min="1" placeholder="Thời gian" required>
+                            <select id="duration-unit" class="form-select">
+                                <option value="tuan">Tuần</option>
+                                <option value="thang" selected>Tháng</option>
+                                <option value="quy">Quý</option>
+                                <option value="nam">Năm</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-calculate">
+                        <span>Tính Kết Quả</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Panel: Results & Visualization -->
+            <div class="result-layout">
+                <!-- Summary Card -->
+                <section class="card result-card" id="result-summary-card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-pie"></i> Kết quả dự kiến</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">Số tiền gốc</span>
+                            <span class="stat-value" id="res-principal">0 ₫</span>
+                        </div>
+                        <div class="stat-box accent-box">
+                            <span class="stat-label">Tiền lãi nhận được</span>
+                            <span class="stat-value text-green" id="res-interest">0 ₫</span>
+                        </div>
+                        <div class="stat-box total-box">
+                            <span class="stat-label">Tổng số tiền nhận được</span>
+                            <span class="stat-value" id="res-total">0 ₫</span>
+                        </div>
+                    </div>
+
+                    <div class="formula-box">
+                        <span class="formula-title"><i class="fa-solid fa-code"></i> Công thức áp dụng:</span>
+                        <div id="applied-formula" class="formula-latex">A = P(1 + r/m)^(mt)</div>
+                        <p id="formula-desc" class="formula-details">Lãi kép tính theo kỳ hạn ghép lãi.</p>
+                    </div>
+                </section>
+
+                <!-- Chart Card -->
+                <section class="card chart-card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Biểu đồ tăng trưởng tài sản</h2>
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Detailed Table -->
+        <section class="card table-card">
+            <h2 class="card-title"><i class="fa-solid fa-table-list"></i> Bảng phân bổ lãi chi tiết theo thời gian</h2>
+            <div class="table-responsive">
+                <table id="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Kỳ thứ</th>
+                            <th>Số tiền gốc đầu kỳ</th>
+                            <th>Lãi phát sinh</th>
+                            <th>Số dư cuối kỳ</th>
+                            <th>Lãi lũy kế</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #a0aec0; padding: 2rem;">Vui lòng điền thông số và bấm tính toán để hiển thị lịch phân bổ lãi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 - Công Cụ Tính Lãi Gửi Tiết Kiệm Ngân Hàng. Được lưu trữ tại <a href="https://tinhlai.hoiai.net" target="_blank">tinhlai.hoiai.net</a></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

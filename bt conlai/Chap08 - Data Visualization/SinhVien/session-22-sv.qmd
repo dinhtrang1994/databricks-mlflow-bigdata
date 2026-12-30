@@ -1,0 +1,268 @@
+---
+title: "Buổi 22 — Nền tảng trực quan hóa dữ liệu kinh doanh & Giao diện phân tích Big Data (Sinh viên)"
+subtitle: "Big Data Analytics & AI — Chương trình Samsung Innovation Campus (SIC)"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 1) Giải thích được mục đích cốt lõi và lợi ích của trực quan hóa dữ liệu trong kinh doanh; phân biệt được ranh giới giữa Hình thức thẩm mỹ (Form) và Chức năng truyền tải thông tin (Function); phân tích được vị thế của các công cụ trực quan hóa theo ma trận Gartner Magic Quadrant.
+2. (CLO 1) Lựa chọn chuẩn xác dạng biểu đồ (Right Visualizations) phù hợp với từng bản chất biến số kinh tế (phân phối, xu hướng thời gian, so sánh danh mục, cơ cấu tỷ trọng, mối quan hệ tương quan); tránh được các sai lầm kinh điển dẫn dắt sai lệch số liệu (Misleading Charts).
+3. (CLO 2) Trình bày được kiến trúc, vai trò của Apache Hue như một giao diện đồ họa (Web GUI) tập trung giúp người dùng kinh doanh truy vấn dữ liệu lớn trên Apache Hive và Cloudera Impala mà không cần thao tác qua dòng lệnh Linux phức tạp.
+4. (CLO 2) Sử dụng thành thạo môi trường Jupyter Notebook để tương tác với dữ liệu, ghi chép phân tích kết hợp giữa mã lệnh Python, định dạng văn bản Markdown và hiển thị biểu đồ phân tích trực quan.
+
+**Thời gian tự học ước tính:** ~4.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Vấn đáp cá nhân phân biệt "Chọn đúng biểu đồ cho tình huống kinh doanh" + Thực hành thao tác truy vấn giao diện Hue/Jupyter trên môi trường Docker.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Nền tảng Trực quan hóa Dữ liệu & Giao diện Big Data
+├── 1. Cơ sở trực quan hóa dữ liệu kinh doanh (Data Visualization Basics)  ⭐⭐⭐
+│   ├── Tại sao trực quan hóa dữ liệu là chìa khóa ra quyết định quản trị?  ⭐⭐⭐
+│   ├── Nguyên tắc lựa chọn biểu đồ phù hợp (The Right Visualizations)  ⭐⭐⭐
+│   ├── Cân bằng giữa Hình thức (Form) & Chức năng (Function)  ⭐⭐⭐
+│   ├── Nguyên tắc "FIRST: Hiểu rõ mục tiêu & Khán giả trước khi chọn màu sắc/công cụ"  ⭐⭐⭐
+│   └── Phân tích thị trường công cụ BI qua Gartner Magic Quadrant  ⭐⭐
+├── 2. Giao diện truy vấn phân tán với Apache Hue  ⭐⭐⭐
+│   ├── Apache Hue là gì? Vai trò Web GUI trong hệ sinh thái Hadoop  ⭐⭐⭐
+│   ├── Giao diện soạn thảo truy vấn (Hue Query Editor: Hive & Impala)  ⭐⭐⭐
+│   ├── Khám phá cấu trúc cơ sở dữ liệu (DB/Table Metadata & Invalidate metadata)  ⭐⭐
+│   └── Trực quan hóa kết quả truy vấn nhanh trên giao diện Hue  ⭐⭐
+└── 3. Sổ tay phân tích tương tác với Jupyter Notebook  ⭐⭐⭐
+    ├── Vai trò của Jupyter Notebook trong phân tích dữ liệu & khoa học dữ liệu  ⭐⭐⭐
+    ├── Cấu trúc tế bào (Code Cells vs. Markdown Cells)  ⭐⭐⭐
+    ├── Các phím tắt thông dụng (Command Mode vs. Edit Mode)  ⭐⭐
+    └── Luồng tương tác: Viết code -> Trực quan hóa đồ thị -> Lưu kết quả phân tích  ⭐⭐⭐
+```
+
+*⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm*
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước bắt buộc.
+
+---
+
+### Khái niệm 1: Nguyên tắc lựa chọn biểu đồ chuẩn xác (The Right Visualizations) & Form vs. Function ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *How to Choose the Best Chart for Your Data Visualization* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích tại sao trong kinh doanh, việc chọn sai biểu đồ lại nguy hiểm giống như việc bác sĩ đọc nhầm kết quả xét nghiệm bệnh nhân. Hãy dùng một phép ẩn dụ đời thường giải thích mối quan hệ giữa Hình thức (Form - biểu đồ đẹp mắt) và Chức năng (Function - tính rõ ràng, trung thực của thông tin) mà một sinh viên kinh tế chưa học lập trình có thể hiểu ngay."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao biểu đồ tròn (Pie Chart) với nhiều hơn 5 lát cắt bị coi là 'thảm họa' trong phân tích kinh doanh? Hãy phân tích bản chất sinh học về cách mắt người cảm nhận độ dài (thanh ngang/cột) so với cảm nhận diện tích/góc rẻ quạt. Khi nào thì biểu đồ thanh (Bar chart) vượt trội hoàn toàn so với biểu đồ tròn?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh doanh nghiệp Việt Nam)**
+
+   - Prompt AI:
+
+     > "Cho tôi 2 ví dụ thực tế tại các doanh nghiệp Việt Nam (ví dụ: chuỗi siêu thị WinCommerce hoặc ngân hàng Techcombank):
+     > 1. Một tình huống theo dõi biến động doanh thu theo tuần/tháng cần dùng biểu đồ đường (Line Chart).
+     > 2. Một tình huống đối chiếu cơ cấu chi phí marketing giữa các kênh (Facebook, TikTok, Google) cần dùng biểu đồ thanh xếp chồng (Stacked Bar Chart).
+     > Nếu dùng sai dạng biểu đồ thì Giám đốc Điều hành (CEO) sẽ đưa ra quyết định sai lầm ra sao?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm mù chí mạng của việc lạm dụng hiệu ứng 3D và màu sắc rực rỡ trong biểu đồ kinh doanh là gì? Hãy chỉ ra một tình huống cụ thể mà người làm phân tích dữ liệu cố tình cắt xén trục tung (Truncated Y-Axis) để 'thổi phồng' mức độ tăng trưởng doanh số của công ty, và giải thích tại sao hành vi đó lại vi phạm đạo đức nghề nghiệp phân tích dữ liệu."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai Giám đốc Tài chính (CFO) khó tính đang phỏng vấn tôi vào vị trí chuyên viên phân tích kinh doanh. Hãy đưa ra 3 tình huống dữ liệu kinh doanh cụ thể và ĐỐ TÔI: 'Em sẽ chọn loại biểu đồ nào để thuyết phục Hội đồng Quản trị? Tại sao không dùng biểu đồ khác?'. Đừng đưa ra gợi ý trước — hãy chờ tôi trả lời từng câu rồi nhận xét chi tiết."
+
+---
+
+### Khái niệm 2: Giao diện truy vấn Big Data tập trung với Apache Hue ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Hadoop Tutorial: Create a table in Hue* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích Apache Hue là gì bằng một ẩn dụ kinh doanh. Ví dụ: Hãy ví cụm máy chủ Hadoop/HDFS/Hive như một kho hàng tổng khổng lồ đầy máy móc phức tạp, và Apache Hue đóng vai trò như quầy lễ tân thông minh giúp nhân viên văn phòng gửi yêu cầu tra cứu hàng hóa dễ dàng như thế nào?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao người ta phải phát triển Apache Hue trong khi các kỹ sư dữ liệu đã có thể gõ lệnh SQL trực tiếp qua Terminal (Hive CLI hoặc Beeline)? Điểm khác biệt cốt lõi giữa việc truy vấn qua Hive (xử lý theo lô MapReduce/Tez) và truy vấn qua Impala (xử lý trên bộ nhớ thời gian thực) trên giao diện Hue là gì? Lệnh `INVALIDATE METADATA` dùng để giải quyết bài toán gì?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Big Data)**
+
+   - Prompt AI:
+
+     > "Trong một ngân hàng lớn hoặc công ty viễn thông có hàng ngàn nhân viên phân tích nghiệp vụ (Business Analysts) không thạo lệnh Linux, Apache Hue giải quyết bài toán phân quyền truy cập bảng dữ liệu và bảo mật dữ liệu khách hàng như thế nào? Cho ví dụ về một phiên làm việc thực tế của chuyên viên kinh doanh khi mở Hue để truy vấn bảng giao dịch khách hàng."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu và giới hạn lớn nhất của Apache Hue là gì? Hãy đưa ra 1 tình huống cụ thể trong vận hành dữ liệu lớn mà việc chạy một câu lệnh truy vấn SQL phức tạp qua giao diện Web của Hue sẽ gây tắc nghẽn tài nguyên trình duyệt hoặc làm treo phiên làm việc, và khi đó kỹ sư dữ liệu bắt buộc phải dùng công cụ nào khác?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai người phỏng vấn kỹ thuật hệ thống dữ liệu lớn. Hãy đặt cho tôi 2 câu hỏi tình huống: 
+     > 1. Khi tôi vừa dùng lệnh HDFS tải một file CSV mới vào thư mục bảng Hive từ bên ngoài, tại sao tôi chạy câu lệnh SELECT trên Hue Impala Editor lại chưa thấy dữ liệu mới? Tôi phải thực hiện thao tác gì trên Hue?
+     > 2. Giao diện Query Editor trên Hue có những tính năng hỗ trợ nào giúp người dùng tránh viết sai tên cột?
+     > Hãy chờ tôi trả lời rồi chấm điểm câu trả lời của tôi."
+
+---
+
+### Khái niệm 3: Sổ tay phân tích tương tác với Jupyter Notebook ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Jupyter Notebook Tutorial: Introduction, Setup, and Walkthrough* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích Jupyter Notebook là gì bằng hình ảnh một cuốn 'nhật ký nghiên cứu số' của một chuyên viên kinh doanh. Cuốn nhật ký này khác gì so với một file script Python (.py) đơn thuần và khác gì so với một bảng tính Microsoft Excel?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao Jupyter Notebook lại trở thành tiêu chuẩn vàng trong phân tích dữ liệu và khoa học dữ liệu hiện đại? Cơ chế phân chia thành từng 'Cell' (tế bào lệnh) độc lập giúp ích gì cho quy trình thử - sai (trial-and-error) khi khám phá dữ liệu lớn so với việc phải chạy lại toàn bộ một chương trình từ đầu?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh kinh doanh)**
+
+   - Prompt AI:
+
+     > "Một chuyên viên phân tích kinh doanh (BA) sử dụng kết hợp giữa Markdown cell (viết văn bản giải thích logic kinh tế) và Code cell (viết lệnh vẽ biểu đồ) trong Jupyter Notebook để trình bày báo cáo phân tích chiến dịch bán hàng cuối năm cho ban giám đốc như thế nào? Lợi thế của việc chia sẻ file `.ipynb` so với gửi file PDF tĩnh là gì?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm mù chí mạng của cơ chế thực thi Cell không theo thứ tự tuyến tính (Out-of-order execution) trong Jupyter Notebook là gì? Hãy mô tả một tình huống dở khóc dở cười khi một nhà phân tích chạy cell số 5 trước cell số 2, dẫn đến kết quả phân tích doanh số bị sai lệch hoàn toàn nhưng khi gửi cho sếp lại không phát hiện ra."
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai một chuyên gia đào tạo kỹ năng phân tích dữ liệu. Hãy đưa ra 3 bài tập ngắn kiểm tra phím tắt và kỹ năng sử dụng Jupyter Notebook:
+     > 1. Phím tắt chuyển đổi giữa Command Mode và Edit Mode, chuyển cell Code sang Markdown.
+     > 2. Phím tắt thêm cell ở trên/dưới và phím tắt chạy cell.
+     > 3. Cách khởi động lại Kernel (Restart Kernel) khi vòng lặp bị treo.
+     > Hãy yêu cầu tôi trả lời và nhận xét câu trả lời."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+### Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)
+
+1. **Storytelling & Nền tảng trực quan hóa dữ liệu**
+   - Video: *Storytelling with Data | Cole Nussbaumer Knaflic | Talks at Google*
+   - Link: https://www.youtube.com/watch?v=8EMW7io4rSI
+   - Trọng tâm: Hiểu cách loại bỏ sự lộn xộn (clutter), tập trung sự chú ý của người xem vào thông điệp kinh doanh cốt lõi.
+
+2. **Lựa chọn đúng loại biểu đồ cho dữ liệu kinh doanh**
+   - Video: *How to Choose the Best Chart for Your Data Visualization: Ask Yourself These 3 Key Questions* (Maven Analytics)
+   - Link: https://www.youtube.com/watch?v=fBgk_cNCnsk
+   - Trọng tâm: Nắm vững cây quyết định 4 nhánh: So sánh (Comparison), Cơ cấu (Composition), Phân phối (Distribution), và Mối quan hệ (Relationship).
+
+3. **Thao tác truy vấn và tạo bảng trên Apache Hue**
+   - Video: *Hadoop Tutorial - Create a table in Hue* (Hue Videos)
+   - Link: https://www.youtube.com/watch?v=YfCy854H4gs
+   - Video bổ trợ: *Hadoop Tutorial: Deploy the Spark server and calculate Pi in Hue* (Hue Videos)
+   - Link: https://www.youtube.com/watch?v=wU2QcCeBXCg
+   - Trọng tâm: Cách đăng nhập giao diện Hue, duyệt cây thư mục bảng Hive/Impala, viết câu lệnh SELECT và xuất kết quả.
+
+4. **Sử dụng Jupyter Notebook bài bản từ đầu**
+   - Video: *Jupyter Notebook Tutorial: Introduction, Setup, and Walkthrough* (Corey Schafer)
+   - Link: https://www.youtube.com/watch?v=HW29067qVWk
+   - Video bổ trợ: *Jupyter Notebook Complete Beginner Guide* (Rob Mulla)
+   - Link: https://www.youtube.com/watch?v=5pf0_bpNbkw
+   - Trọng tâm: Các thao tác phím tắt, Markdown formatting, trực quan hóa đồ thị Python và quản lý Kernel.
+
+### Tài liệu tham khảo học liệu mở (Miễn phí)
+
+- Cloudera Hue Documentation: *Apache Hue Querying Guide* — [https://gethue.com/](https://gethue.com/)
+- Jupyter Project Documentation: *Jupyter Notebook Users Guide* — [https://docs.jupyter.org/en/latest/](https://docs.jupyter.org/en/latest/)
+- Storytelling with Data Blog: *Chart Guide & Best Practices* — [https://www.storytellingwithdata.com/chart-guide](https://www.storytellingwithdata.com/chart-guide)
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI
+
+Hãy sao chép 3 prompt sau vào ChatGPT/Gemini/Claude để thực hành:
+
+1. **Prompt 1: Phân loại biểu đồ cho tình huống nghiệp vụ thực tế (Áp dụng)**
+
+   > "Tôi có 5 bài toán trực quan hóa số liệu tại một doanh nghiệp bán lẻ:
+   > 1. Theo dõi tốc độ tăng trưởng doanh số hàng ngày trong tháng khuyến mãi 11/11.
+   > 2. So sánh thị phần của 5 đối thủ cạnh tranh chính trên thị trường nước ngọt đóng chai.
+   > 3. Khảo sát phân phối độ tuổi của 10.000 khách hàng mua hàng trực tuyến (tập trung ở phân khúc tuổi nào nhiều nhất).
+   > 4. Đánh giá mối quan hệ tương quan giữa chi phí chiết khấu khuyến mãi (%) và tỷ lệ lợi nhuận ròng của từng dòng sản phẩm.
+   > 5. Hiển thị tỷ trọng đóng góp của 3 miền Bắc - Trung - Nam vào tổng doanh thu toàn quốc.
+   > Hãy giúp tôi lập bảng: Tên bài toán, Biểu đồ đề xuất nên dùng, Lý do chọn, và Loại biểu đồ TUYỆT ĐỐI KHÔNG NÊN DÙNG vì gây khó hiểu hoặc sai lệch."
+
+2. **Prompt 2: Thiết kế luồng truy vấn dữ liệu lớn trên Apache Hue (Thiết kế)**
+
+   > "Một công ty viễn thông lưu trữ hàng tỷ bản ghi cước gọi điện thoại trên Apache Hive. Ban giám đốc yêu cầu phòng kế hoạch kinh doanh lập báo cáo nhanh Top 10 khách hàng có cước phí chuyển vùng quốc tế (Roaming) cao nhất trong quý 3.
+   > Đóng vai chuyên viên phân tích dữ liệu:
+   > 1. Hãy mô tả quy trình từng bước thao tác trên giao diện Web của Apache Hue (chọn Database, mở Query Editor, chọn Hive hay Impala).
+   > 2. Viết câu lệnh SQL mẫu để tổng hợp doanh thu cước theo từng thuê bao và sắp xếp giảm dần.
+   > 3. Hướng dẫn cách dùng tính năng biểu đồ tích hợp sẵn (Built-in Charting) trên giao diện kết quả của Hue để hiển thị kết quả cho sếp xem ngay lập tức mà không cần xuất ra Excel."
+
+3. **Prompt 3: Bắt lỗi trực quan hóa sai lệch & Đạo đức dữ liệu (Phản biện / Challenge)**
+
+   > "Phòng Marketing vừa nộp lên một slide trình chiếu có 2 biểu đồ:
+   > - Biểu đồ 1: Biểu đồ cột so sánh doanh thu của công ty mình với đối thủ. Công ty mình đạt 105 tỷ, đối thủ đạt 100 tỷ, nhưng cột của công ty mình vẽ cao gấp 3 lần cột đối thủ do trục tung bắt đầu từ 98 tỷ thay vì bắt đầu từ 0.
+   > - Biểu đồ 2: Biểu đồ tròn 3D nghiêng hiển thị thị phần, trong đó lát cắt 20% nằm ở phía trước mắt người xem trông to hơn cả lát cắt 30% nằm phía sau.
+   > Đóng vai Giám đốc Điều hành nghiêm túc, hãy viết một đoạn nhận xét phản biện gay gắt chỉ ra lỗi ngụy tạo dữ liệu ở 2 biểu đồ trên và yêu cầu phòng marketing sửa đổi lại theo đúng nguyên tắc Form follows Function."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+Sau khi hoàn thành tự học, hãy tự trả lời 5 câu hỏi sau mà không nhìn tài liệu:
+
+1. **(R/U)** Giải thích nguyên tắc cốt lõi: *"Form follows Function"* (Hình thức phục vụ Chức năng) trong trực quan hóa dữ liệu kinh doanh. Đưa ra 1 ví dụ về một biểu đồ có hình thức cầu kỳ nhưng làm suy giảm chức năng truyền đạt thông tin.
+2. **(R/U)** Phân biệt vai trò của Apache Hue và Apache Hive trong hệ sinh thái Hadoop. Tại sao nói Hue không phải là nơi lưu trữ hay xử lý dữ liệu mà chỉ là tầng giao diện (Presentation Layer)?
+3. **(Ap)** Doanh nghiệp có tập dữ liệu gồm 12 tháng kinh doanh năm 2025 với 3 trường dữ liệu: `Tháng`, `Doanh số kế hoạch`, và `Doanh số thực tế`. Hãy đề xuất cách lựa chọn và kết hợp biểu đồ tối ưu nhất để người xem nhìn thấy ngay tháng nào vượt chỉ tiêu, tháng nào hụt chỉ tiêu.
+4. **(Ap)** Trong Jupyter Notebook, hãy viết cấu trúc định dạng Markdown chuẩn để tạo một bảng tóm tắt 3 cột: `Tên công cụ`, `Nhóm người dùng chính`, `Ưu điểm nổi bật` so sánh giữa Apache Hue và Jupyter Notebook.
+5. **(An/Ev)** Tại sao việc trục tung không bắt đầu từ số 0 (Zero-baseline) lại là điều cấm kỵ đối với Biểu đồ cột (Bar Chart) nhưng lại hoàn toàn được chấp nhận đối với Biểu đồ đường (Line Chart) theo dõi biến động giá vàng hoặc chỉ số chứng khoán VN-Index? Phân tích bản chất khác nhau về cách não bộ con người giải mã thông điệp thị giác từ hai loại biểu đồ này.
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Hình thức nộp:** File Markdown (`session-22-baocao.md`) hoặc file PDF xuất từ Quarto.
+- **Nội dung bắt buộc:**
+  1. Câu trả lời chi tiết cho 5 câu hỏi ở **Phần 6**.
+  2. Báo cáo phản hồi khi bạn thực hiện **Prompt 1 và Prompt 3** ở Phần 5.
+  3. Ghi chép ít nhất 1 bài học tâm đắc nhất về việc chọn biểu đồ kinh doanh và 1 câu hỏi thắc mắc muốn hỏi Giảng viên.
+- **Thời hạn nộp:** Trước 22:00 ngày hôm trước buổi học chính thức.

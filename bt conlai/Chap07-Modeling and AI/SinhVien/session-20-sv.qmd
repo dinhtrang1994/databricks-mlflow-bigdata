@@ -1,0 +1,304 @@
+---
+title: "Buổi 20 — Xây dựng Machine Learning Pipeline với Spark MLlib: Phân loại & Hồi quy trên Dữ liệu lớn (Sinh viên)"
+subtitle: "Big Data Modeling and AI"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 3) Hiểu và giải thích được cấu trúc của một Machine Learning Pipeline trong Spark MLlib, phân biệt rõ vai trò của các đối tượng cốt lõi: `DataFrame`, `Transformer` (`transform()`), `Estimator` (`fit()`), `Pipeline`, `PipelineModel` và `Evaluator`.
+2. (CLO 3) Thực hành thành thạo các bước tiền xử lý và trích xuất đặc trưng (Feature Engineering) trên dữ liệu lớn bằng PySpark: Mã hóa nhãn danh mục (`StringIndexer`, `OneHotEncoder`), gom cụm đặc trưng (`VectorAssembler`) và chuẩn hóa thang đo (`StandardScaler`).
+3. (CLO 3) Xây dựng và thực thi được một Pipeline hoàn chỉnh cho bài toán Phân loại (Classification: dự báo khách hàng rời mạng viễn thông - Churn Prediction) sử dụng `LogisticRegression` hoặc `RandomForestClassifier`.
+4. (CLO 3) Xây dựng và đánh giá được mô hình Hồi quy (Regression: dự báo doanh thu bán hàng) sử dụng `LinearRegression`, đánh giá hiệu năng mô hình qua các chỉ số RMSE, MAE, R² và ROC-AUC bằng `Evaluator`.
+
+**Thời gian tự học ước tính:** ~5.5 giờ
+
+**Hình thức kiểm tra trên lớp:** Demo trực tiếp trên Docker Jupyter Notebook: Chạy thành công đoạn code Spark ML Pipeline trên tập dữ liệu viễn thông/thương mại điện tử + Thuyết minh ý nghĩa kinh doanh của từng stage và giải thích chỉ số ROC-AUC.
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Spark MLlib Pipeline: Feature Engineering, Phân loại & Hồi quy
+├── 1. Kiến trúc Spark MLlib Pipeline  ⭐⭐⭐
+│   ├── Sự khác biệt giữa quy trình thủ công vs. Pipeline tự động hóa  ⭐⭐⭐
+│   ├── Bộ biến đổi dữ liệu: Transformer (nhận DataFrame -> xuất DataFrame mới)  ⭐⭐⭐
+│   ├── Bộ ước lượng thuật toán: Estimator (nhận DataFrame -> học ra Transformer/Model)  ⭐⭐⭐
+│   ├── Chuỗi Pipeline & Mô hình PipelineModel sau khi fit()  ⭐⭐⭐
+│   └── Lưu trữ (Save) và Tái nạp (Load) Pipeline trong môi trường Production  ⭐⭐
+├── 2. Kỹ nghệ đặc trưng (Feature Engineering) trong PySpark  ⭐⭐⭐
+│   ├── Xử lý biến phân loại: StringIndexer & OneHotEncoder  ⭐⭐⭐
+│   ├── Gom nhóm các cột đặc trưng thành Vector: VectorAssembler  ⭐⭐⭐
+│   ├── Chuẩn hóa độ đo số học: StandardScaler & MinMaxScaler  ⭐⭐⭐
+│   └── Xử lý văn bản (NLP cơ bản): Tokenizer, StopWordsRemover, Word2Vec  ⭐⭐
+├── 3. Mô hình Phân loại (Classification) trên Spark MLlib  ⭐⭐⭐
+│   ├── Khái niệm & Ứng dụng: Churn Prediction, Phê duyệt tín dụng, Lọc Spam  ⭐⭐⭐
+│   ├── Thuật toán: LogisticRegression, DecisionTreeClassifier, RandomForestClassifier  ⭐⭐⭐
+│   └── Đánh giá mô hình: BinaryClassificationEvaluator (ROC-AUC, PR-AUC)  ⭐⭐⭐
+└── 4. Mô hình Hồi quy (Regression) trên Spark MLlib  ⭐⭐⭐
+    ├── Khái niệm & Ứng dụng: Dự báo doanh thu, Dự báo giá bất động sản, Ước tính nhu cầu  ⭐⭐⭐
+    ├── Thuật toán: LinearRegression & RandomForestRegressor  ⭐⭐⭐
+    └── Đánh giá mô hình: RegressionEvaluator (RMSE, MSE, MAE, R-squared)  ⭐⭐⭐
+```
+
+*⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm*
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước.
+
+---
+
+### Khái niệm 1: Kiến trúc Spark ML Pipeline — Transformers & Estimators ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Apache Spark MLlib Pipeline Tutorial* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích sự khác biệt giữa Transformer (`transform()`), Estimator (`fit()`) và Pipeline trong Spark MLlib bằng hình ảnh một dây chuyền lắp ráp xe hơi tự động trong nhà máy VinFast. Đâu là các robot sơn/lắp kính (Transformer - chỉ biến đổi xe đi qua), đâu là người kỹ sư trưởng cần học quy trình chế tạo động cơ mới (Estimator - cần thời gian học từ dữ liệu để tạo ra mẫu chuẩn) và đâu là toàn bộ băng chuyền (Pipeline)?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao trong các hệ thống Big Data chuyên nghiệp, người ta bắt buộc phải đóng gói toàn bộ các bước từ tiền xử lý đến thuật toán học máy thành một Pipeline duy nhất thay vì thực hiện từng lệnh biến đổi thủ công rời rạc? Nếu không dùng Pipeline, rủi ro rò rỉ dữ liệu (Data Leakage) khi chuẩn hóa dữ liệu giữa tập Train và tập Test sẽ xảy ra như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Trong một hệ thống gợi ý tin tuyển dụng việc làm tại Việt Nam (như TopCV hay VietnamWorks), khi có 10,000 hồ sơ ứng viên mới nộp vào mỗi ngày, PipelineModel đã được lưu trước đó giúp hệ thống tự động xử lý hồ sơ mới và tính điểm phù hợp theo thời gian thực mà không cần huấn luyện lại từ đầu như thế nào?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu và sự cố phổ biến nhất khi triển khai Spark ML Pipeline là gì? Khi tập dữ liệu thực tế ngoài sản xuất xuất hiện một nhãn phân loại mới (Unseen label) chưa từng có trong tập huấn luyện (ví dụ: tỉnh thành mới hoặc danh mục hàng mới), `StringIndexer` trong Pipeline sẽ gặp lỗi gì và ta phải cấu hình tham số `handleInvalid` như thế nào để hệ thống không bị sập?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai chuyên gia lập trình PySpark. Hãy ĐỐ TÔI phân loại xem các lớp sau trong PySpark MLlib lớp nào là Transformer, lớp nào là Estimator:
+     > 1. `StringIndexer`
+     > 2. `VectorAssembler`
+     > 3. `StandardScaler`
+     > 4. `LogisticRegression`
+     > 5. `LogisticRegressionModel`
+     > Chờ tôi trả lời rồi đưa ra giải thích chi tiết."
+
+---
+
+### Khái niệm 2: Feature Engineering — StringIndexer, VectorAssembler & StandardScaler ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *PySpark Feature Engineering & Data Preprocessing* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích tại sao trong Spark MLlib, ta bắt buộc phải dùng `VectorAssembler` để gộp tất cả các cột đặc trưng riêng lẻ (như Tuổi, Thu nhập, Số năm kinh nghiệm) thành duy nhất một cột dạng Vector tên là `features` trước khi đưa vào thuật toán học máy? Hãy dùng một ví dụ đời thường về việc đóng gói hành lý lên máy bay."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Khi nào ta bắt buộc phải dùng `StandardScaler` (hoặc `MinMaxScaler`) để chuẩn hóa dữ liệu số? Giả sử trong tập dữ liệu có biến Thu nhập (dao động từ 5,000,000 đến 100,000,000 VNĐ) và biến Tuổi (dao động từ 18 đến 60 tuổi), nếu không chuẩn hóa thang đo thì thuật toán Linear Regression hoặc Logistic Regression sẽ bị thiên lệch nghiêm trọng như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Hãy viết cho tôi một đoạn mã PySpark ngắn gồm 4 dòng để biến đổi bảng dữ liệu khách hàng ngân hàng:
+     > - Dùng `StringIndexer` biến đổi cột 'City' (Hà Nội, TP.HCM, Đà Nẵng) thành 'city_idx'.
+     > - Dùng `VectorAssembler` gộp các cột ['Age', 'Income', 'city_idx'] thành cột 'features'.
+     > - Dùng `StandardScaler` chuẩn hóa cột 'features' thành 'scaled_features'.
+     > Giải thích từng tham số trong đoạn code."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Sai lầm nguy hiểm nhất khi áp dụng `StandardScaler` trong Spark MLlib là gì? Tại sao khi dữ liệu đầu vào là Sparse Vector (Vector thưa), nếu ta cấu hình `withMean=True` thì Spark sẽ cố gắng trừ giá trị trung bình cho tất cả các phần tử số 0, dẫn đến việc biến Sparse Vector thành Dense Vector và làm tràn bộ nhớ RAM (Out of Memory) trên toàn cụm máy chủ?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai người phỏng vấn. Hãy đưa ra một tình huống: Doanh nghiệp muốn dự đoán khả năng mua hàng dựa trên 3 biến số và 1 biến văn bản phân loại. Hãy ĐỐ TÔI viết thứ tự các stage cần đưa vào danh sách `Pipeline(stages=[...])` trong PySpark. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+### Khái niệm 3: Xây dựng & Đánh giá Mô hình Phân loại (Churn Prediction) & Hồi quy (Doanh số) ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *PySpark Classification & Evaluation Metrics* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích chỉ số ROC-AUC (Diện tích dưới đường cong ROC) và chỉ số RMSE (Căn bậc hai sai số bình phương trung bình) bằng ngôn ngữ kinh tế học dành cho một Giám đốc Tài chính muốn đo lường hiệu quả sinh lời của dự án AI."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Trong bài toán Dự báo khách hàng rời mạng viễn thông (Customer Churn), tại sao mô hình phân loại xác suất `LogisticRegression` cho phép phòng Chăm sóc khách hàng chủ động chọn nhóm khách hàng có nguy cơ rời mạng cao nhất (Top 5% rủi ro) để tặng voucher giữ chân?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Cho một bài toán thực tế: Một công ty chuỗi siêu thị tại Việt Nam muốn dự báo doanh số bán hàng (VNĐ) của từng cửa hàng vào dịp Tết Nguyên Đán dựa trên diện tích sàn, số lượng nhân viên và mật độ dân cư xung quanh. Hãy hướng dẫn cách thiết lập `LinearRegression` và `RegressionEvaluator` trong PySpark để tính chỉ số R-squared ($R^2$)."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Khi đánh giá mô hình Hồi quy tuyến tính trên dữ liệu lớn, chỉ số R-squared ($R^2$) cao (ví dụ 0.95) có đồng nghĩa với việc mô hình dự báo hoàn hảo trên thực tế hay không? Những rủi ro như Đa cộng tuyến (Multicollinearity) hoặc Nhiễu dữ liệu ngoại lai (Outliers) có thể phá hủy mô hình như thế nào?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai nhà tuyển dụng Data Scientist. Hãy đưa ra một bài toán ngắn và ĐỐ TÔI lựa chọn giữa `BinaryClassificationEvaluator` và `MulticlassClassificationEvaluator` trong PySpark cho bài toán chấm điểm tín dụng (3 mức: Rủi ro thấp, Rủi ro trung bình, Rủi ro cao). Chờ tôi trả lời rồi phân tích."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+### Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)
+
+1. **Kiến trúc Pipeline trong Spark MLlib**
+   - Video: *Apache Spark MLlib Machine Learning Pipeline Tutorial*
+   - Link: https://www.youtube.com/watch?v=yW6pT_OQo_g
+   - Trọng tâm: Nắm vững khái niệm Transformer, Estimator, PipelineModel và cơ chế nối chuỗi dữ liệu.
+
+2. **Thực hành Machine Learning với PySpark (Classification & Regression)**
+   - Video: *PySpark Machine Learning Full Tutorial*
+   - Link: https://www.youtube.com/watch?v=5A4nZgIu53E
+   - Trọng tâm: Hướng dẫn chi tiết từng bước viết code PySpark với `VectorAssembler`, `LogisticRegression` và `LinearRegression`.
+
+3. **Đánh giá Mô hình với ROC-AUC & Confusion Matrix**
+   - Video: *StatQuest: ROC and AUC Clearly Explained*
+   - Link: https://www.youtube.com/watch?v=4jRBRDbJemM
+   - Trọng tâm: Hiểu bản chất toán học và ý nghĩa kinh doanh của đường cong ROC và diện tích AUC.
+
+### Tài liệu tham khảo học liệu mở (Miễn phí)
+
+- Apache Spark MLlib Guide: *Extracting, transforming and selecting features* — [https://spark.apache.org/docs/latest/ml-features.html](https://spark.apache.org/docs/latest/ml-features.html)
+- Databricks Machine Learning Guide: *MLlib Programming Guide* — [https://docs.databricks.com/en/machine-learning/index.html](https://docs.databricks.com/en/machine-learning/index.html)
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI & Starter Code
+
+### Starter Code PySpark: Pipeline Dự báo Khách hàng rời mạng (Customer Churn)
+
+Hãy copy đoạn code sau vào môi trường Jupyter Notebook (chạy trên Docker Spark của lớp) để quan sát kết quả:
+
+```python
+from pyspark.sql import SparkSession
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import StringIndexer, VectorAssembler, StandardScaler
+from pyspark.ml.classification import LogisticRegression
+from pyspark.ml.evaluation import BinaryClassificationEvaluator
+
+# 1. Khởi tạo Spark Session
+spark = SparkSession.builder.appName("CustomerChurnPipeline").getOrCreate()
+
+# 2. Tạo tập dữ liệu mẫu giả định về khách hàng viễn thông
+data = [
+    (1, "Thang", 25, 450.0, 2, "Hanoi", 0),
+    (2, "Nu", 42, 890.0, 8, "HCMC", 1),
+    (3, "Thang", 30, 320.0, 1, "Danang", 0),
+    (4, "Nu", 55, 1200.0, 12, "HCMC", 1),
+    (5, "Nu", 23, 210.0, 0, "Hanoi", 0),
+    (6, "Thang", 38, 950.0, 5, "HCMC", 1),
+]
+columns = ["id", "gender", "age", "monthly_bill", "contract_months", "city", "churn"]
+df = spark.createDataFrame(data, columns)
+
+# 3. Định nghĩa các Stage trong Pipeline
+gender_indexer = StringIndexer(inputCol="gender", outputCol="gender_idx")
+city_indexer = StringIndexer(inputCol="city", outputCol="city_idx")
+
+assembler = VectorAssembler(
+    inputCols=["age", "monthly_bill", "contract_months", "gender_idx", "city_idx"],
+    outputCol="features"
+)
+
+scaler = StandardScaler(inputCol="features", outputCol="scaled_features", withStd=True, withMean=False)
+
+lr = LogisticRegression(featuresCol="scaled_features", labelCol="churn", maxIter=10)
+
+# 4. Đóng gói vào Pipeline
+pipeline = Pipeline(stages=[gender_indexer, city_indexer, assembler, scaler, lr])
+
+# 5. Huấn luyện Pipeline
+model = pipeline.fit(df)
+
+# 6. Dự báo trên dữ liệu
+predictions = model.transform(df)
+predictions.select("id", "churn", "probability", "prediction").show(truncate=False)
+
+# 7. Đánh giá mô hình
+evaluator = BinaryClassificationEvaluator(rawPredictionCol="rawPrediction", labelCol="churn", metricName="areaUnderROC")
+auc = evaluator.evaluate(predictions)
+print(f"ROC-AUC của mô hình: {auc:.4f}")
+```
+
+### 3 Prompt bài tập tương tác với AI:
+
+1. **Prompt 1: Phân tích các thành phần Pipeline (Áp dụng)**
+
+   > "Dựa trên đoạn mã PySpark Customer Churn ở trên, hãy giải thích chi tiết cho tôi:
+   > 1. Tại sao `gender_indexer` và `scaler` là Estimator (cần gọi lệnh fit ngầm định trong pipeline), trong khi `assembler` chỉ là Transformer thuần túy?
+   > 2. Cột `probability` xuất ra có ý nghĩa gì đối với quyết định gửi khuyến mãi giữ chân khách hàng của bộ phận Marketing?"
+
+2. **Prompt 2: Mở rộng sang bài toán Hồi quy doanh số (Thiết kế)**
+
+   > "Tôi muốn sửa đổi Pipeline trên để giải quyết bài toán Hồi quy: Dự báo doanh số bán hàng (`revenue` - số tiền liên tục) dựa trên chi phí quảng cáo Facebook, chi phí khuyến mãi và số lượng nhân viên. Hãy hướng dẫn tôi cách thay thế `LogisticRegression` bằng `LinearRegression` và thay thế `BinaryClassificationEvaluator` bằng `RegressionEvaluator` để tính RMSE và R2."
+
+3. **Prompt 3: Phản biện nguy cơ rò rỉ dữ liệu (Phản biện / Challenge)**
+
+   > "Một kỹ sư mới đi làm đề xuất: Trước khi chia dữ liệu thành tập Train và tập Test, ta nên chạy `StandardScaler` và `StringIndexer` trên toàn bộ tập dữ liệu ban đầu để tiết kiệm thời gian.
+   > Hãy đóng vai một chuyên gia thẩm định chất lượng AI, hãy chỉ ra lỗ hổng nghiêm trọng của cách làm này (hiện tượng Data Leakage làm sai lệch kết quả kiểm thử như thế nào) và giải thích tại sao đưa `StandardScaler` vào bên trong `Pipeline` rồi mới gọi `pipeline.fit(train_df)` lại là cách làm chuẩn xác duy nhất."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. **(R/U)** Phân biệt sự khác nhau giữa phương thức `transform()` của Transformer và phương thức `fit()` của Estimator trong Spark MLlib.
+2. **(R/U)** Nêu vai trò của `VectorAssembler` trong PySpark. Tại sao không thể truyền trực tiếp nhiều cột số riêng rẽ vào mô hình `LinearRegression`?
+3. **(Ap)** Cho một bảng dữ liệu sinh viên gồm: `GPA` (số thực từ 0.0 đến 4.0), `Absences` (số buổi vắng từ 0 đến 15) và `Major` (ngành học dạng chuỗi: 'Kinh tế', 'Kế toán', 'Tài chính'). Hãy viết các dòng lệnh PySpark cần thiết để biến đổi các cột này thành một vector đặc trưng chuẩn hóa `scaled_features`.
+4. **(Ap)** Sau khi huấn luyện mô hình Logistic Regression trên Spark, kết quả cột `probability` của khách hàng ID=101 là `[0.85, 0.15]` và khách hàng ID=102 là `[0.10, 0.90]`. Biết nhãn `1` là 'Khách hàng sẽ rời mạng'. Hãy giải thích ý nghĩa kinh doanh của hai con số này và cho biết khách hàng nào cần được nhân viên CSKH liên hệ khẩn cấp.
+5. **(An/Ev)** Giả sử mô hình dự báo khách hàng rời mạng đạt chỉ số ROC-AUC = 0.52 trên tập kiểm thử (Test set). Chỉ số này thể hiện điều gì về năng lực dự báo của mô hình (so sánh với việc tung đồng xu ngẫu nhiên)? Đề xuất 3 giải pháp cải thiện từ góc độ kỹ nghệ đặc trưng (Feature Engineering).
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Hình thức nộp:** File Markdown (`session-20-baocao.md`) hoặc ảnh chụp màn hình chạy thành công đoạn code starter notebook trên Docker kèm giải thích.
+- **Nội dung bắt buộc:**
+  1. Câu trả lời cho 5 câu hỏi ở **Phần 6**.
+  2. Đoạn mã và kết quả chạy thử Starter Code PySpark trên máy cá nhân/Docker.
+  3. Báo cáo phản hồi khi thực hiện **Prompt 2 và Prompt 3** ở Phần 5.
+- **Thời hạn nộp:** Trước 22:00 ngày hôm trước buổi học chính thức.

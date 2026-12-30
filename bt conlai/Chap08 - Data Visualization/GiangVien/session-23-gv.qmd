@@ -1,0 +1,169 @@
+---
+title: "Buổi 23 — Hệ thống Business Intelligence & Thiết kế Dashboard quản trị với Power BI | Kế hoạch Giảng viên"
+subtitle: "Big Data Analytics & AI — Chương trình Samsung Innovation Campus (SIC)"
+author: "Giảng viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# Buổi 23: Hệ thống Business Intelligence & Thiết kế Dashboard quản trị với Power BI
+## Kế hoạch Giảng viên
+
+> **Cấu trúc buổi học (180 phút):**
+> `Định hướng & Giải đáp (~40 phút)` $\to$ `Thuyết minh Luồng dữ liệu BI & Mini-Case Dashboard (~80 phút)` $\to$ `Kiểm tra Quiz & Vấn đáp phản biện (~60 phút)`
+
+---
+
+## 1. Chuẩn bị trước buổi học
+
+### Đọc bài nộp của SV
+
+- [ ] Kiểm tra các bài nộp tự học trên LMS, đặc biệt là bản vẽ phác thảo bố cục Dashboard ở Phần 7 và giải thích sự khác biệt giữa Calculated Column và Measure ở Phần 5 (Prompt 1).
+- [ ] Ghi nhận các hiểu nhầm phổ biến: Đánh đồng Report và Dashboard là một; lầm tưởng rằng có thể tạo Dashboard trực tiếp trên Power BI Desktop (Dashboard chỉ có thể tạo trên Power BI Service); nhầm lẫn rằng DirectQuery luôn tốt hơn Import Mode vì có chữ "Direct".
+- [ ] Lập danh sách các SV có bản thiết kế Dashboard sáng tạo để mời lên thuyết trình trước lớp.
+
+### Chuẩn bị nội dung định hướng
+
+- [ ] Chuẩn bị **6–8 slide** tóm tắt:
+  - Bản chất của Business Intelligence (BI): Chuyển hóa dữ liệu thô $\to$ Thông tin chi tiết (Insights) $\to$ Quyết định sinh lời (Decisions).
+  - Kiến trúc hệ sinh thái: Power BI Desktop (Authoring tool) $\to$ Power BI Service (Sharing & Collaboration) $\to$ Power BI Mobile (Executive consumption).
+  - Sơ đồ trực quan: Report (nhiều trang, chi tiết, tương tác cao) vs. Dashboard (1 trang, chỉ số tổng hợp, lấy từ nhiều Report).
+  - So sánh trực quan cơ chế tính toán DAX: Calculated Column (chiếm RAM/Disk) vs. Measure (tính toán on-the-fly theo Filter Context).
+  - Bảng so sánh chiến lược: Microsoft Power BI vs. Tableau trên các phương diện TCO, tích hợp hệ thống, và văn hóa dữ liệu doanh nghiệp.
+
+### Chuẩn bị kiểm tra & Môi trường thực hành
+
+- [ ] Bộ câu hỏi trắc nghiệm nhanh trên hệ thống Quiz (10 câu về DAX Measure vs. Calculated Column, Building Blocks, và Power BI vs. Tableau).
+- [ ] Đề bài Mini-Case: "Thiết kế Dashboard kinh doanh bán lẻ đa kênh cho Tổng giám đốc chuỗi thời trang 100 cửa hàng".
+- [ ] File demo Power BI mẫu: `retail_sales_executive_dashboard.pbix` để trình chiếu phân tích tương tác trực tiếp.
+
+---
+
+## 2. CLOs buổi này
+
+| CLO | Nội dung | Mức Bloom | SV phải chứng minh được |
+| :--- | :--- | :--- | :--- |
+| **CLO 3** | Kiến trúc hệ sinh thái Power BI, luồng dữ liệu 5 bước và các khối cấu thành (Building Blocks). | Understand / Apply | Trình bày rành mạch luồng dữ liệu từ Get Data đến Power BI Service; phân biệt chính xác Report và Dashboard; giải thích được cơ chế hoạt động của Tiles. |
+| **CLO 4** | Thiết kế Dashboard quản trị kinh doanh, ứng dụng DAX Measure và so sánh giải pháp Power BI vs. Tableau. | Apply / Analyze / Evaluate | Phác thảo được bố cục Dashboard chuẩn F-pattern cho bài toán điều hành; viết đúng công thức DAX cơ bản (SUM, DIVIDE, CALCULATE); lập luận thuyết phục lựa chọn Power BI hay Tableau dựa trên bài toán ngân sách và hạ tầng doanh nghiệp. |
+
+---
+
+## 3. Kế hoạch chi tiết trên lớp (180 phút)
+
+---
+
+### Giai đoạn 1 — Định hướng & Giải đáp (40 phút)
+*GV chủ động — SV lắng nghe và trao đổi*
+
+**1. Giải đáp nhanh hiểu lầm cốt lõi (15 phút)**
+
+- **Hiểu lầm 1: "Dashboard là file báo cáo nhiều trang được vẽ trên Power BI Desktop".**
+  - *GV phân tích:* Trong chuẩn mực Microsoft Power BI, sản phẩm bạn vẽ trên Desktop là **Report** (Báo cáo phân tích chuyên sâu). **Dashboard** chỉ xuất hiện khi bạn xuất bản Report lên Power BI Service (Cloud) và dùng tính năng "Ghim" (Pin) các biểu đồ quan trọng nhất từ một hoặc nhiều Report khác nhau về một trang duy nhất dành cho Tổng giám đốc.
+- **Hiểu lầm 2: "Cứ tạo Calculated Column cho tiện, việc gì phải học Measure cho mệt".**
+  - *GV phân tích:* Nếu bảng dữ liệu có 10 triệu dòng, việc tạo thêm 5 Calculated Column sẽ làm dung lượng file phình to thêm hàng trăm MB và ngốn sạch RAM của máy tính. Ngược lại, Measure chỉ là một công thức toán học lưu trong bộ nhớ; khi người dùng bấm vào biểu đồ nào thì CPU mới tính toán cho riêng lát cắt đó trong vài phần trăm giây. Đặc biệt, tính tỷ lệ % trung bình bằng Calculated Column ở từng dòng sẽ dẫn đến sai lệch toán học nghiêm trọng (bẫy Simpson's Paradox).
+
+**2. Tổng kết luồng dữ liệu BI trong doanh nghiệp (25 phút)**
+
+- Trình bày sơ đồ 5 bước chuyển hóa dữ liệu:
+  1. *Ingestion (Get Data):* Kết nối cơ sở dữ liệu quan hệ, Big Data Lakehouse hoặc API.
+  2. *Data Prep (Power Query):* Xử lý ETL, chuẩn hóa kiểu dữ liệu, unpivot bảng.
+  3. *Data Modeling & DAX:* Xây dựng mô hình quan hệ hình sao (Star Schema) gồm bảng Fact và các bảng Dimension; viết các chỉ số Measure kinh tế cốt lõi (Doanh thu, Tăng trưởng cùng kỳ YoY, Chi phí đơn hàng).
+  4. *Visualization & Storytelling:* Thiết kế giao diện báo cáo với bố cục trực quan, màu sắc đồng bộ nhận diện thương hiệu.
+  5. *Publish & Governance:* Phân quyền Row-level Security (trưởng chi nhánh miền Bắc chỉ thấy số liệu miền Bắc) và cài đặt lịch tự động làm mới dữ liệu (Scheduled Refresh).
+
+---
+
+### Giai đoạn 2 — Thuyết minh Luồng dữ liệu BI & Mini-Case Dashboard (80 phút)
+*SV làm việc nhóm — GV quan sát và phản biện*
+
+**Nhiệm vụ 1: Thuyết minh luồng dữ liệu kiến trúc BI (30 phút)**
+
+- **Nhiệm vụ nhóm (4–5 SV):** Vẽ sơ đồ luồng dữ liệu từ hệ thống máy POS bán hàng tại 50 cửa hàng đến màn hình điện thoại của Giám đốc Điều hành qua Power BI.
+- **Yêu cầu:** Ghi rõ từng tầng công nghệ đảm nhiệm: Tầng lưu trữ thô, tầng mô hình hóa dữ liệu (Star Schema), tầng tính toán chỉ số (DAX Measure), và tầng phân phối báo cáo (Power BI Service).
+
+**Nhiệm vụ 2: Mini-Case — Thiết kế Executive Dashboard bán lẻ (50 phút)**
+
+- **Đề bài tình huống:** *Một chuỗi bán lẻ thời trang có 100 cửa hàng trên toàn quốc, doanh thu 500 tỷ/năm. Tổng giám đốc yêu cầu phòng BI thiết kế một Dashboard điều hành 1 trang duy nhất để xem mỗi buổi sáng trên iPad.*
+- **Nhiệm vụ nhóm:**
+  1. Lựa chọn đúng 4 thẻ KPI đặt ở hàng trên cùng (Card visuals) phản ánh sức khỏe tài chính và vận hành của chuỗi.
+  2. Thiết kế 3 biểu đồ chính ở giữa màn hình (thể hiện xu hướng thời gian, cơ cấu kênh bán và so sánh hiệu quả giữa các vùng miền).
+  3. Viết công thức DAX dạng giả mã (Pseudo-code) cho ít nhất 2 chỉ số KPI quan trọng nhất.
+  4. Trình bày trên bảng trắng hoặc giấy A3 trong 5 phút.
+- **Vai trò GV:** Đóng vai Tổng giám đốc khó tính, đặt câu hỏi: "Nếu tôi bấm vào miền Trung trên biểu đồ này, thì thẻ doanh thu toàn quốc ở trên có tự động đổi số không? Làm sao tôi biết cửa hàng nào đang bị lỗ vốn nặng nhất?".
+
+---
+
+### Giai đoạn 3 — Kiểm tra & Vấn đáp phản biện (60 phút)
+*Đánh giá năng lực độc lập của Sinh viên*
+
+**1. Quiz trắc nghiệm trên hệ thống (15 phút)**
+- 10 câu trắc nghiệm kiểm tra kiến thức về DAX context, Power BI components và so sánh chi phí với Tableau.
+
+**2. Vấn đáp cá nhân ngẫu nhiên & Phản biện tình huống (45 phút)**
+- GV gọi ngẫu nhiên 6–8 SV, mỗi SV trả lời 1 câu hỏi sâu từ Ngân hàng câu hỏi mục 4.
+
+---
+
+## 4. Ngân hàng câu hỏi vấn đáp sâu & Phản biện
+
+### Câu hỏi 1 (Tư duy kiến trúc BI: DirectQuery vs. Import Mode)
+> *"Tại sao chế độ Import Mode trong Power BI lại có tốc độ phản hồi biểu đồ nhanh hơn DirectQuery gấp nhiều lần? Và trong trường hợp nào một công ty viễn thông có hàng tỷ bản ghi dữ liệu cước gọi bắt buộc phải chọn DirectQuery thay vì Import Mode?"*
+
+- **Tiêu chuẩn câu trả lời Đạt:** Nêu rõ Import Mode nén toàn bộ dữ liệu vào bộ nhớ RAM bằng công cụ VertiPaq và lập chỉ mục cột (Columnar Database), giúp việc tính toán diễn ra ngay trên bộ nhớ cục bộ mà không cần gửi truy vấn qua mạng. Ngược lại, DirectQuery không lưu dữ liệu trong Power BI mà mỗi lần người dùng nhấp chuột, hệ thống sẽ dịch tương tác thành một câu lệnh SQL gửi về cơ sở dữ liệu gốc để xử lý. Khi dung lượng dữ liệu vượt quá giới hạn RAM của máy chủ (vài chục GB hoặc hàng trăm triệu dòng) hoặc doanh nghiệp có quy định nghiêm ngặt về bảo mật dữ liệu không được phép sao chép ra khỏi máy chủ nội bộ, doanh nghiệp bắt buộc phải chấp nhận hy sinh tốc độ để dùng DirectQuery.
+- **Chưa đạt:** Chỉ nói chung chung là DirectQuery "chạy trực tiếp nên chậm hơn" mà không giải thích được cơ chế lưu trữ bộ nhớ VertiPaq.
+
+### Câu hỏi 2 (Logic tính toán DAX: Filter Context & Measure)
+> *"Tại sao khi tính chỉ số Tỷ suất lợi nhuận gộp toàn công ty (Profit Margin %), việc tạo cột Calculated Column `[Profit] / [Revenue]` ở từng dòng rồi lấy hàm Average lại là một sai lầm toán học tai hại? Hãy viết công thức Measure chuẩn để tính chỉ số này."*
+
+- **Tiêu chuẩn câu trả lời Đạt:** Nêu được rằng trung bình cộng của các tỷ lệ phần trăm không bằng tỷ lệ phần trăm của tổng thể (vì các đơn hàng có quy mô doanh thu khác nhau, đơn hàng 100 triệu có trọng số kinh tế lớn hơn rất nhiều so với đơn hàng 100 nghìn đồng). Công thức chuẩn bắt buộc phải là:
+  $$\text{Profit Margin} = \frac{\sum \text{Profit}}{\sum \text{Revenue}}$$
+  Viết công thức DAX dạng Measure: `Profit Margin = DIVIDE(SUM(Sales[Profit]), SUM(Sales[Revenue]), 0)`.
+- **Chưa đạt:** Không nhận ra sai lầm về trọng số toán học hoặc viết công thức sai bằng hàm `AVERAGE(Sales[MarginColumn])`.
+
+### Câu hỏi 3 (Chiến lược công nghệ: Power BI vs. Tableau)
+> *"Nếu một công ty khởi nghiệp (Startup) có 50 nhân sự đang sử dụng toàn bộ hệ sinh thái Microsoft Office 365, hãy đưa ra 3 lập luận kinh tế và kỹ thuật thuyết phục CEO rằng họ nên chọn Microsoft Power BI thay vì Tableau."*
+
+- **Tiêu chuẩn câu trả lời Đạt:** 
+  1. *Chi phí sở hữu (Cost):* Power BI Pro chỉ khoảng 10 USD/user/tháng (thậm chí đã miễn phí nếu dùng gói Microsoft 365 E5), trong khi Tableau Creator lên tới 75 USD/user/tháng $\to$ tiết kiệm hàng trăm triệu đồng mỗi năm cho startup.
+  2. *Mức độ tích hợp (Integration):* Power BI kết nối liền mạch với Excel, SharePoint, Teams; nhân viên có thể xem trực tiếp báo cáo ngay trong ứng dụng Microsoft Teams mà không cần chuyển đổi ứng dụng.
+  3. *Đường cong học tập (Learning Curve):* Giao diện Power BI và công cụ Power Query rất tương đồng với Excel, giúp nhân viên kế toán và kinh doanh tự xây dựng báo cáo được ngay (Self-service BI) mà không cần phụ thuộc vào chuyên gia IT đắt đỏ.
+- **Chưa đạt:** Chỉ khen Power BI "tốt hơn" một cách cảm tính mà không đưa ra được con số so sánh về chi phí và tính tương thích hệ sinh thái.
+
+---
+
+## 5. Hướng dẫn giải bài tập thực hành & Tiêu chuẩn đánh giá
+
+### Bố cục Dashboard chuẩn mực cho Mini-Case Bán lẻ thời trang
+
+1. **Hàng trên cùng (Top Row - 4 thẻ KPI Cards):**
+   - Tổng Doanh thu lũy kế (kèm chỉ số tăng trưởng % so với cùng kỳ).
+   - Tỷ suất Lợi nhuận gộp (% Gross Margin).
+   - Số lượng Đơn hàng thành công & Tỷ lệ hủy đơn (Cancellation Rate %).
+   - Giá trị Đơn hàng trung bình (AOV - Average Order Value).
+2. **Khu vực trung tâm bên trái (Middle Left):**
+   - Biểu đồ đường (Line Chart): Xu hướng doanh số hàng ngày trong tháng so với chỉ tiêu kế hoạch (Target).
+3. **Khu vực trung tâm bên phải (Middle Right):**
+   - Biểu đồ thanh ngang (Bar Chart): Top 5 nhóm sản phẩm bán chạy nhất (ví dụ: Áo sơ mi, Quần Jean, Đầm dạ hội).
+4. **Hàng dưới cùng (Bottom Row):**
+   - Bản đồ nhiệt (Filled Map) hoặc Biểu đồ cột: Doanh thu theo 3 miền Bắc - Trung - Nam.
+5. **Cột bên trái hoặc góc trên (Slicers):**
+   - Bộ lọc thời gian (Ngày/Tháng/Quý) và Bộ lọc Kênh bán (Cửa hàng Offline vs. Sàn TMĐT Online).
+
+---
+
+## 6. Tổng kết & Đánh giá kết thúc Chương 8
+
+- **Tổng kết Chương 8:** Nhấn mạnh rằng Trực quan hóa dữ liệu (Data Visualization) và Business Intelligence (BI) là "chặng cuối" (Last Mile) của toàn bộ đường ống Big Data Analytics & AI. Dù mô hình AI hay cụm Hadoop có phức tạp đến đâu, nếu không thể chuyển hóa thành các biểu đồ rõ ràng, dễ hiểu và truyền cảm hứng hành động cho người quản lý thì giá trị của dữ liệu lớn vẫn bằng 0.
+- **Chuyển giao sang giai đoạn Tiểu luận cuối khóa:**
+  - Hướng dẫn sinh viên vận dụng các nguyên tắc trực quan hóa của Chương 8 và công cụ Databricks Built-in Charts để hoàn thiện Báo cáo tiểu luận theo file mẫu [mau_trinh_bay_tieu_luan.qmd](file:///run/media/tmt/data/3may/00_NIC/bigData/projects/mau_trinh_bay_tieu_luan.qmd).

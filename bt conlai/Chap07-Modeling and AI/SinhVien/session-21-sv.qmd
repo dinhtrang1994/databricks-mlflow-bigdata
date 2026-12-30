@@ -1,0 +1,296 @@
+---
+title: "Buổi 21 — Phân cụm Khách hàng (K-Means) & Xây dựng Hệ thống Gợi ý Sản phẩm (ALS) trên Big Data (Sinh viên)"
+subtitle: "Big Data Modeling and AI"
+author: "Sinh viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
+
+# Phần 1: Thông tin chung
+
+**Mục tiêu học tập:**
+
+1. (CLO 4) Trình bày được nguyên lý hoạt động của thuật toán Học không giám sát K-Means Clustering trong PySpark và ứng dụng thuật toán này vào bài toán Phân khúc khách hàng (Customer Segmentation) dựa trên mô hình RFM (Recency, Frequency, Monetary).
+2. (CLO 4) Sử dụng được chỉ số Silhouette Score và phương pháp Điểm uốn (Elbow Method) để xác định số lượng cụm tối ưu ($K$) phục vụ chiến lược tiếp thị mục tiêu.
+3. (CLO 4) Phân biệt được hai phương pháp xây dựng Hệ thống gợi ý (Recommender Systems): Lọc dựa trên nội dung (Content-Based Filtering) và Lọc cộng tác (Collaborative Filtering).
+4. (CLO 4) Xây dựng và thực thi được mô hình Phân rã ma trận sử dụng thuật toán Bình phương tối thiểu xen kẽ (Alternating Least Squares - ALS) trong PySpark MLlib để tự động gợi ý danh sách Top-N sản phẩm cho từng khách hàng và xử lý bài toán Dữ liệu khởi đầu nguội (Cold-Start Problem).
+
+**Thời gian tự học ước tính:** ~5.0 giờ
+
+**Hình thức kiểm tra trên lớp:** Thuyết minh sơ đồ luồng dữ liệu gợi ý (User-Item Interaction) + Trình bày trực tiếp kết quả phân cụm khách hàng thương mại điện tử trên Docker Jupyter Notebook và đề xuất giải pháp xử lý người dùng mới (Cold-Start).
+
+---
+
+# Phần 2: Cấu trúc tri thức cốt lõi
+
+```text
+Phân cụm K-Means & Hệ thống Gợi ý ALS trên Big Data
+├── 1. Phân cụm khách hàng với K-Means trong Spark  ⭐⭐⭐
+│   ├── Nguyên lý hội tụ trọng tâm (Centroids) & Khoảng cách Euclidean  ⭐⭐⭐
+│   ├── Kỹ thuật chuẩn hóa đặc trưng trước khi phân cụm  ⭐⭐⭐
+│   ├── Đánh giá chất lượng cụm: Tổng bình phương khoảng cách (WSSSE) & Silhouette Score  ⭐⭐⭐
+│   └── Ứng dụng kinh doanh: Phân khúc khách hàng VIP, Thân thiết, Tiềm năng rời bỏ  ⭐⭐⭐
+├── 2. Tổng quan về Hệ thống gợi ý (Recommender Systems)  ⭐⭐⭐
+│   ├── So sánh Content-Based Filtering vs. Collaborative Filtering  ⭐⭐⭐
+│   ├── Dữ liệu phản hồi tường minh (Explicit Rating: 1-5 sao) vs. Ngầm định (Implicit: Click, Mua)  ⭐⭐⭐
+│   └── Thách thức Khởi đầu nguội (Cold-Start Problem) cho User mới & Item mới  ⭐⭐⭐
+└── 3. Thuật toán Lọc cộng tác ALS (Alternating Least Squares) trong PySpark  ⭐⭐⭐
+    ├── Nguyên lý Phân rã ma trận (Matrix Factorization) thành User/Item Latent Factors  ⭐⭐⭐
+    ├── Cấu hình mô hình `ALS` trong PySpark MLlib (rank, maxIter, regParam)  ⭐⭐⭐
+    ├── Tạo danh sách gợi ý sản phẩm cá nhân hóa: `recommendForAllUsers(numItems)`  ⭐⭐⭐
+    └── Cấu hình chiến lược xử lý dữ liệu ngoại lai: `coldStartStrategy="drop"`  ⭐⭐
+```
+
+*⭐⭐⭐ Chắc chắn kiểm tra · ⭐⭐ Có thể xuất hiện · ⭐ Tham khảo thêm*
+
+---
+
+# Hướng dẫn tự học chi tiết
+
+Hãy thực hiện tuần tự theo chuỗi hướng dẫn dưới đây. Đối với mỗi khái niệm ⭐⭐⭐, hãy tương tác với AI theo đúng Chuỗi Prompt 5 bước.
+
+---
+
+### Khái niệm 1: Phân cụm K-Means & Phân khúc Khách hàng RFM ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *StatQuest: K-Means Clustering* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích thuật toán Phân cụm K-Means bằng một ẩn dụ kinh doanh. Ví dụ: Hãy tưởng tượng một chuỗi cửa hàng trà sữa muốn mở 3 chi nhánh mới tại một thành phố lớn dựa trên tọa độ sinh sống của 100,000 khách hàng trung thành. Cách thuật toán chọn 3 vị trí trung tâm (Centroids) rồi liên tục điều chỉnh vị trí để khoảng cách từ mọi khách hàng đến quán gần nhất là ngắn nhất tương tự như K-Means như thế nào?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Tại sao trong bài toán phân tích hành vi tiêu dùng (như mô hình RFM: Ngày mua gần nhất - Recency, Số lần mua - Frequency, Tổng tiền chi tiêu - Monetary), ta bắt buộc phải chuẩn hóa dữ liệu bằng `StandardScaler` trước khi đưa vào K-Means? Nếu không chuẩn hóa, biến Monetary (hàng triệu VNĐ) sẽ bóp méo khoảng cách Euclidean và làm lu mờ hoàn toàn hai biến còn lại như thế nào?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Một sàn thương mại điện tử lớn tại Việt Nam (như Shopee hoặc Tiki) sử dụng K-Means để phân chia 10 triệu người mua thành 4 cụm hành vi. Hãy mô tả đặc trưng kinh tế và chiến dịch Marketing phù hợp cho 4 cụm:
+     > 1. Cụm 'Khách hàng Săn Sale' (High Frequency, Low Monetary)
+     > 2. Cụm 'Khách hàng VIP' (High Frequency, High Monetary)
+     > 3. Cụm 'Khách hàng Ngủ quên' (Low Recency, Low Frequency)
+     > 4. Cụm 'Khách hàng Tiềm năng mới' (High Recency, Low Frequency)."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Điểm yếu chí mạng của thuật toán K-Means là gì? Tại sao K-Means rất nhạy cảm với các điểm dữ liệu dị biệt (Outliers) và việc chọn nhầm số cụm $K$ ban đầu có thể dẫn đến các phân khúc khách hàng hoàn toàn vô nghĩa trong thực tế? Phương pháp Elbow (Điểm uốn) và Silhouette Score giải quyết hạn chế này ra sao?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai Trưởng phòng Marketing Analytics. Hãy đưa ra một tình huống: Doanh nghiệp muốn chạy K-Means trên 1 triệu khách hàng với các giá trị $K$ từ 2 đến 8. Hãy ĐỐ TÔI cách đọc biểu đồ Elbow và chỉ số Silhouette Score để bảo vệ lựa chọn số cụm tối ưu trước Hội đồng Quản trị. Chờ tôi trả lời rồi nhận xét."
+
+---
+
+### Khái niệm 2: Hệ thống Gợi ý (Recommender Systems) — Content-Based vs. Collaborative Filtering ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *Collaborative Filtering & Matrix Factorization* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích sự khác nhau giữa Gợi ý dựa trên nội dung (Content-Based) và Lọc cộng tác (Collaborative Filtering) bằng hình ảnh hai người bạn đi ăn tại nhà hàng. Một người bạn khuyên: 'Bạn thích ăn phở bò tái nạm thì bạn sẽ thích phở bò sốt vang vì cùng là thịt bò' (Content-Based); người bạn kia khuyên: 'Những người có khẩu vị giống hệt bạn đều rất thích món lẩu Thái này, bạn nên thử' (Collaborative Filtering). Hãy giải thích ưu/nhược điểm kinh tế của từng cách."
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Điểm khác biệt cốt lõi nhất giữa Phản hồi tường minh (Explicit Feedback: chấm điểm sao từ 1 đến 5) và Phản hồi ngầm định (Implicit Feedback: số lần xem sản phẩm, thời gian lướt trang, số lần thêm vào giỏ hàng) là gì? Tại sao các sàn E-commerce hiện đại chủ yếu dựa vào Implicit Feedback để xây dựng hệ thống gợi ý?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Ứng dụng nghe nhạc trực tuyến Zing MP3 hoặc Spotify sử dụng Lọc cộng tác để tạo danh sách bài hát 'Khám phá hàng tuần' (Discover Weekly) cho từng người dùng như thế nào? Làm sao hệ thống biết được hai người dùng có sở thích âm nhạc tương đồng dù họ chưa từng quen biết nhau?"
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Bài toán 'Khởi đầu nguội' (Cold-Start Problem) là gì? Khi một người dùng mới toanh vừa đăng ký tài khoản Shopee hoặc một sản phẩm mới tinh vừa được đăng bán (chưa có bất kỳ lượt mua hay đánh giá nào), tại sao thuật toán Collaborative Filtering hoàn toàn bị 'tê liệt'? Các doanh nghiệp khắc phục điểm mù này bằng cách nào?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai người phỏng vấn. Hãy đưa ra 3 tình huống sản phẩm cụ thể (Ví dụ: Một trang báo điện tử đọc tin tức, Một nền tảng xem phim trực tuyến như Netflix/VieON, và Một ứng dụng môi giới bất động sản mua nhà). Hãy ĐỐ TÔI phân tích xem từng nền tảng nên ưu tiên Content-Based hay Collaborative Filtering và giải thích tại sao. Chờ tôi trả lời từng câu rồi chữa bài."
+
+---
+
+### Khái niệm 3: Thuật toán Phân rã Ma trận ALS (Alternating Least Squares) trong PySpark ⭐⭐⭐
+
+1. **Bước 1: Hình dung ban đầu (Định nghĩa & Ẩn dụ)**
+
+   - Xem video: *PySpark ALS Recommender System Tutorial* (link ở Phần 4).
+   - Prompt AI:
+
+     > "Hãy giải thích nguyên lý Phân rã ma trận (Matrix Factorization) trong thuật toán ALS bằng một ẩn dụ kinh doanh. Ví dụ: Hãy ví một ma trận đánh giá khổng lồ gồm hàng triệu khách hàng và hàng trăm nghìn bộ phim có thể được phân tích thành 2 ma trận nhỏ hơn: (1) Ma trận thể hiện mức độ ưa thích của khách hàng đối với các thể loại tiềm ẩn như Hành động, Lãng mạn, Hài hước; và (2) Ma trận thể hiện hàm lượng các thể loại đó trong từng bộ phim. Thuật toán ALS tìm ra các 'yếu tố tiềm ẩn' (Latent Factors) này như thế nào?"
+
+2. **Bước 2: Đào sâu bản chất & Khởi nguồn**
+
+   - Prompt AI:
+
+     > "Cơ chế 'Xen kẽ' (Alternating) trong ALS hoạt động ra sao: Tại sao thuật toán lại cố định ma trận Item để tối ưu ma trận User, sau đó lại cố định ma trận User để tối ưu ma trận Item? Tại sao phương pháp này lại cực kỳ phù hợp để tính toán phân tán song song trên cụm Apache Spark?"
+
+3. **Bước 3: Ứng dụng & Thực tế (bối cảnh Việt Nam)**
+
+   - Prompt AI:
+
+     > "Hãy viết một đoạn mã PySpark sử dụng lớp `pyspark.ml.recommendation.ALS` để:
+     > 1. Huấn luyện mô hình từ DataFrame gồm các cột: `userId`, `movieId`, `rating`.
+     > 2. Gợi ý Top 5 bộ phim phù hợp nhất cho mỗi người dùng bằng hàm `recommendForAllUsers(5)`.
+     > 3. Cấu hình tham số `coldStartStrategy='drop'` để tránh lỗi NaN khi kiểm thử."
+
+4. **Bước 4: Giới hạn & Điểm mù** ← **BẮT BUỘC — KHÔNG ĐƯỢC BỎ**
+
+   - Prompt AI:
+
+     > "Sự cố phổ biến nhất khi đánh giá mô hình ALS với `RegressionEvaluator` trong PySpark là gì? Tại sao nếu không cấu hình `coldStartStrategy='drop'`, kết quả đánh giá chỉ số RMSE trên tập kiểm thử (Test set) sẽ luôn bị trả về giá trị `NaN` (Not a Number) và làm hỏng toàn bộ quy trình kiểm thử?"
+
+5. **Bước 5: Thực hành & Tự kiểm tra (AI làm giám khảo)**
+
+   - Prompt AI:
+
+     > "Đóng vai chuyên gia Big Data. Hãy ĐỐ TÔI giải thích ý nghĩa của 3 siêu tham số quan trọng nhất trong mô hình `ALS` của PySpark: `rank`, `maxIter`, và `regParam`. Nếu tăng `rank` từ 10 lên 200 thì mô hình sẽ thay đổi như thế nào về độ chính xác, dung lượng RAM và nguy cơ Overfitting? Chờ tôi trả lời rồi nhận xét."
+
+---
+
+# Phần 4: Tài nguyên học tập chi tiết
+
+### Video bài giảng trực tiếp (Bắt buộc xem trước khi lên lớp)
+
+1. **Thuật toán Phân cụm K-Means**
+   - Video: *StatQuest: K-Means Clustering Clearly Explained*
+   - Link: https://www.youtube.com/watch?v=4b5d3muPQmA
+   - Trọng tâm: Hiểu cơ chế lặp tìm trọng tâm, khoảng cách Euclidean và phương pháp Elbow.
+
+2. **Hệ thống Gợi ý & Phân rã Ma trận (Collaborative Filtering)**
+   - Video: *Collaborative Filtering and Matrix Factorization for Recommender Systems*
+   - Link: https://www.youtube.com/watch?v=ZsgqnV0wP6g
+   - Trọng tâm: Nắm vững bài toán phân rã ma trận tương tác User-Item thành các nhân tố tiềm ẩn (Latent Factors).
+
+3. **Thực hành Xây dựng Hệ thống Gợi ý với PySpark ALS**
+   - Video: *PySpark Recommender System using ALS Algorithm*
+   - Link: https://www.youtube.com/watch?v=5A4nZgIu53E
+   - Trọng tâm: Hướng dẫn viết code PySpark với thư viện `pyspark.ml.recommendation.ALS` và hàm `recommendForAllUsers`.
+
+### Tài liệu tham khảo học liệu mở (Miễn phí)
+
+- Apache Spark MLlib Guide: *Collaborative Filtering (ALS)* — [https://spark.apache.org/docs/latest/ml-collaborative-filtering.html](https://spark.apache.org/docs/latest/ml-collaborative-filtering.html)
+- Apache Spark MLlib Guide: *Clustering with K-Means* — [https://spark.apache.org/docs/latest/ml-clustering.html](https://spark.apache.org/docs/latest/ml-clustering.html)
+
+---
+
+# Phần 5: Bài tập thực hành nhỏ với AI & Starter Code
+
+### Starter Code PySpark: Hệ thống Gợi ý Phim với ALS
+
+Hãy copy đoạn code sau vào Jupyter Notebook chạy trên Docker của lớp:
+
+```python
+from pyspark.sql import SparkSession
+from pyspark.ml.recommendation import ALS
+from pyspark.ml.evaluation import RegressionEvaluator
+
+# 1. Khởi tạo Spark Session
+spark = SparkSession.builder.appName("MovieRecommendationALS").getOrCreate()
+
+# 2. Tạo tập dữ liệu tương tác người dùng - bộ phim (userId, movieId, rating)
+ratings_data = [
+    (0, 0, 4.0), (0, 1, 2.0), (0, 2, 5.0),
+    (1, 1, 5.0), (1, 2, 1.0), (1, 3, 4.0),
+    (2, 0, 5.0), (2, 2, 4.0), (2, 3, 2.0),
+    (3, 1, 1.0), (3, 2, 5.0), (3, 3, 5.0),
+    (4, 0, 3.0), (4, 1, 4.0), (4, 3, 1.0),
+]
+columns = ["userId", "movieId", "rating"]
+df = spark.createDataFrame(ratings_data, columns)
+
+# 3. Phân chia Train/Test
+(train_df, test_df) = df.randomSplit([0.8, 0.2], seed=42)
+
+# 4. Khởi tạo và huấn luyện mô hình ALS
+als = ALS(
+    rank=5,
+    maxIter=10,
+    regParam=0.1,
+    userCol="userId",
+    itemCol="movieId",
+    ratingCol="rating",
+    coldStartStrategy="drop"
+)
+model = als.fit(train_df)
+
+# 5. Đánh giá mô hình trên tập Test
+predictions = model.transform(test_df)
+evaluator = RegressionEvaluator(metricName="rmse", labelCol="rating", predictionCol="prediction")
+rmse = evaluator.evaluate(predictions)
+print(f"Chỉ số RMSE trên tập Test: {rmse:.4f}")
+
+# 6. Gợi ý Top 2 bộ phim tốt nhất cho tất cả người dùng
+user_recs = model.recommendForAllUsers(2)
+user_recs.show(truncate=False)
+```
+
+### 3 Prompt bài tập tương tác với AI:
+
+1. **Prompt 1: Phân tích kết quả gợi ý (Áp dụng)**
+
+   > "Dựa trên đoạn mã PySpark ALS ở trên, hãy giải thích chi tiết:
+   > 1. Kết quả hiển thị của cột `recommendations` trong bảng `user_recs` gồm những thông tin gì (movieId, rating dự báo)?
+   > 2. Nếu một doanh nghiệp thương mại điện tử muốn dùng kết quả này để gửi email marketing cá nhân hóa cho 1 triệu khách hàng vào mỗi sáng thứ Hai thì quy trình xuất dữ liệu và tích hợp hệ thống sẽ diễn ra như thế nào?"
+
+2. **Prompt 2: Mở rộng sang bài toán Phân khúc Khách hàng K-Means (Thiết kế)**
+
+   > "Hãy viết cho tôi một đoạn mã PySpark hoàn chỉnh sử dụng `pyspark.ml.clustering.KMeans` để phân cụm 1,000 khách hàng dựa trên 3 chỉ số RFM: `Recency` (số ngày kể từ lần mua cuối), `Frequency` (tổng số đơn hàng), `Monetary` (tổng số tiền chi tiêu).
+   > Đoạn code phải bao gồm: `VectorAssembler`, `StandardScaler`, `KMeans(k=3)` và in ra tọa độ trọng tâm (Cluster Centers) của 3 nhóm khách hàng."
+
+3. **Prompt 3: Phản biện bài toán Khởi đầu nguội (Phản biện / Challenge)**
+
+   > "Đội ngũ kỹ sư đề xuất rằng: Với mọi khách hàng mới đăng ký tài khoản (chưa có lịch sử mua hàng), mô hình ALS sẽ tự động gợi ý các sản phẩm có điểm số dự báo trung bình cao nhất trong toàn bộ cơ sở dữ liệu.
+   > Hãy đóng vai một Giám đốc Trải nghiệm Khách hàng (Chief Customer Officer), hãy chỉ ra những hạn chế lớn của giải pháp này (tính cá nhân hóa bị triệt tiêu, thiên lệch sản phẩm phổ biến - Popularity Bias) và đề xuất 2 chiến lược thông minh hơn (như Khảo sát sở thích ban đầu khi onboarding hoặc Gợi ý theo vị trí địa lý/nguồn quảng cáo)."
+
+---
+
+# Phần 6: Bộ câu hỏi tự kiểm tra
+
+1. **(R/U)** Phân biệt sự khác nhau giữa Phản hồi tường minh (Explicit Feedback) và Phản hồi ngầm định (Implicit Feedback) trong Hệ thống gợi ý. Cho ví dụ thực tế với ứng dụng Spotify.
+2. **(R/U)** Nêu vai trò của tham số `coldStartStrategy="drop"` trong lớp `ALS` của PySpark. Điều gì sẽ xảy ra với chỉ số RMSE nếu bỏ qua tham số này?
+3. **(Ap)** Cho tọa độ 3 trọng tâm cụm khách hàng sau khi chạy K-Means ($k=3$) trên dữ liệu đã chuẩn hóa:
+   - Cụm 0: Recency = -1.2 (mua rất gần đây), Frequency = +1.8 (mua rất nhiều lần), Monetary = +2.1 (chi rất nhiều tiền).
+   - Cụm 1: Recency = +1.5 (rất lâu chưa mua lại), Frequency = -0.8 (mua ít), Monetary = -0.9 (chi rất ít tiền).
+   - Cụm 2: Recency = -0.9 (mới mua gần đây), Frequency = -0.5 (mới mua 1-2 lần), Monetary = -0.4 (chi tiêu trung bình).
+   Hãy đặt tên nhãn kinh doanh cho 3 cụm này và đề xuất thông điệp tiếp thị phù hợp cho từng cụm.
+
+4. **(Ap)** Một mô hình ALS phân rã ma trận người dùng - sản phẩm với tham số `rank=10`. Ý nghĩa của con số 10 này là gì? Mỗi người dùng và mỗi sản phẩm sẽ được biểu diễn bằng một vector có bao nhiêu chiều?
+5. **(An/Ev)** Phân tích bài toán đánh đổi giữa Khả năng khám phá sản phẩm mới (Serendipity / Novelty) và Độ chính xác của gợi ý (Recommendation Accuracy). Nếu hệ thống gợi ý chỉ tập trung tối đa hóa độ chính xác thì người dùng sẽ gặp hiện tượng 'Bong bóng lọc' (Filter Bubble) như thế nào?
+
+---
+
+# Phần 7: Yêu cầu ghi chép và nộp bài
+
+- **Hình thức nộp:** File Markdown (`session-21-baocao.md`) hoặc file PDF xuất từ Quarto.
+- **Nội dung bắt buộc:**
+  1. Câu trả lời cho 5 câu hỏi ở **Phần 6**.
+  2. Đoạn mã và kết quả chạy thử Starter Code PySpark ALS trên máy cá nhân/Docker.
+  3. Báo cáo phản hồi khi thực hiện **Prompt 2 và Prompt 3** ở Phần 5.
+- **Thời hạn nộp:** Trước 22:00 ngày hôm trước buổi học chính thức.

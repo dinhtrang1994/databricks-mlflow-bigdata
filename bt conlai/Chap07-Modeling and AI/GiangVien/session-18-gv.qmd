@@ -1,0 +1,149 @@
+---
+title: "Buổi 18 — Nền tảng Machine Learning & Các thuật toán kinh điển trong kinh doanh | Kế hoạch Giảng viên"
+subtitle: "Big Data Modeling and AI"
+author: "Giảng viên"
+date: today
+lang: vi
+format:
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# BUỔI 18: NỀN TẢNG MACHINE LEARNING & THUẬT TOÁN KINH ĐIỂN TRONG KINH DOANH
+## 📋 Kế hoạch Giảng viên
+
+> **Cấu trúc buổi học (180 phút):**
+> `Định hướng & Giải đáp (~40 phút)` $\to$ `Thảo luận Mini-Case Thẩm định tín dụng (~80 phút)` $\to$ `Kiểm tra Quiz & Vấn đáp phản biện (~60 phút)`
+
+---
+
+## 1. Chuẩn bị trước buổi học
+
+### Đọc bài nộp của SV
+
+- [ ] Kiểm tra báo cáo tự học SV nộp trực tuyến (kết quả trả lời 5 câu hỏi tự kiểm tra ở Phần 6 và bài tập phản biện Prompt 3 ở Phần 5).
+- [ ] Ghi nhận các hiểu nhầm phổ biến: Nhầm lẫn giữa Hồi quy (Regression - dự báo số liên tục) và Phân loại (Classification - dự báo nhãn danh mục); nhầm lẫn giữa Accuracy và Precision/Recall trong bài toán dữ liệu mất cân bằng.
+- [ ] Phân loại các nhóm SV theo mức độ hiểu bài về Bias-Variance Tradeoff để gọi vấn đáp ngẫu nhiên.
+
+### Chuẩn bị nội dung định hướng
+
+- [ ] Chuẩn bị **6–8 slide** tóm tắt:
+  - Bản chất học máy dưới góc nhìn kinh tế: Tìm hàm xấp xỉ doanh thu/rủi ro $y = f(x)$ từ dữ liệu lịch sử.
+  - Sơ đồ trực quan: Supervised (Classification, Regression) vs. Unsupervised (Clustering, PCA).
+  - So sánh trực quan: Decision Tree (trực quan, dễ giải thích nhưng dễ Overfit) vs. Random Forest (chính xác cao, hộp đen phức tạp).
+  - Minh họa trực quan: Overfitting, Underfitting và kỹ thuật K-Fold Cross-Validation.
+
+### Chuẩn bị kiểm tra
+
+- [ ] Đề bài Mini-Case Study: "Hồ sơ thẩm định tín dụng cá nhân của Ngân hàng TMCP Việt Nam với 10 biến thông tin".
+- [ ] Bảng câu hỏi trắc nghiệm nhanh trên hệ thống Quiz (Kahoot / Google Forms / LMS) gồm 10 câu về Confusion Matrix và Overfitting.
+
+---
+
+## 2. CLOs buổi này
+
+| CLO | Nội dung | Mức Bloom | SV phải chứng minh được |
+| :--- | :--- | :--- | :--- |
+| **CLO 1** | Phân biệt các trường phái học máy, quy trình phát triển mô hình chuẩn và kỹ thuật đánh giá mô hình. | Understand / Apply / Analyze | Phân loại chính xác bài toán kinh doanh; Lựa chọn được thuật toán phù hợp (Logistic Regression vs. Random Forest vs. K-Means); Tính toán và giải thích được ý nghĩa kinh tế của Precision, Recall, F1-Score trên Confusion Matrix. |
+
+---
+
+## 3. Kế hoạch chi tiết trên lớp (180 phút)
+
+---
+
+### ⏱️ GIAI ĐOẠN 1 — Định hướng & Giải đáp (40 phút)
+*GV chủ động — SV lắng nghe và trao đổi*
+
+**1. Giải đáp nhanh hiểu lầm cốt lõi (15 phút)**
+
+- **Hiểu lầm 1: "Độ chính xác (Accuracy) 99% luôn là mô hình tốt".**
+  - *GV phân tích:* Trong bài toán phát hiện gian lận thanh toán thẻ (chỉ có 1/1,000 giao dịch là gian lận), nếu một mô hình "lười biếng" luôn dự đoán là "Không gian lận" thì độ chính xác vẫn đạt 99.9%. Tuy nhiên mô hình này hoàn toàn vô dụng vì bỏ lọt 100% tội phạm (Recall = 0%).
+- **Hiểu lầm 2: "Càng nhiều tham số, mô hình càng thông minh".**
+  - *GV phân tích:* Mô hình có quá nhiều biến/tham số sẽ rơi vào bẫy "học vẹt" (Overfitting), ghi nhớ từng điểm nhiễu trong dữ liệu cũ và mất hoàn toàn khả năng dự báo khi dữ liệu thị trường thực tế thay đổi.
+
+**2. Tổng kết bản đồ thuật toán trong kinh doanh (25 phút)**
+
+- Trình bày bảng ma trận quyết định chọn thuật toán:
+  - Cần dự báo số lượng/tiền tệ $\to$ Linear Regression / Gradient Boosting Regressor.
+  - Cần dự báo xác suất có/không và phải giải trình pháp lý $\to$ Logistic Regression / Decision Tree.
+  - Cần tối đa độ chính xác dự báo, chấp nhận hộp đen $\to$ Random Forest / XGBoost.
+  - Dữ liệu chưa có nhãn, cần gom nhóm khách hàng $\to$ K-Means Clustering.
+
+---
+
+### ⏱️ GIAI ĐOẠN 2 — Thảo luận Mini-Case Thẩm định tín dụng (80 phút)
+*SV làm việc nhóm — GV quan sát và phản biện*
+
+**Đề bài Mini-Case:**
+*Ngân hàng X muốn tự động hóa việc phê duyệt thẻ tín dụng cho 100,000 khách hàng. Tập dữ liệu lịch sử gồm các thông tin: Thu nhập hàng tháng, Độ tuổi, Số lượng thẻ tín dụng hiện có, Tỷ lệ chi tiêu trên hạn mức, Lịch sử nợ xấu CIC (0 hoặc 1), Tình trạng hôn nhân, Nghề nghiệp.*
+
+- **Phân nhóm:** Chia lớp thành các nhóm 4–5 SV.
+- **Nhiệm vụ các nhóm:**
+  1. Xác định rõ: Biến mục tiêu $Y$ (Label) là gì? Các biến độc lập $X$ (Features) là gì?
+  2. Lựa chọn giữa Logistic Regression, Decision Tree và Random Forest. Lập bảng so sánh ưu/nhược điểm theo 3 tiêu chí: (a) Độ chính xác kỳ vọng, (b) Khả năng giải thích lý do từ chối với khách hàng theo quy định của Ngân hàng Nhà nước, (c) Rủi ro Overfitting.
+  3. Nếu ngân hàng phát hiện mô hình đạt Precision 95% nhưng Recall chỉ đạt 60%, hãy giải thích ý nghĩa kinh tế và tư vấn xem Hội đồng Quản trị có nên phê duyệt triển khai không.
+- **Vai trò của GV:** Đi quanh các nhóm, đóng vai "Thanh tra Ngân hàng Nhà nước" hoặc "Giám đốc Quản trị Rủi ro" đặt câu hỏi chất vấn để ép SV phải lập luận bằng ngôn ngữ kinh tế - tài chính.
+
+---
+
+### ⏱️ GIAI ĐOẠN 3 — Kiểm tra & Vấn đáp phản biện (60 phút)
+*Đánh giá năng lực độc lập của Sinh viên*
+
+**1. Quiz trắc nghiệm đánh giá hiểu biết (20 phút)**
+
+- Toàn bộ lớp làm bài Quiz 10 câu trên LMS cá nhân.
+- Nội dung: Đọc bảng Confusion Matrix, nhận diện Overfitting qua biểu đồ Loss, phân loại bài toán Supervised/Unsupervised.
+
+**2. Vấn đáp phản biện ngẫu nhiên (40 phút)**
+
+- GV gọi ngẫu nhiên đại diện 3–4 nhóm lên bảng trình bày phương án giải quyết Mini-Case.
+- GV đặt câu hỏi phản biện chuyên sâu (xem Mục 4).
+
+---
+
+## 4. Bộ câu hỏi vấn đáp sâu & Tiêu chí đánh giá
+
+### Câu hỏi vấn đáp của Giảng viên
+
+1. **Câu hỏi về Đánh đổi Bias-Variance:**
+   > *"Khi tăng độ sâu tối đa (max_depth) của một Cây quyết định từ 3 lên 30, điều gì xảy ra với Bias và Variance của mô hình? Hãy giải thích hiện tượng này đối với bài toán dự báo rủi ro tín dụng."*
+
+   - *Đáp án kỳ vọng:* Bias giảm mạnh (mô hình khớp cực sát tập huấn luyện), nhưng Variance tăng vọt (mô hình cực kỳ nhạy cảm với biến động nhỏ, dẫn đến Overfitting nghiêm trọng).
+
+2. **Câu hỏi về Đánh đổi Precision vs. Recall:**
+   > *"Trong bài toán kiểm tra phát hiện giao dịch rửa tiền, giữa False Positive (ngân hàng đóng băng nhầm tài khoản của một khách hàng làm ăn chân chính) và False Negative (ngân hàng để lọt một đường dây rửa tiền hàng triệu USD), loại sai lầm nào gây rủi ro pháp lý lớn hơn cho ngân hàng? Doanh nghiệp nên điều chỉnh ngưỡng quyết định (Threshold) như thế nào?"*
+
+   - *Đáp án kỳ vọng:* False Negative gây hậu quả pháp lý cực kỳ nghiêm trọng (bị thu hồi giấy phép, phạt tiền khổng lồ). Ngân hàng phải ưu tiên tối đa Recall bằng cách hạ thấp ngưỡng quyết định để bắt giữ mọi trường hợp nghi vấn, chấp nhận tăng tỷ lệ False Positive (sau đó dùng chuyên viên kiểm tra thủ công).
+
+3. **Câu hỏi về Nguyên lý Dao cạo Occam (Occam's Razor):**
+   > *"Nếu một mô hình Logistic Regression đơn giản đạt AUC = 0.86 và một mô hình Deep Neural Network phức tạp đạt AUC = 0.88, theo nguyên lý Dao cạo Occam và góc nhìn chi phí vận hành doanh nghiệp, bạn sẽ chọn mô hình nào để đưa vào sản xuất? Tại sao?"*
+
+   - *Đáp án kỳ vọng:* Nên chọn Logistic Regression vì: chênh lệch 0.02 AUC không bù đắp được chi phí tính toán, độ trễ suy luận, chi phí bảo trì và mất tính giải trình trước thanh tra tài chính.
+
+---
+
+## 5. Các sai lầm phổ biến của sinh viên và cách chữa
+
+1. **Sai lầm:** Sinh viên cho rằng phân chia dữ liệu Train/Test một lần duy nhất theo tỷ lệ 80/20 là hoàn toàn đủ để khẳng định chất lượng mô hình.
+   - *Cách chữa:* Nhấn mạnh rủi ro "may rủi ngẫu nhiên" khi chia tập dữ liệu. Giải thích tại sao K-Fold Cross-Validation (ví dụ 5-Fold hoặc 10-Fold) là tiêu chuẩn bắt buộc để đảm bảo kết quả trung bình không bị thiên lệch.
+2. **Sai lầm:** Nhầm lẫn biến độc lập dạng phân loại (Categorical data như Nghề nghiệp, Thành phố) có thể đưa trực tiếp vào mô hình toán học mà không cần mã hóa (One-Hot Encoding hoặc Label Encoding).
+   - *Cách chữa:* Nhắc lại: Máy tính và thuật toán chỉ hiểu các con số và vector số học; ta phải chuyển văn bản sang số trước khi tính toán ma trận.
+
+---
+
+## 6. Tổng kết & Giao nhiệm vụ buổi tới
+
+- **Tóm lược buổi 18:** Khẳng định lại tư duy cốt lõi: Trong kinh doanh, mô hình tốt nhất không phải là mô hình phức tạp nhất, mà là mô hình cân bằng hoàn hảo giữa độ chính xác, tính giải thích được và chi phí vận hành.
+- **Giao nhiệm vụ Buổi 19:**
+  1. Đọc trước file `session-19-sv.qmd`.
+  2. Tìm hiểu về kiến trúc Machine Learning trên Cloud: AWS SageMaker, Azure ML Studio.
+  3. Chuẩn bị kiến thức về cấu trúc dữ liệu vector/matrix phân tán trong Apache Spark MLlib (Dense Vector, Sparse Vector, LabeledPoint).

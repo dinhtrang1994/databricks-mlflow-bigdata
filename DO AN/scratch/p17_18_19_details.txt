@@ -1,0 +1,205 @@
+--- P[174] (style=Normal, align=None, sb=114300, sa=38100, ls=None) ---
+TEXT: 4.6. Triển khai Hệ thống Dashboard Điều hành Chuỗi Cung ứng (SCM Control Tower)
+  Run[0]: text='4.6. Triển khai Hệ thống Dashboard Điều hành Chuỗi Cung ứng (SCM Control Tower)', bold=True, italic=None, font=Times New Roman, sz=146050
+
+--- P[175] (style=Normal, align=None, sb=None, sa=None, ls=None) ---
+TEXT: Nhằm chuyển hóa kết quả mô hình Machine Learning từ nền tảng Databricks Lakehouse vào quy trình vận hành tác nghiệp thực tế của Ban Giám đốc Chuỗi cung ứng, tác giả đã phát triển và đóng gói hoàn chỉnh hệ thống Samsung SCM Control Tower Dashboard (phiên bản v2.0 Compact, chuẩn phong cách thiết kế Samsung One UI Light Theme). Hệ thống hoạt động theo cơ chế Dual-Mode linh hoạt: vừa kết nối API thời gian thực với backend FastAPI/SQLite WAL mode, vừa hoạt động độc lập dạng Standalone phục vụ báo cáo lưu động. Người dùng và hội đồng phản biện có thể truy cập trải nghiệm trực tiếp hệ thống trên mọi thiết bị qua đường dẫn trực tuyến: https://myth-adjacent-polar-gratuit.trycloudflare.com
+  Run[0]: text='Nhằm chuyển hóa kết quả mô hình Machine Learning từ nền tảng Databricks Lakehouse vào quy trình vận hành tác nghiệp thực tế của Ban Giám đốc Chuỗi cung ứng, tác giả đã phát triển và đóng gói hoàn chỉnh hệ thống Samsung SCM Control Tower Dashboard (phiên bản v2.0 Compact, chuẩn phong cách thiết kế Samsung One UI Light Theme). Hệ thống hoạt động theo cơ chế Dual-Mode linh hoạt: vừa kết nối API thời gian thực với backend FastAPI/SQLite WAL mode, vừa hoạt động độc lập dạng Standalone phục vụ báo cáo lưu động. Người dùng và hội đồng phản biện có thể truy cập trải nghiệm trực tiếp hệ thống trên mọi thiết bị qua đường dẫn trực tuyến: https://myth-adjacent-polar-gratuit.trycloudflare.com', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[176] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Phân hệ 1 - Dự báo & Điều phối Thời gian thực (Live Simulator):
+Tính toán xác suất trễ hạn ngay khi phát hành vận đơn tại cổng xuất xưởng, tích hợp bộ nút kịch bản 1-Click Presets và tự động kích hoạt đề xuất điều hướng động (Dynamic Routing) cùng quy trình kiểm định an toàn pin lithium-ion IATA khi cảm biến ghi nhận va đập mạnh.
+  Run[0]: text='Phân hệ 1 - Dự báo & Điều phối Thời gian thực (Live Simulator):', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Tính toán xác suất trễ hạn ngay khi phát hành vận đơn tại cổng xuất xưởng, tích hợp bộ nút kịch bản 1-Click Presets và tự động kích hoạt đề xuất điều hướng động (Dynamic Routing) cùng quy trình kiểm định an toàn pin lithium-ion IATA khi cảm biến ghi nhận va đập mạnh.', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[177] (style=Normal, align=CENTER (1), sb=76200, sa=25400, ls=1.0) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
+--- P[178] (style=Normal, align=CENTER (1), sb=25400, sa=76200, ls=1.1) ---
+TEXT: Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)
+  Run[0]: text='Hình 4.2: Giao diện Trung tâm Dự báo & Điều phối Đơn hàng (Tab 1: Live Simulator)', bold=None, italic=True, font=Times New Roman, sz=120650
+
+--- P[179] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[180] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[181] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[182] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[183] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[184] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[185] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[186] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[187] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[188] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[189] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[190] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[191] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[192] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[193] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[194] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[195] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[196] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[197] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[198] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[199] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[200] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[201] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Phân hệ 2 - Quản trị Lô hàng Giá trị cao Tầng Gold Delta Table:
+Theo dõi giám sát độc quyền các lô hàng chip bán dẫn 3nm Exynos SoC và thiết bị công nghệ Flagship (Galaxy S26 Ultra, Galaxy Z Fold7) có giá trị từ $300,000 đến $500,000 USD, hỗ trợ kích hoạt nút thao tác "Điều Phối Khẩn" để chuyển thẳng đơn hàng sang luồng ưu tiên Air Priority.
+  Run[0]: text='Phân hệ 2 - Quản trị Lô hàng Giá trị cao Tầng Gold Delta Table:', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Theo dõi giám sát độc quyền các lô hàng chip bán dẫn 3nm Exynos SoC và thiết bị công nghệ Flagship (Galaxy S26 Ultra, Galaxy Z Fold7) có giá trị từ $300,000 đến $500,000 USD, hỗ trợ kích hoạt nút thao tác "Điều Phối Khẩn" để chuyển thẳng đơn hàng sang luồng ưu tiên Air Priority.', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[202] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: 
+
+--- P[203] (style=Normal, align=CENTER (1), sb=76200, sa=25400, ls=1.0) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
+--- P[204] (style=Normal, align=CENTER (1), sb=25400, sa=76200, ls=1.1) ---
+TEXT: Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)
+  Run[0]: text='Hình 4.3: Bảng Quản trị Lô hàng Giá trị cao trích xuất từ tầng Gold Delta Table (Tab 2)', bold=None, italic=True, font=Times New Roman, sz=120650
+
+--- P[205] (style=Normal, align=None, sb=None, sa=None, ls=None) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
+--- P[206] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Phân hệ 3 & 4 - Sổ Theo dõi Local & Trực quan hóa Số liệu Phân tích Nghiệp vụ (Spark SQL EDA):
+Quản lý vận đơn nội bộ trên SQLite WAL mode kết hợp tích hợp trọn vẹn 4 biểu đồ phân tích chuyên sâu từ các truy vấn Spark SQL phân tán trên tập dữ liệu 500.000 dòng (tỷ lệ trễ theo phương thức, xếp hạng rủi ro thị trường DENSE_RANK, cảnh báo cảm biến IoT và cơ cấu trọng số đặc trưng Random Forest).
+  Run[0]: text='Phân hệ 3 & 4 - Sổ Theo dõi Local & Trực quan hóa Số liệu Phân tích Nghiệp vụ (Spark SQL EDA):', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Quản lý vận đơn nội bộ trên SQLite WAL mode kết hợp tích hợp trọn vẹn 4 biểu đồ phân tích chuyên sâu từ các truy vấn Spark SQL phân tán trên tập dữ liệu 500.000 dòng (tỷ lệ trễ theo phương thức, xếp hạng rủi ro thị trường DENSE_RANK, cảnh báo cảm biến IoT và cơ cấu trọng số đặc trưng Random Forest).', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[207] (style=Normal, align=CENTER (1), sb=76200, sa=25400, ls=1.0) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
+--- P[208] (style=Normal, align=CENTER (1), sb=25400, sa=76200, ls=1.1) ---
+TEXT: Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA)
+  Run[0]: text='Hình 4.4: Bảng Điều khiển Trực quan hóa Số liệu Phân tích Nghiệp vụ Chuỗi cung ứng (Tab 4: Spark SQL EDA)', bold=None, italic=True, font=Times New Roman, sz=120650
+
+--- P[209] (style=Normal, align=None, sb=25400, sa=76200, ls=1.1) ---
+TEXT: 
+
+--- P[210] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Phân hệ 5 - Số hóa Ba Chiến lược Hành động Quản trị Chuỗi Cung Ứng:
+Chuyển hóa 3 khuyến nghị chiến lược quản trị từ báo cáo nghiên cứu thành các thẻ mục tiêu số hóa trên hệ thống, gắn liền với các KPI định lượng: rút ngắn lead-time từ 28 ngày về 4 ngày, miễn trừ phạt hợp đồng SLA, và giao hàng chặng cuối trong vòng 24 giờ từ kho đệm vệ tinh khu vực.
+  Run[0]: text='Phân hệ 5 - Số hóa Ba Chiến lược Hành động Quản trị Chuỗi Cung Ứng:', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Chuyển hóa 3 khuyến nghị chiến lược quản trị từ báo cáo nghiên cứu thành các thẻ mục tiêu số hóa trên hệ thống, gắn liền với các KPI định lượng: rút ngắn lead-time từ 28 ngày về 4 ngày, miễn trừ phạt hợp đồng SLA, và giao hàng chặng cuối trong vòng 24 giờ từ kho đệm vệ tinh khu vực.', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[211] (style=Normal, align=CENTER (1), sb=76200, sa=25400, ls=1.0) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
+--- P[212] (style=Normal, align=CENTER (1), sb=25400, sa=76200, ls=1.1) ---
+TEXT: Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)
+  Run[0]: text='Hình 4.5: Số hóa Ba Chiến lược Hành động Quản trị SCM trên Hệ thống (Tab 5)', bold=None, italic=True, font=Times New Roman, sz=120650
+
+--- P[213] (style=Normal, align=None, sb=None, sa=None, ls=None) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
+--- P[214] (style=Normal, align=None, sb=177800, sa=76200, ls=None) ---
+TEXT: CHƯƠNG 5: Ý NGHĨA KINH DOANH & KHUYẾN NGHỊ QUẢN TRỊ
+  Run[0]: text='CHƯƠNG 5: Ý NGHĨA KINH DOANH & KHUYẾN NGHỊ QUẢN TRỊ', bold=True, italic=None, font=Times New Roman, sz=165100
+
+--- P[215] (style=Normal, align=None, sb=114300, sa=38100, ls=None) ---
+TEXT: 5.1. Đánh giá tác động tài chính và hiệu quả vận hành chuỗi cung ứng
+  Run[0]: text='5.1. Đánh giá tác động tài chính và hiệu quả vận hành chuỗi cung ứng', bold=True, italic=None, font=Times New Roman, sz=146050
+
+--- P[216] (style=Normal, align=None, sb=None, sa=None, ls=None) ---
+TEXT: Để chứng minh tính khả thi và giá trị thực tiễn của giải pháp phân tích dữ liệu lớn trên nền tảng Databricks Lakehouse, tác giả chuyển hóa kết quả mô hình Machine Learning thành các giá trị tài chính định lượng cụ thể cho Tập đoàn Samsung Electronics:
+  Run[0]: text='Để chứng minh tính khả thi và giá trị thực tiễn của giải pháp phân tích dữ liệu lớn trên nền tảng Databricks Lakehouse, tác giả chuyển hóa kết quả mô hình Machine Learning thành các giá trị tài chính định lượng cụ thể cho Tập đoàn Samsung Electronics:', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[217] (style=Normal, align=None, sb=38100, sa=12700, ls=1.15) ---
+TEXT: Thiệt hại tài chính khổng lồ khi duy trì cơ chế quản trị truyền thống:
+  Run[0]: text='Thiệt hại tài chính khổng lồ khi duy trì cơ chế quản trị truyền thống:', bold=True, italic=None, font=Times New Roman, sz=139700
+
+--- P[218] (style=Normal, align=None, sb=0, sa=38100, ls=1.15) ---
+TEXT: Với sản lượng xuất khẩu bình quân hơn 150 triệu thiết bị mỗi năm và tỷ lệ trễ hạn ở phương thức vận chuyển đường biển lên đến 68,12%, Samsung phải đối mặt với các khoản phạt hợp đồng cam kết chất lượng dịch vụ (SLA) từ các nhà mạng viễn thông quốc tế và chuỗi bán lẻ (Best Buy, Amazon) dao động từ 5% đến 10% giá trị hợp đồng cho mỗi tuần chậm trễ, tương đương thiệt hại hàng chục triệu USD mỗi quý cùng nguy cơ sụt giảm nghiêm trọng uy tín thương hiệu trong các đợt mở bán Flagship toàn cầu.
+  Run[0]: text='Với sản lượng xuất khẩu bình quân hơn 150 triệu thiết bị mỗi năm và tỷ lệ trễ hạn ở phương thức vận chuyển đường biển lên đến 68,12%, Samsung phải đối mặt với các khoản phạt hợp đồng cam kết chất lượng dịch vụ (SLA) từ các nhà mạng viễn thông quốc tế và chuỗi bán lẻ (Best Buy, Amazon) dao động từ 5% đến 10% giá trị hợp đồng cho mỗi tuần chậm trễ, tương đương thiệt hại hàng chục triệu USD mỗi quý cùng nguy cơ sụt giảm nghiêm trọng uy tín thương hiệu trong các đợt mở bán Flagship toàn cầu.', bold=None, italic=None, font=Times New Roman, sz=133350
+
+--- P[219] (style=Normal, align=None, sb=38100, sa=12700, ls=1.15) ---
+TEXT: Hiệu quả kinh tế kỳ vọng sau khi triển khai hệ thống:
+  Run[0]: text='Hiệu quả kinh tế kỳ vọng sau khi triển khai hệ thống:', bold=True, italic=None, font=Times New Roman, sz=139700
+
+--- P[220] (style=Normal, align=None, sb=0, sa=38100, ls=1.15) ---
+TEXT: Mô hình Random Forest phân tán trên Databricks đạt ROC-AUC = 0.8873 và Accuracy = 80.68%, cho phép hệ thống phát hiện chính xác hơn 80% các đơn hàng có nguy cơ trễ hạn ngay từ thời điểm tạo vận đơn tại cửa kho xưởng. Kết hợp với 3 chiến lược hành động tác nghiệp (phân luồng Air Priority cho đơn hàng giá trị cao, thông báo trước 48h để đối tác điều tiết kho đệm miễn trừ phạt SLA, và tái bố trí kho đệm khu vực), hệ thống giúp cắt giảm từ 25% đến 35% tỷ lệ đơn giao trễ. Tổng số tiền tiết kiệm và bảo toàn dòng tiền ước tính đạt từ 21,5 triệu đến 30,1 triệu USD mỗi năm, đồng thời bảo vệ trọn vẹn uy tín thương hiệu trong các đợt phát hành sản phẩm Flagship toàn cầu.
+  Run[0]: text='Mô hình Random Forest phân tán trên Databricks đạt ROC-AUC = 0.8873 và Accuracy = 80.68%, cho phép hệ thống phát hiện chính xác hơn 80% các đơn hàng có nguy cơ trễ hạn ngay từ thời điểm tạo vận đơn tại cửa kho xưởng. Kết hợp với 3 chiến lược hành động tác nghiệp (phân luồng Air Priority cho đơn hàng giá trị cao, thông báo trước 48h để đối tác điều tiết kho đệm miễn trừ phạt SLA, và tái bố trí kho đệm khu vực), hệ thống giúp cắt giảm từ 25% đến 35% tỷ lệ đơn giao trễ. Tổng số tiền tiết kiệm và bảo toàn dòng tiền ước tính đạt từ 21,5 triệu đến 30,1 triệu USD mỗi năm, đồng thời bảo vệ trọn vẹn uy tín thương hiệu trong các đợt phát hành sản phẩm Flagship toàn cầu.', bold=None, italic=None, font=Times New Roman, sz=133350
+
+--- P[221] (style=Normal, align=None, sb=114300, sa=38100, ls=None) ---
+TEXT: 5.2. Ba chiến lược hành động đề xuất cho Ban Giám đốc Chuỗi cung ứng
+  Run[0]: text='5.2. Ba chiến lược hành động đề xuất cho Ban Giám đốc Chuỗi cung ứng', bold=True, italic=None, font=Times New Roman, sz=146050
+
+--- P[222] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Chiến lược 1 - Điều hướng đơn hàng động (Dynamic Order Routing):
+Đối với các lô hàng linh kiện bán dẫn Wafer 3nm hoặc Smartphone Flagship có giá trị cao (> 50.000 USD) và dự báo xác suất trễ > 65%, hệ thống tự động đề xuất chuyển đổi phương thức vận tải từ Ocean Container sang Air Priority hoặc Air Express ngay tại trạm trung chuyển.
+  Run[0]: text='Chiến lược 1 - Điều hướng đơn hàng động (Dynamic Order Routing):', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Đối với các lô hàng linh kiện bán dẫn Wafer 3nm hoặc Smartphone Flagship có giá trị cao (> 50.000 USD) và dự báo xác suất trễ > 65%, hệ thống tự động đề xuất chuyển đổi phương thức vận tải từ Ocean Container sang Air Priority hoặc Air Express ngay tại trạm trung chuyển.', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[223] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Chiến lược 2 - Cơ chế cảnh báo sớm đối tác bán lẻ B2B trước 48h (Proactive SLA Alert):
+Tự động gửi thông điệp API cảnh báo đến hệ thống ERP của các đối tác chiến lược (Best Buy, Amazon, Thế Giới Di Động) trước ít nhất 48 giờ để điều chỉnh kế hoạch bán lẻ, giúp giảm thiểu tranh chấp và miễn trừ các khoản phạt vi phạm SLA (5% - 10% giá trị hợp đồng).
+  Run[0]: text='Chiến lược 2 - Cơ chế cảnh báo sớm đối tác bán lẻ B2B trước 48h (Proactive SLA Alert):', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Tự động gửi thông điệp API cảnh báo đến hệ thống ERP của các đối tác chiến lược (Best Buy, Amazon, Thế Giới Di Động) trước ít nhất 48 giờ để điều chỉnh kế hoạch bán lẻ, giúp giảm thiểu tranh chấp và miễn trừ các khoản phạt vi phạm SLA (5% - 10% giá trị hợp đồng).', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[224] (style=List Bullet, align=None, sb=19050, sa=31750, ls=1.15) ---
+TEXT: Chiến lược 3 - Bố trí kho đệm vệ tinh khu vực (Regional Buffer Hub Repositioning):
+Tận dụng kết quả Window Function DENSE_RANK() cho thấy Bắc Mỹ và Tây Âu luôn là các thị trường chịu rủi ro cao nhất (~70%), Samsung cần thiết lập các kho đệm vệ tinh tại Los Angeles/Dallas (Mỹ) và Rotterdam/Frankfurt (Châu Âu) để chuyển đổi sang mô hình giao hàng chặng cuối trong 24 giờ.
+  Run[0]: text='Chiến lược 3 - Bố trí kho đệm vệ tinh khu vực (Regional Buffer Hub Repositioning):', bold=True, italic=None, font=Times New Roman, sz=146050
+  Run[1]: text='\n', bold=None, italic=None, font=None, sz=None
+  Run[2]: text='Tận dụng kết quả Window Function DENSE_RANK() cho thấy Bắc Mỹ và Tây Âu luôn là các thị trường chịu rủi ro cao nhất (~70%), Samsung cần thiết lập các kho đệm vệ tinh tại Los Angeles/Dallas (Mỹ) và Rotterdam/Frankfurt (Châu Âu) để chuyển đổi sang mô hình giao hàng chặng cuối trong 24 giờ.', bold=None, italic=None, font=Times New Roman, sz=146050
+
+--- P[225] (style=Normal, align=None, sb=None, sa=None, ls=None) ---
+TEXT: 
+  Run[0]: text='', bold=None, italic=None, font=None, sz=None
+
